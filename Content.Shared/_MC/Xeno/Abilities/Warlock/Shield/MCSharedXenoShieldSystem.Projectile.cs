@@ -12,11 +12,6 @@ namespace Content.Shared._MC.Xeno.Abilities.Warlock.Shield;
 
 public partial class MCSharedXenoShieldSystem
 {
-    private void InitializeProjectile()
-    {
-        // Pass
-    }
-
     private void ShieldFreezeProjectile(Entity<MCXenoShieldInstanceComponent> entity, EntityUid projectileUid)
     {
         if (!TryFreezeProjectile(entity, projectileUid))
@@ -25,12 +20,12 @@ public partial class MCSharedXenoShieldSystem
         entity.Comp.Projectiles.Add(projectileUid);
     }
 
-    private void ShieldResolveProjectiles(Entity<MCXenoShieldInstanceComponent> entity, float linerVelocityMultiplier = -1f)
+    private void ReleaseProjectiles(Entity<MCXenoShieldInstanceComponent> entity, float velocityMultiplier)
     {
         foreach (var projectileUid in entity.Comp.Projectiles)
         {
-            ReflectProjectile(projectileUid, linerVelocityMultiplier);
-            ClaimProjectile(entity, projectileUid);
+            ReflectProjectile(projectileUid, velocityMultiplier);
+            ClaimProjectile(entity.Comp.OwnerUid, projectileUid);
         }
 
         entity.Comp.Projectiles.Clear();

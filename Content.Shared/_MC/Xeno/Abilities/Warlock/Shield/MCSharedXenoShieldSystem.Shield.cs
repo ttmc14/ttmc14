@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using System.Numerics;
+﻿using System.Numerics;
 using Content.Shared._MC.Popup;
 using Content.Shared._MC.Xeno.Abilities.Warlock.Shield.Components;
 using Content.Shared.Coordinates;
@@ -23,22 +22,26 @@ public partial class MCSharedXenoShieldSystem
         if (TerminatingOrDeleted(entity) || entity.Comp.Terminating)
             return;
 
-        if (TryComp<ProjectileComponent>(args.OtherEntity, out var projectileComponent))
-        {
-            entity.Comp.Integrity -= projectileComponent.Damage.GetTotal().Float();
-            DirtyField(entity, entity.Comp, nameof(MCXenoShieldInstanceComponent.Integrity));
-
-            var percent = entity.Comp.Integrity / entity.Comp.IntegrityMax * 100f;
-            _popup.PopupEntServer($"Shield durability: {percent.ToString("0.#", CultureInfo.InvariantCulture)}%", entity.Comp.OwnerUid, PopupType.MediumCaution);
-
-            if (entity.Comp.Integrity <= 0)
-            {
-                EndAbility(entity, forced: true);
-                return;
-            }
-        }
+        if (TryComp<ProjectileComponent>(args.OtherEntity, out var projectile) &&
+            DamageShield(entity, projectile.Damage.GetTotal().Float()))
+            return;
 
         ShieldFreezeProjectile(entity, args.OtherEntity);
+    }
+
+    private bool DamageShield(Entity<MCXenoShieldInstanceComponent> entity, float damage)
+    {
+        entity.Comp.Integrity -= damage;
+        DirtyField(entity, entity.Comp, nameof(MCXenoShieldInstanceComponent.Integrity));
+
+        var percent = entity.Comp.Integrity / entity.Comp.IntegrityMax * 100f;
+        var message = Loc.GetString("mc-xeno-psychic-shield-durability", ("percent", MathF.Round(percent, 1)));
+        _popup.PopupEntServer(message, entity.Comp.OwnerUid, PopupType.MediumCaution);
+        if (entity.Comp.Integrity > 0)
+            return false;
+
+        EndAbility(entity, forced: true);
+        return true;
     }
 
     private void CreateShield(Entity<MCXenoShieldActiveComponent> entity, MCXenoShieldComponent config)
@@ -48,16 +51,16 @@ public partial class MCSharedXenoShieldSystem
 
         // Link shield to owner
         shieldComponent.OwnerUid = entity;
-        DirtyField(entity, shieldComponent, nameof(MCXenoShieldInstanceComponent.OwnerUid));
+        DirtyField(shieldUid, shieldComponent, nameof(MCXenoShieldInstanceComponent.OwnerUid));
 
         // Link owner to shield
         entity.Comp.ShieldUid = shieldUid;
         DirtyField(entity, entity.Comp, nameof(MCXenoShieldActiveComponent.ShieldUid));
     }
 
-    private void RemoveShield(Entity<MCXenoShieldActiveComponent> entity, float force = 1f)
+    private void RemoveShield(Entity<MCXenoShieldActiveComponent> entity, bool reflect)
     {
-        if (entity.Comp.ShieldUid is not {} shieldUid)
+        if (entity.Comp.ShieldUid is not { } shieldUid)
             return;
 
         entity.Comp.ShieldUid = null;
@@ -67,9 +70,11 @@ public partial class MCSharedXenoShieldSystem
             return;
 
         shieldInstanceComponent.Terminating = true;
-        DirtyField(entity, shieldInstanceComponent,  nameof(MCXenoShieldInstanceComponent.Terminating));
+        DirtyField(shieldUid, shieldInstanceComponent, nameof(MCXenoShieldInstanceComponent.Terminating));
 
-        ShieldResolveProjectiles((entity, shieldInstanceComponent), force);
+        var force = reflect ? -1f : 1f;
+        ReleaseProjectiles((shieldUid, shieldInstanceComponent), force);
+        ReleaseLasers((shieldUid, shieldInstanceComponent), reflect);
 
         _transform.SetParent(shieldUid, Transform(entity).ParentUid);
 
@@ -78,7 +83,5 @@ public partial class MCSharedXenoShieldSystem
 
         _physics.SetBodyType(shieldUid, BodyType.Dynamic);
         _mcKnockback.Knockback(shieldUid, (Transform(shieldUid).LocalRotation - double.Pi / 2).ToVec() * -force, 5f, 30f);
-
-        Dirty(entity, shieldTimedDespawn);
     }
 }

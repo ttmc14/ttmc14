@@ -4,7 +4,7 @@
   - MCWeaponMagazineVisuals
   id: MCWeaponEnergyCarbine
   name: Terra Experimental laser carbine (TE-C)
-  description: "A TerraGov standard issue laser carbine, otherwise known as TE-C for short. It has an integrated charge selector for burst and scatter settings. Uses standard Terra Experimental (abbreviated as TE) power cells. As with all TE Laser weapons, they use a lightweight alloy combined without the need for bullets any longer decreases their weight and aiming speed quite some vs their ballistic counterparts. Has four firing modes: Auto Burst Standard, Spread, Impact, and Cripple."
+  description: "A TerraGov standard issue laser carbine, otherwise known as TE-C for short. It has an integrated charge selector for burst and scatter settings. Uses standard Terra Experimental (abbreviated as TE) power cells. As with all TE Laser weapons, they use a lightweight alloy combined without the need for bullets any longer decreases their weight and aiming speed quite some vs their ballistic counterparts. Its charge selector offers automatic fire, a three-beam spread and an impact pulse."
   components:
   - type: Sprite
     sprite: _MC/Objects/Weapons/Guns/Energy/carabine.rsi
@@ -25,8 +25,8 @@
   - type: RMCSelectiveFire
     baseFireModes:
     - FullAuto
-    scatterWielded: 10
-    scatterUnwielded: 1
+    scatterWielded: 1
+    scatterUnwielded: 10
     baseFireRate: 6.667 # 1 / 0.15
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 1
@@ -73,13 +73,23 @@
     startingMode: Auto
     modes:
       Auto:
+        trigger: FullAuto
         shots: 40
         fireRate: 5
         projectileId: MCLaserCarabineAuto
         icon:
           sprite: _MC/Effects/Beams/base.rsi
           state: muzzle_beam
+      Spread:
+        trigger: SemiAuto
+        shots: 12
+        fireRate: 0.666667
+        projectileId: MCLaserCarabineSpread
+        icon:
+          sprite: _MC/Effects/Beams/blast.rsi
+          state: muzzle_beam
       Impact:
+        trigger: SemiAuto
         shots: 12
         fireRate: 5
         projectileId: MCLaserCarabineImpact
@@ -136,3 +146,30 @@
     knockback: 3
     knockbackSpeed: 20
     maxDistance: 6
+
+- type: entity
+  parent: MCLaserCarabineAuto
+  id: MCLaserCarabineSpread
+  components:
+  - type: MCLine
+    tail:
+      sprite: _MC/Effects/Beams/blast.rsi
+      state: impact_beam
+    body:
+      sprite: _MC/Effects/Beams/blast.rsi
+      state: beam
+    head:
+      sprite: _MC/Effects/Beams/blast.rsi
+      state: muzzle_beam
+  - type: MCLaserProjectile
+    maxLength: 8
+  - type: ProjectileSpread
+    proto: MCLaserCarabineSpread
+    count: 3
+    spread: 10
+  - type: Projectile
+    damage:
+      types:
+        MCBurn: 35
+  - type: CMArmorPiercing
+    amount: 20

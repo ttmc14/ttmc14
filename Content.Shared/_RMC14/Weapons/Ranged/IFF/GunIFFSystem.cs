@@ -76,26 +76,26 @@ public sealed class GunIFFSystem : EntitySystem
 
     private void OnProjectileIFFPreventCollide(Entity<ProjectileIFFComponent> ent, ref PreventCollideEvent args)
     {
-        if (args.Cancelled)
-            return;
+        if (!args.Cancelled && ShouldIgnoreProjectileHit(ent.AsNullable(), args.OtherEntity))
+            args.Cancelled = true;
+    }
 
-        foreach (var faction in ent.Comp.Factions)
+    /// <summary>
+    /// Returns whether projectile IFF allows this target to pass through the shot.
+    /// </summary>
+    public bool ShouldIgnoreProjectileHit(Entity<ProjectileIFFComponent?> projectile, EntityUid target)
+    {
+        if (!Resolve(projectile, ref projectile.Comp, false) ||
+            !projectile.Comp.Enabled && !HasComp<EntityIFFComponent>(target))
+            return false;
+
+        foreach (var faction in projectile.Comp.Factions)
         {
-            if (HasComp<EntityIFFComponent>(args.OtherEntity) && IsInFaction(args.OtherEntity, faction))
-            {
-                args.Cancelled = true;
-                return;
-            }
-
-            if (!ent.Comp.Enabled)
-                continue;
-
-            if (IsInFaction(args.OtherEntity, faction))
-            {
-                args.Cancelled = true;
-                return;
-            }
+            if (IsInFaction(target, faction))
+                return true;
         }
+
+        return false;
     }
 
     /// <summary>

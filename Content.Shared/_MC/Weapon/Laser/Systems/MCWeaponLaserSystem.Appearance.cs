@@ -36,6 +36,7 @@ public sealed partial class MCWeaponLaserSystem
 
     private void UpdateAppearance(Entity<MCWeaponLaserComponent> entity)
     {
+        UpdateShots(entity);
         var hasAmmo = TryGetAmmo(entity, out _);
         _appearance.SetData(entity, AmmoVisuals.MagLoaded, hasAmmo);
     }

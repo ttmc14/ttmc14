@@ -1,10 +1,5 @@
 ﻿using Content.Shared._MC.Weapon.Laser.Systems;
-using Content.Shared.Physics;
-using Content.Shared.Weapons.Ranged;
-using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._MC.Weapon.Laser.Components;
 
@@ -13,7 +8,7 @@ namespace Content.Shared._MC.Weapon.Laser.Components;
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true)]
 [Access(typeof(MCWeaponLaserSystem))]
-public sealed partial class MCWeaponLaserComponent : Component, IShootable
+public sealed partial class MCWeaponLaserComponent : Component
 {
     [DataField, AutoNetworkedField]
     public string ContainerId = "gun_magazine";
@@ -25,42 +20,11 @@ public sealed partial class MCWeaponLaserComponent : Component, IShootable
     public string StartingMode = "Standard";
 
     [DataField]
-    public Dictionary<string, MCWeaponLaserFireMode> Modes = new();
+    public Dictionary<string, MCWeaponLaserFireMode> Modes = [];
 
     [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public int Shots;
 
     [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public int Capacity;
-}
-
-[DataDefinition, Serializable]
-public partial struct MCWeaponLaserFireMode()
-{
-    [DataField]
-    public int CollisionMask = (int) CollisionGroup.Opaque;
-
-    [DataField]
-    public float MaxLength = 100f;
-
-    [DataField]
-    public EntProtoId EffectId = "MCEffectLaser";
-
-    [DataField]
-    public EntProtoId ProjectileId;
-
-    [DataField]
-    public int? Consumption;
-
-    [DataField]
-    public int Shots = 50;
-
-    [DataField]
-    public float FireRate = 1f;
-
-    [DataField]
-    public SoundSpecifier? FireSound;
-
-    [DataField]
-    public SpriteSpecifier.Rsi? Icon;
 }

@@ -101,7 +101,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     [Dependency] private readonly RMCSharedWeaponControllerSystem _rmcSharedWeaponController = default!;
 
     // MC Changes:
-    [Dependency] private readonly MCWeaponLaserSystem _mcWeaponLaser = null!;
+    [Dependency] private readonly MCLaserProjectileSystem _laserProjectile = null!;
     [Dependency] private readonly MCZLevelShootingSystem _mcZLevelShooting = null!;
     // MC Changes End
 
@@ -543,7 +543,6 @@ public abstract partial class SharedGunSystem : EntitySystem
         toCoordinates = ApplyShooterSpread(user, gunUid, fromMap, toCoordinates);
         var toMap = toCoordinates.ToMapPos(EntityManager, TransformSystem);
         var mapDirection = toMap - fromMap.Position;
-        var mapAngle = mapDirection.ToAngle();
         var angle = GetRecoilAngle(Timing.CurTime, gun, mapDirection.ToAngle());
 
         // If applicable, this ensures the projectile is parented to grid on spawn, instead of the map.
@@ -559,6 +558,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         // I must be high because this was getting tripped even when true.
         // DebugTools.Assert(direction != Vector2.Zero);
         var shotProjectiles = new List<EntityUid>(ammo.Count);
+        List<(Entity<MCLaserProjectileComponent> Projectile, Vector2 Direction)>? beams = null;
 
         void MarkPredicted(EntityUid projectile, int index)
         {
@@ -660,7 +660,6 @@ public abstract partial class SharedGunSystem : EntitySystem
 
                     if (_netManager.IsClient)
                         RemoveShootable(ent!.Value);
-                    MarkPredicted(ent!.Value, 0);
                     break;
                 case HitscanPrototype hitscan:
                     EntityUid? lastHit = null;
@@ -774,11 +773,6 @@ public abstract partial class SharedGunSystem : EntitySystem
                     if (ent != null)
                         _flamer.ShootSpray((ent.Value, spray), (gunUid, gun), user, fromCoordinates, toCoordinates);
                     break;
-                case MCWeaponLaserComponent mcLaser:
-                    if (ent != null)
-                        _mcWeaponLaser.Shoot((ent.Value, mcLaser), (gunUid, gun), user, fromCoordinates, toCoordinates,
-                            GunPrediction && !HasComp<GunIgnorePredictionComponent>(gunUid) ? userSession : null);
-                    break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
@@ -789,33 +783,44 @@ public abstract partial class SharedGunSystem : EntitySystem
             FiredProjectiles = shotProjectiles,
         });
 
+        void Launch(EntityUid projectile, Vector2 direction)
+        {
+            if (TryComp<MCLaserProjectileComponent>(projectile, out var laser))
+            {
+                Projectiles.InitializeShot((projectile, Comp<ProjectileComponent>(projectile)), gunUid, user);
+                beams ??= [];
+                beams.Add(((projectile, laser), direction));
+            }
+            else
+            {
+                MarkPredicted(projectile, shotProjectiles.Count - (beams?.Count ?? 0));
+                ShootOrThrow(projectile, direction, gunVelocity, gun, gunUid, user);
+            }
+
+            shotProjectiles.Add(projectile);
+        }
+
         void CreateAndFireProjectiles(EntityUid ammoEnt, AmmoComponent ammoComp)
         {
-            predictedProjectiles ??= new List<int>();
-            MarkPredicted(ammoEnt, 0);
-            if (TryComp<ProjectileSpreadComponent>(ammoEnt, out var ammoSpreadComp))
+            if (TryComp<ProjectileSpreadComponent>(ammoEnt, out var ammoSpreadComp) && ammoSpreadComp.Count > 1)
             {
                 var spreadEvent = new GunGetAmmoSpreadEvent(ammoSpreadComp.Spread);
                 RaiseLocalEvent(gunUid, ref spreadEvent);
 
-                var angles = LinearSpread(mapAngle - spreadEvent.Spread / 2,
-                    mapAngle + spreadEvent.Spread / 2, ammoSpreadComp.Count);
+                var angles = LinearSpread(angle - spreadEvent.Spread / 2,
+                    angle + spreadEvent.Spread / 2, ammoSpreadComp.Count);
 
-                ShootOrThrow(ammoEnt, angles[0].ToVec(), gunVelocity, gun, gunUid, user);
-                shotProjectiles.Add(ammoEnt);
+                Launch(ammoEnt, angles[0].ToVec());
 
                 for (var i = 1; i < ammoSpreadComp.Count; i++)
                 {
                     var newuid = Spawn(ammoSpreadComp.Proto, fromEnt);
-                    ShootOrThrow(newuid, angles[i].ToVec(), gunVelocity, gun, gunUid, user);
-                    shotProjectiles.Add(newuid);
-                    MarkPredicted(newuid, i);
+                    Launch(newuid, angles[i].ToVec());
                 }
             }
             else
             {
-                ShootOrThrow(ammoEnt, mapDirection, gunVelocity, gun, gunUid, user);
-                shotProjectiles.Add(ammoEnt);
+                Launch(ammoEnt, mapDirection);
             }
 
             MuzzleFlash(gunUid, ammoComp, mapDirection.ToAngle(), user);
@@ -823,7 +828,17 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
 
         Logs.Add(LogType.RMCGunShot, LogImpact.Low, $"{ToPrettyString(user)} shot {ToPrettyString(gunUid)} with {shotProjectiles.Count} projectiles aiming at {TransformSystem.ToMapCoordinates(toCoordinates)}.");
-        return shotProjectiles;
+        if (beams is null)
+            return shotProjectiles;
+
+        var predictingSession = GunPrediction && !HasComp<GunIgnorePredictionComponent>(gunUid) ? userSession : null;
+        var flying = shotProjectiles.FindAll(uid => !HasComp<MCLaserProjectileComponent>(uid));
+        foreach (var (projectile, direction) in beams)
+        {
+            _laserProjectile.Fire(projectile, fromMap, direction, gun.Target, userSession, predictingSession);
+        }
+
+        return flying;
     }
 
     private Angle GetRecoilAngle(TimeSpan curTime, GunComponent component, Angle direction)

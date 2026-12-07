@@ -44,8 +44,9 @@ public sealed class LagCompensationSystem : EntitySystem
         {
             while (comp.Positions.TryPeek(out var pos))
             {
-                if (pos.Item1 < earliestTime)
+                if (pos.Time < earliestTime)
                 {
+                    comp.PreviousPose = (pos.Position, pos.Rotation);
                     comp.Positions.Dequeue();
                     continue;
                 }
@@ -59,6 +60,9 @@ public sealed class LagCompensationSystem : EntitySystem
     {
         if (!args.NewPosition.EntityId.IsValid())
             return; // probably being sent to nullspace for deletion.
+
+        if (component.Positions.Count == 0)
+            component.PreviousPose = (args.OldPosition, args.OldRotation);
 
         component.Positions.Enqueue((_timing.CurTime, args.NewPosition, args.NewRotation));
     }
@@ -86,14 +90,14 @@ public sealed class LagCompensationSystem : EntitySystem
         TimeSpan? found = null;
         foreach (var pos in lag.Positions)
         {
-            if (found != null && found != pos.Item1)
+            if (found != null && found != pos.Time)
                 break;
 
-            coordinates = pos.Item2;
-            angle = pos.Item3;
+            coordinates = pos.Position;
+            angle = pos.Rotation;
 
-            if (pos.Item1 >= sentTime)
-                found ??= pos.Item1;
+            if (pos.Time >= sentTime)
+                found ??= pos.Time;
         }
 
         if (coordinates == default)
@@ -108,6 +112,25 @@ public sealed class LagCompensationSystem : EntitySystem
         }
 
         return (coordinates, angle);
+    }
+
+    /// <summary>
+    /// Looks up the last pose at or before the given time in the movement buffer.
+    /// </summary>
+    /// <returns>True when a later buffered move makes a rewind necessary.</returns>
+    public bool TryGetPreviousPose(Entity<LagCompensationComponent> entity, TimeSpan time,
+        out EntityCoordinates coordinates, out Angle rotation)
+    {
+        (coordinates, rotation) = entity.Comp.PreviousPose;
+        foreach (var move in entity.Comp.Positions)
+        {
+            if (move.Time > time)
+                return true;
+
+            (coordinates, rotation) = (move.Position, move.Rotation);
+        }
+
+        return false;
     }
 
     public Angle GetAngle(EntityUid uid, ICommonSession? session, TransformComponent? xform = null)

@@ -6,7 +6,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Network;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
@@ -27,7 +26,7 @@ public abstract partial class MCSharedXenoShieldSystem : MCXenoAbilitySystem
         base.Initialize();
 
         InitializeShield();
-        InitializeProjectile();
+        InitializeLaser();
 
         SubscribeLocalEvent<MCXenoShieldComponent, MCXenoShieldActionEvent>(OnAction);
 
@@ -119,7 +118,7 @@ public abstract partial class MCSharedXenoShieldSystem : MCXenoAbilitySystem
 
         _transform.Unanchor(entity);
 
-        RemoveShield(entity, forced ? 1f : -1f);
+        RemoveShield(entity, reflect: !forced);
 
         ActionStartUseDelay<MCXenoShieldActionEvent>(entity);
         ActionSetState<MCXenoShieldActionEvent>(entity, "shield");

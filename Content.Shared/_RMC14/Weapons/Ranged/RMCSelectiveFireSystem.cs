@@ -99,6 +99,16 @@ public sealed class RMCSelectiveFireSystem : EntitySystem
 #endregion
 
 #region Refresh methods
+    /// <summary>
+    /// Applies the base fire rate and refreshes the active fire mode and its modifiers.
+    /// </summary>
+    public void SetBaseFireRate(Entity<RMCSelectiveFireComponent> gun, float rate)
+    {
+        gun.Comp.BaseFireRate = rate;
+        Dirty(gun);
+        RefreshFireModes(gun.AsNullable(), true);
+    }
+
     public void RefreshFireModeGunValues(Entity<RMCSelectiveFireComponent> gun)
     {
         if (!TryComp(gun.Owner, out GunComponent? gunComponent))

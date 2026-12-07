@@ -67,9 +67,23 @@
   parent: MCShootable
   id: MCLaser
   components:
+  - type: Sprite
+    sprite: _MC/Effects/Beams/base.rsi
+    layers:
+    - state: impact_beam
+      shader: unshaded
+  - type: MCLaserProjectile
+  - type: RMCProjectileAccuracy
+    accuracy: 100
+    thresholds: []
+  - type: Ammo
+    muzzleFlash: null
+  - type: Physics
+    canCollide: false
   - type: Tag
     tags: [ MCDamageLaser ]
   - type: Projectile
     impactEffect: null
+    queueDeletion: true
   - type: TimedDespawn
     lifetime: 0.01
