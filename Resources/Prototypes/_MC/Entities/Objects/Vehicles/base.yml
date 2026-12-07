@@ -50,6 +50,7 @@
 - type: entity
   parent: MCMarker
   id: MCMarkerVehicleEnter
+  categories: [ MCShuttleVehicleMapping ]
   name: vehicle enter
   components:
   - type: MCVehicleGridEnterPoint

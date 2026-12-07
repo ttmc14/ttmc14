@@ -1,6 +1,7 @@
 - type: entity
   parent: MCComputerIndestructible
   id: MCComputerShuttleControl
+  categories: [ MCShuttleVehicleMapping ]
   name: shuttle control console
   components:
   - type: Sprite

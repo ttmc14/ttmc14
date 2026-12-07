@@ -1,6 +1,7 @@
 - type: entity
   parent: MCComputerIndestructible
   id: MCComputerTadpolePowered
+  categories: [ MCShuttleVehicleMapping ]
   name: tadpole navigation computer
   description: Used to designate a precise transit location for the Tadpole.
   suffix: Powered

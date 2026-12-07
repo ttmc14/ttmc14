@@ -1,6 +1,7 @@
 - type: entity
   parent: CMSeatBase
   id: MCSeatVehicle
+  categories: [ MCShuttleVehicleMapping ]
   name: Common seat
   description: Holds you in place during high altitude drops.
   components:
@@ -13,6 +14,7 @@
 - type: entity
   parent: CMSeatBase
   id: MCSeatVehicleAlpha
+  categories: [ MCShuttleVehicleMapping ]
   name: Alpha Squad Leader's Chair
   description: A chair specially reserved for the Alpha Squad Leader.
   components:
@@ -25,6 +27,7 @@
 - type: entity
   parent: CMSeatBase
   id: MCSeatVehicleBravo
+  categories: [ MCShuttleVehicleMapping ]
   name: Bravo Squad Leader's Chair
   description: A chair specially reserved for the Bravo Squad Leader.
   components:
@@ -37,6 +40,7 @@
 - type: entity
   parent: CMSeatBase
   id: MCSeatVehicleCharlie
+  categories: [ MCShuttleVehicleMapping ]
   name: Charlie Squad Leader's Chair
   description: A chair specially reserved for the Charlie Squad Leader.
   components:
@@ -49,6 +53,7 @@
 - type: entity
   parent: CMSeatBase
   id: MCSeatVehicleDelta
+  categories: [ MCShuttleVehicleMapping ]
   name: Delta Squad Leader's Chair
   description: A chair specially reserved for the Delta Squad Leader.
   components:
@@ -61,6 +66,7 @@
 - type: entity
   parent: CMSeatBase
   id: MCSeatVehicleFC
+  categories: [ MCShuttleVehicleMapping ]
   name: Field Commander's Chair
   description: A chair specially reserved for the Field Commander.
   components:

@@ -3,7 +3,7 @@
   id: MCButtonShipCanterbury
   name: outer door
   suffix: Canterbury
-  categories: [ MCContent ]
+  categories: [ MCShuttleVehicleMapping ]
   abstract: true
 
 - type: entity

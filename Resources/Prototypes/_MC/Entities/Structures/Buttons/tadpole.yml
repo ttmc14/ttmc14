@@ -1,6 +1,7 @@
 - type: entity
   parent: MCButtonPowered
   id: MCButtonTadpole
+  categories: [ MCShuttleVehicleMapping ]
   name: inner door-control
   suffix: Tadpole, Powered
   components:

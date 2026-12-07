@@ -3,3 +3,8 @@
   name: mc-entity-category-name-content
   hideSpawnMenu: false
 
+- type: entityCategory
+  id: MCShuttleVehicleMapping
+  name: mc-entity-category-name-shuttle-vehicle-mapping
+  hideSpawnMenu: true
+
