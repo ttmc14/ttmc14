@@ -1,0 +1,140 @@
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropBrokenComputerBase
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Machines/computer.rsi
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 120
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer1
+  name: broken computer
+  suffix: Variant 1
+  components:
+  - type: Sprite
+    state: broken_computer1
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer3
+  name: broken computer
+  suffix: Variant 3
+  components:
+  - type: Sprite
+    state: broken_computer3
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer5
+  name: broken computer
+  suffix: Variant 5
+  components:
+  - type: Sprite
+    state: broken_computer5
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer6
+  name: broken computer
+  suffix: Variant 6
+  components:
+  - type: Sprite
+    state: broken_computer6
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer7
+  name: broken computer
+  suffix: Variant 7
+  components:
+  - type: Sprite
+    state: broken_computer7
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer8
+  name: broken computer
+  suffix: Variant 8
+  components:
+  - type: Sprite
+    state: broken_computer8
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer9
+  name: broken computer
+  suffix: Variant 9
+  components:
+  - type: Sprite
+    state: broken_computer9
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer10
+  name: broken computer
+  suffix: Variant 10
+  components:
+  - type: Sprite
+    state: broken_computer10
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer11
+  name: broken computer
+  suffix: Variant 11
+  components:
+  - type: Sprite
+    state: broken_computer11
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer12
+  name: broken computer
+  suffix: Variant 12
+  components:
+  - type: Sprite
+    state: broken_computer12
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer13
+  name: broken computer
+  suffix: Variant 13
+  components:
+  - type: Sprite
+    state: broken_computer13
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer14
+  name: broken computer
+  suffix: Variant 14
+  components:
+  - type: Sprite
+    state: broken_computer14
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer15
+  name: broken computer
+  suffix: Variant 15
+  components:
+  - type: Sprite
+    state: broken_computer15
+
+- type: entity
+  parent: MCPropBrokenComputerBase
+  id: MCPropBrokenComputer18
+  name: broken computer
+  suffix: Variant 18
+  components:
+  - type: Sprite
+    state: broken_computer18

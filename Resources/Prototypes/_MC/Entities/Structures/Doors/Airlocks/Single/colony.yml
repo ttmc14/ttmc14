@@ -1,0 +1,119 @@
+- type: entity
+  id: MCAirlockColonyVisuals
+  abstract: true
+  categories: [ MCContent ]
+  components:
+  - type: Airlock
+    openingSpriteState: unlit
+    closingSpriteState: unlit
+    openSpriteState: unlit
+    closedSpriteState: unlit
+    denySpriteState: deny
+    openingPanelSpriteState: panel_opening
+    closingPanelSpriteState: panel_closing
+  - type: Door
+    emaggingSpriteState: spark
+
+- type: entity
+  parent: [ MCAirlockColonyVisuals, CMAirlock, MCDoorBase ]
+  id: MCAirlockColonyBase
+  abstract: true
+
+- type: entity
+  parent: MCAirlockColonyBase
+  id: MCAirlockPrisonCell
+  name: cell door
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Doors/Airlocks/cell.rsi
+  - type: Door
+    openTimeOne: 0.55
+    openTimeTwo: 0.55
+    openingAnimationTime: 1.1
+    closeTimeOne: 0.3
+    closeTimeTwo: 0.3
+    closingAnimationTime: 0.6
+    denyDuration: 0.3
+  - type: Airlock
+    denyAnimationTime: 0.3
+
+- type: entity
+  parent: MCAirlockPrisonCell
+  id: MCAirlockPrisonCellOpen
+  suffix: Open
+  components:
+  - type: Door
+    state: Open
+  - type: Physics
+    canCollide: false
+  - type: Occluder
+    enabled: false
+  - type: Airtight
+    airBlocked: false
+  - type: RadiationBlocker
+    enabled: false
+
+- type: entity
+  parent: MCAirlockColonyBase
+  id: MCAirlockColony
+  name: colony airlock
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Doors/Airlocks/personal.rsi
+  - type: Door
+    openTimeOne: 0.3
+    openTimeTwo: 0.3
+    openingAnimationTime: 0.6
+    closeTimeOne: 0.3
+    closeTimeTwo: 0.3
+    closingAnimationTime: 0.6
+    denyDuration: 0.3
+  - type: Airlock
+    denyAnimationTime: 0.3
+
+- type: entity
+  parent: MCAirlockColonyBase
+  id: MCAirlockColonySecure
+  name: secure airlock
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Doors/Airlocks/secure.rsi
+  - type: Door
+    openTimeOne: 0.3
+    openTimeTwo: 0.3
+    openingAnimationTime: 0.6
+    closeTimeOne: 0.3
+    closeTimeTwo: 0.3
+    closingAnimationTime: 0.6
+    denyDuration: 0.3
+  - type: Airlock
+    denyAnimationTime: 0.3
+
+- type: entity
+  parent: MCAirlockColonyBase
+  id: MCAirlockColonyMaintenance
+  name: maintenance hatch
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Doors/Airlocks/maintenance.rsi
+  - type: Door
+    openTimeOne: 0.3
+    openTimeTwo: 0.3
+    openingAnimationTime: 0.6
+    closeTimeOne: 0.3
+    closeTimeTwo: 0.3
+    closingAnimationTime: 0.6
+    denyDuration: 0.3
+  - type: Airlock
+    denyAnimationTime: 0.3
+
+- type: entity
+  parent:
+  - MCAirlockColonyVisuals
+  - CMAirlockGlass
+  - MCDoorBase
+  id: MCAirlockColonyGlass
+  name: glass colony airlock
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Doors/Airlocks/personal_glass.rsi

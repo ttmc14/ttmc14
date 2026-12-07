@@ -1,0 +1,219 @@
+- type: entity
+  parent: MCPropNoFixture
+  id: MCPropColonyDestructible
+  abstract: true
+  components:
+  - type: Transform
+    anchored: true
+  - type: Damageable
+    damageContainer: StructuralMarine
+    damageModifierSet: StructuralMarine
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  parent: [ MCPropColonyDestructible, MCProp ]
+  id: MCPropColonyObstacle
+  abstract: true
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropShieldGenerator
+  name: shield wall generator
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: shield_wall_gen
+
+- type: entity
+  parent: MCProp
+  id: MCPropEngineeringHolobarrier
+  name: engineering holobarrier
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: holosign_engi
+
+- type: entity
+  parent: MCPropNoFixture
+  id: MCPropPressureHolobarrier
+  name: pressure-sealed holobarrier
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: shield-blue
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropSolarArray
+  name: solar array
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: sp_base
+
+- type: entity
+  parent: MCPropNoFixture
+  id: MCPropFoamDispenser
+  name: foam dispenser
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: aislipper
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropIdleRecharger
+  name: broken recharger
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: weapon_recharger
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropMassDriver
+  name: mass driver
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: mass_driver
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropMissionPlanner
+  name: mission planning computer
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: mps
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropMappingComputer
+  name: mapping computer
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: mapping_comp
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropSensorComputer1
+  name: sensor computer
+  suffix: Model 1
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: sensor_comp1
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropSensorComputer2
+  name: sensor computer
+  suffix: Model 2
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: sensor_comp2
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropSensorComputer3
+  name: sensor computer
+  suffix: Model 3
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: sensor_comp3
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropHangarAmmoCrate
+  name: 30 mm ammunition crate
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: 30mm_crate
+
+- type: entity
+  parent: MCProp
+  id: MCPropBarredEvacuationDoor
+  name: barred evacuation airlock
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: secure_locked
+  - type: Occluder
+  - type: Airtight
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropBrokenSecurityCamera
+  name: broken security camera
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Machines/monitors.rsi
+    state: camera1
+    drawdepth: WallMountedItems
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropIdleOreSilo
+  name: idle ore silo
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: silo
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropPowerTurbine
+  name: idle power turbine
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/mainship_96.rsi
+    state: biomass_turbine
+    offset: 1,1
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropCoagulationArm
+  name: coagulation arm
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/coagulation_arm.rsi
+    state: arm
+    offset: 1,1
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 1000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  parent: MCProp
+  id: MCPropOfflineLaserTurret
+  name: inactive laser turret
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _MC/Structures/Props/colony.rsi
+    state: turretprop

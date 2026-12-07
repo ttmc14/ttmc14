@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from https://github.com/UngaCo/UngaMarines-13/commit/4393675af57677a89e941e124b4cf911ed835e81 (icons/effects/effects.dmi, icons/obj/machines/mining_machines.dmi, icons/obj/stationobjs.dmi, icons/obj/structures/mainship_props.dmi). Original artwork: https://github.com/cmss13-devs/cmss13/blob/7cb618c69b75873f3ce893022fe08d1233b3152d/icons/obj/structures/doors/securedoor.dmi, https://github.com/cmss13-devs/cmss13/blob/7cb618c69b75873f3ce893022fe08d1233b3152d/icons/obj/structures/props/almayer_props.dmi, https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/effects/effects.dmi, https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/obj/device.dmi, https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/obj/mining.dmi, https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/obj/solar.dmi, https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/obj/stationobjs.dmi, https://github.com/cmss13-devs/cmss13/blob/7cb618c69b75873f3ce893022fe08d1233b3152d/icons/obj/turrets.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "shield_wall_gen"
+    },
+    {
+      "name": "holosign_engi",
+      "delays": [
+        [
+          0.2,
+          0.2,
+          0.1,
+          0.7
+        ]
+      ]
+    },
+    {
+      "name": "shield-blue",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "sp_base"
+    },
+    {
+      "name": "aislipper"
+    },
+    {
+      "name": "weapon_recharger"
+    },
+    {
+      "name": "mass_driver",
+      "directions": 4,
+      "delays": [
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "mps"
+    },
+    {
+      "name": "mapping_comp",
+      "delays": [
+        [
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "sensor_comp1",
+      "delays": [
+        [
+          0.3,
+          0.3,
+          0.3
+        ]
+      ]
+    },
+    {
+      "name": "sensor_comp2",
+      "delays": [
+        [
+          1.0,
+          0.4,
+          0.3,
+          0.3,
+          0.3
+        ]
+      ]
+    },
+    {
+      "name": "sensor_comp3",
+      "delays": [
+        [
+          0.3,
+          0.3,
+          0.3
+        ]
+      ]
+    },
+    {
+      "name": "30mm_crate"
+    },
+    {
+      "name": "secure_locked",
+      "directions": 4
+    },
+    {
+      "name": "silo"
+    },
+    {
+      "name": "turretprop"
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+- type: entity
+  parent: MCWallRegular
+  id: MCWallPrison
+  name: prison wall
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/prison_wall.rsi
+    state: metal
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/prison_wall.rsi
+    state: metal
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: metal
+    mode: Corners
+
+- type: entity
+  parent: MCWallReinforced
+  id: MCWallPrisonReinforced
+  name: reinforced prison wall
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/prison_rwall.rsi
+    state: rwall
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/prison_rwall.rsi
+    state: rwall
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: rwall
+    mode: Corners
+
+- type: entity
+  parent: MCWallInvincibleBase
+  id: MCWallPrisonHull
+  name: heavy prison bulkhead
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/prison_rwall.rsi
+    state: rwall
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/prison_rwall.rsi
+    state: hwall
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: rwall
+    mode: Corners
+  - type: Corrodible
+    isCorrodible: false
+
+- type: entity
+  parent: MCWallRegular
+  id: MCWallKutjevo
+  name: Kutjevo colony wall
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/kutjevo_wall.rsi
+    state: colony
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/kutjevo_wall.rsi
+    state: colony
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: colony
+    mode: Corners
+
+- type: entity
+  parent: MCWallReinforced
+  id: MCWallKutjevoReinforced
+  name: reinforced Kutjevo wall
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/kutjevo_rwall.rsi
+    state: colonyr
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/kutjevo_rwall.rsi
+    state: colonyr
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: colonyr
+    mode: Corners
+
+- type: entity
+  parent: MCWallInvincibleBase
+  id: MCWallKutjevoHull
+  name: Kutjevo outer hull
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/kutjevo_rwall.rsi
+    state: colonyr
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/kutjevo_rwall.rsi
+    state: colonyh
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: colonyr
+    mode: Corners
+  - type: Corrodible
+    isCorrodible: false
+
+- type: entity
+  parent: MCWallReinforced
+  id: MCWallChigusa
+  name: facility wall
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/chigusa.rsi
+    state: chigusa
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/chigusa.rsi
+    state: chigusa
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: chigusa
+    mode: Corners
+
+- type: entity
+  parent: MCWallReinforced
+  id: MCWallTalos
+  name: Talos hull wall
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Walls/talos.rsi
+    state: testwall-0
+  - type: Icon
+    sprite: _MC/Structures/Walls/talos.rsi
+    state: testwall-0
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: testwall-
+    mode: MCCardinalFlagsExtended
+
+- type: entity
+  parent: MCWallInvincibleBase
+  id: MCWallTalosOuterHull
+  name: Talos outer hull
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Walls/talos.rsi
+    state: testwall-0
+  - type: Icon
+    sprite: _MC/Structures/Walls/talos.rsi
+    state: wall-invincible
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: testwall-
+    mode: MCCardinalFlagsExtended
+  - type: Corrodible
+    isCorrodible: false
+
+- type: entity
+  parent: MCWallReinforced
+  id: MCWallSulaco
+  name: Sulaco hull wall
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Walls/sulaco.rsi
+    state: sulaco-0
+    color: "#616161"
+  - type: Icon
+    sprite: _MC/Structures/Walls/sulaco.rsi
+    state: sulaco-0
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: sulaco-
+    mode: MCCardinalFlagsExtended
+
+- type: entity
+  parent: MCWallInvincibleBase
+  id: MCWallSulacoOuterHull
+  name: heavy Sulaco hull
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Walls/sulaco.rsi
+    state: sulaco-0
+    color: "#616161"
+  - type: Icon
+    sprite: _MC/Structures/Walls/sulaco.rsi
+    state: wall-invincible
+  - type: IconSmooth
+    key: mcWalls
+    additionalKeys:
+    - windows
+    - doors
+    base: sulaco-
+    mode: MCCardinalFlagsExtended
+  - type: Corrodible
+    isCorrodible: false

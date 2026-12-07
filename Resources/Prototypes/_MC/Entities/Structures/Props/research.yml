@@ -1,0 +1,62 @@
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropCircuitImprinter
+  name: idle circuit imprinter
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/research.rsi
+    state: circuit_imprinter
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropExosuitFabricator
+  name: idle exosuit fabricator
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/research.rsi
+    state: mechfab1
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropDestructiveAnalyzer
+  name: idle destructive analyzer
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/research.rsi
+    state: d_analyzer
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropDopplerArray
+  name: tachyon-doppler array
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/research.rsi
+    state: tdoppler
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropAnomalyRefinery
+  name: anomaly refinery
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/research.rsi
+    state: explosive_compressor
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropTankCompressor
+  name: tank compressor
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/research.rsi
+    state: tank_compressor-open
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropIdleProtolathe
+  name: idle protolathe
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/research.rsi
+    state: protolathe
