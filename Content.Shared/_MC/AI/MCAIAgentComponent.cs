@@ -1,5 +1,6 @@
 ﻿using Content.Shared._MC.AI.Modules;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._MC.AI;
 
@@ -13,14 +14,26 @@ public sealed partial class MCAIAgentComponent : Component
     public MCAIMemory Memory = new();
 
     [ViewVariables(VVAccess.ReadWrite)]
-    public int PreviousMemoryStateHash = -1;
+    public int PreviousMemoryRevision = -1;
 
     [DataField(serverOnly: true), AlwaysPushInheritance]
-    public List<MCGoal> Goals = new();
+    public Dictionary<string, ProtoId<MCAIPresetPrototype>> Presets = [];
 
-    [DataField(serverOnly: true), AlwaysPushInheritance]
-    public List<MCAIActionInternal> Actions = new();
+    [DataField("goals", serverOnly: true), AlwaysPushInheritance]
+    public List<MCGoal> InlineGoals = [];
 
-    [DataField(serverOnly: true), AlwaysPushInheritance]
-    public List<MCAISensorInternal> Sensors = new();
+    [ViewVariables(VVAccess.ReadWrite)]
+    public List<MCGoal> Goals = [];
+
+    [DataField("actions", serverOnly: true), AlwaysPushInheritance]
+    public List<MCAIActionInternal> InlineActions = [];
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public List<MCAIActionInternal> Actions = [];
+
+    [DataField("sensors", serverOnly: true), AlwaysPushInheritance]
+    public List<MCAISensorInternal> InlineSensors = [];
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public List<MCAISensorInternal> Sensors = [];
 }

@@ -290,20 +290,39 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         _popup.PopupClient(Loc.GetString("rmc-acid-pickup-blocked", ("target", args.Item)), args.User, args.User, PopupType.SmallCaution);
     }
 
-    private bool CheckCorrodiblePopupsWithReplacement(Entity<XenoAcidComponent> xeno, EntityUid target, XenoAcidStrength newStrength, out TimeSpan time, out float mult)
+    /// <summary>
+    /// Estimates how long an eligible acid action takes to apply and melt the target.
+    /// </summary>
+    public bool TryGetCorrosionTime(EntityUid user, EntityUid target, XenoCorrosiveAcidEvent action, out TimeSpan time)
+    {
+        time = TimeSpan.Zero;
+        if (!TryComp<XenoAcidComponent>(user, out var acid) || IsMelted(target) ||
+            !CheckCorrodiblePopupsWithReplacement((user, acid), target, action.Strength, out var apply, out var mult,
+                popup: false))
+            return false;
+
+        time = CorrosiveAcidInstant ? TimeSpan.Zero : apply * action.ApplyTimeMultiplier;
+        time += action.Time * mult;
+        return true;
+    }
+
+    private bool CheckCorrodiblePopupsWithReplacement(Entity<XenoAcidComponent> xeno, EntityUid target,
+        XenoAcidStrength newStrength, out TimeSpan time, out float mult, bool popup = true)
     {
         time = TimeSpan.Zero;
         mult = 1;
         if (!TryComp(target, out CorrodibleComponent? corrodible) ||
             !corrodible.IsCorrodible)
         {
-            _popup.PopupClient(Loc.GetString("cm-xeno-acid-not-corrodible", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+            if (popup)
+                _popup.PopupClient(Loc.GetString("cm-xeno-acid-not-corrodible", ("target", target)), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
 
         if (_acidHole.HasActiveHole(target))
         {
-            _popup.PopupClient(Loc.GetString("rmc-acid-hole-already-weakened"), xeno, xeno, PopupType.SmallCaution);
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-acid-hole-already-weakened"), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
 
@@ -312,21 +331,24 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         {
             if (!CanReplaceAcid(target, newStrength))
             {
-                _popup.PopupClient(Loc.GetString("cm-xeno-acid-already-corroding", ("target", target)), xeno, xeno);
+                if (popup)
+                    _popup.PopupClient(Loc.GetString("cm-xeno-acid-already-corroding", ("target", target)), xeno, xeno);
                 return false;
             }
         }
 
         if (!xeno.Comp.CanMeltStructures && corrodible.Structure)
         {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-acid-structure-unmeltable"), xeno, xeno);
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-acid-structure-unmeltable"), xeno, xeno);
             return false;
         }
 
         var hasRequiredAcidStrength = newStrength.CompareTo(corrodible.MinimumAcidStrength) >= 0;
         if (!hasRequiredAcidStrength)
         {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-acid-too-weak", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-acid-too-weak", ("target", target)), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
 

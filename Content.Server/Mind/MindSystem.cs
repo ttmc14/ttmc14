@@ -58,7 +58,7 @@ public sealed class MindSystem : SharedMindSystem
         if (mind.VisitingEntity is {Valid: true} visiting
             && visiting != uid
             && !Deleted(visiting)
-            && !Terminating(visiting))
+            && CanControl(visiting))
         {
             TransferTo(mindId, visiting, mind: mind);
             if (TryComp(visiting, out GhostComponent? ghostComp))
@@ -109,6 +109,9 @@ public sealed class MindSystem : SharedMindSystem
 
     public override void Visit(EntityUid mindId, EntityUid entity, MindComponent? mind = null)
     {
+        if (!CanControl(entity))
+            return;
+
         base.Visit(mindId, entity, mind);
 
         if (!Resolve(mindId, ref mind))
@@ -158,7 +161,7 @@ public sealed class MindSystem : SharedMindSystem
         if (session.AttachedEntity == mind.VisitingEntity)
             return;
 
-        var owned = mind.OwnedEntity;
+        var owned = mind.OwnedEntity is { } owner && CanControl(owner) ? owner : (EntityUid?) null;
         _players.SetAttachedEntity(session, owned);
 
         if (owned.HasValue)
@@ -174,7 +177,7 @@ public sealed class MindSystem : SharedMindSystem
         if (mind == null && !Resolve(mindId, ref mind))
             return;
 
-        if (entity == mind.OwnedEntity)
+        if (entity == mind.OwnedEntity || entity is { } target && !CanControl(target))
             return;
 
         Dirty(mindId, mind);
@@ -277,7 +280,9 @@ public sealed class MindSystem : SharedMindSystem
         if (!Resolve(mindId, ref mind))
             return;
 
-        if (mind.UserId == userId)
+        if (mind.UserId == userId || userId is not null &&
+            (mind.OwnedEntity is { } owner && !CanControl(owner) ||
+             mind.VisitingEntity is { } visiting && !CanControl(visiting)))
             return;
 
         Dirty(mindId, mind);
@@ -352,6 +357,9 @@ public sealed class MindSystem : SharedMindSystem
 
     public override void ControlMob(NetUserId user, EntityUid target)
     {
+        if (!CanControl(target))
+            return;
+
         var (mindId, mind) = GetOrCreateMind(user);
 
         if (mind.CurrentEntity == target)

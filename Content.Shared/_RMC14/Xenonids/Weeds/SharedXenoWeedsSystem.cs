@@ -599,20 +599,30 @@ public abstract class SharedXenoWeedsSystem : EntitySystem
             return false;
         }
 
-        var entities = _mapSystem.GetAnchoredEntities(grid, coordinates.ToVector2i(EntityManager, _map, _transform));
+        if (IsNodeBlockedByFixture(grid, coordinates))
         {
-            foreach (var entity in entities)
-            {
-                if (!HasComp<ClimbableComponent>(entity) && !HasComp<RMCReactorPoweredLightComponent>(entity) ||
-                    HasComp<BarricadeComponent>(entity))
-                    continue;
-
-                _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-blocked"), xeno, xeno, PopupType.SmallCaution);
-                return false;
-            }
+            _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-blocked"), xeno, xeno, PopupType.SmallCaution);
+            return false;
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Returns whether an anchored fixture prevents planting a weed node on this tile.
+    /// </summary>
+    public bool IsNodeBlockedByFixture(Entity<MapGridComponent> grid, EntityCoordinates coordinates)
+    {
+        var tile = _mapSystem.TileIndicesFor(grid, grid, coordinates);
+        var anchored = _mapSystem.GetAnchoredEntitiesEnumerator(grid, grid, tile);
+        while (anchored.MoveNext(out var uid))
+        {
+            if ((HasComp<ClimbableComponent>(uid) || HasComp<RMCReactorPoweredLightComponent>(uid)) &&
+                !HasComp<BarricadeComponent>(uid))
+                return true;
+        }
+
+        return false;
     }
 
     public void UpdateQueued(EntityUid update)

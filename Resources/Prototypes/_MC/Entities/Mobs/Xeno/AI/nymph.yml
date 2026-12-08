@@ -1,50 +1,62 @@
 - type: entity
+  parent: MCAIXenoSurvival
   id: MCAIXenoNymph
   components:
   - type: InputMover
   - type: MCAIAgent
     goals:
+    - desiredState:
+        WallComplete: true
+      preconditions:
+        BuildWall: true
+      priority: 44
+    - desiredState:
+        DoorComplete: true
+      preconditions:
+        BuildDoor: true
+      priority: 44
+    - desiredState:
+        PlantComplete: true
+      preconditions:
+        Plant: true
+      priority: 44
 
     - desiredState:
-        Resting: false
-      preconditions:
-        Resting: true
-        HighPlasma: true
-      priority: 50
+        Explore: true
+      priority: 1
 
     - desiredState:
         WeaponGunHasAcid: true
       preconditions:
         WeaponGun: true
         LowPlasma: false
+        Enemy: false
       priority: 40
-
-    - desiredState:
-        BarricadeHasAcid: true
-      preconditions:
-        Barricade: true
-        LowPlasma: false
-      priority: 39
 
     - desiredState:
         EnemyDead: true
       preconditions:
         Enemy: true
-      priority: 30
-
-    - desiredState:
-        PlasmaFull: true
-      preconditions:
-        LowPlasma: true
-      priority: 20
-
-    - desiredState:
-        ExplorePlant: true
-      preconditions:
-        LowPlasma: false
-      priority: 10
+      priority: 45
 
     sensors:
+    - !type:MCAISensorHiveOrder
+      conditionKey: BuildWall
+      order: BuildWall
+      destinationKey: WallSite
+      workPositionKey: WallApproach
+      inRangeKey: WallInRange
+    - !type:MCAISensorHiveOrder
+      conditionKey: BuildDoor
+      order: BuildDoor
+      destinationKey: DoorSite
+      workPositionKey: DoorApproach
+      inRangeKey: DoorInRange
+    - !type:MCAISensorHiveOrder
+      conditionKey: Plant
+      order: Plant
+      destinationKey: PlantSite
+      inRangeKey: PlantInRange
 
     - !type:MCAISensorNearestHostile
       conditionKey: Enemy
@@ -68,26 +80,9 @@
       targetKey: weaponGun
       range: 1.3
 
-    - !type:MCAISensorNearestBarricade
-      conditionKey: Barricade
-      outputTargetKey: barricade
-
-    - !type:MCAISensorRangeToTarget
-      conditionKey: BarricadeInRange
-      targetKey: barricade
-      range: 1.3
-
     - !type:MCAISensorAcidOnTarget
       conditionKey: WeaponGunHasAcid
       targetKey: weaponGun
-
-    - !type:MCAISensorAcidOnTarget
-      conditionKey: BarricadeHasAcid
-      targetKey: barricade
-
-    - !type:MCAISensorCheckHealthLevel
-      conditionKey: LowHealth
-      threshold: 0.5
 
     - !type:MCAISensorCheckPlasmaLevel
       conditionKey: LowPlasma
@@ -99,44 +94,65 @@
       threshold: 0.95
       direction: Greater
 
-    - !type:MCAISensorXenoResting
-      conditionKey: Resting
+    - !type:MCAISensorXenoOnWeeds
+      conditionKey: IsPlanted
 
     actions:
+    - !type:MCAIActionMoveToTarget
+      targetKey: WallApproach
+      arriveOnTile: true
+      preconditions:
+        BuildWall: true
+      effects:
+        WallInRange: true
 
     - !type:MCAIActionUse
+      actionPrototype: MCActionXenoSecreteStructure
+      resinStructure: MCWallXenoResinThick
+      hiveOrder: BuildWall
+      worldTargetKey: WallSite
+      atTargetKey: WallApproach
       preconditions:
-        IsPlanted: false
+        BuildWall: true
+        WallInRange: true
       effects:
-        IsPlanted: true
+        WallComplete: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: DoorApproach
+      arriveOnTile: true
+      preconditions:
+        BuildDoor: true
+      effects:
+        DoorInRange: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoSecreteStructure
+      resinStructure: MCDoorXenoResinThick
+      hiveOrder: BuildDoor
+      worldTargetKey: DoorSite
+      atTargetKey: DoorApproach
+      preconditions:
+        BuildDoor: true
+        DoorInRange: true
+      effects:
+        DoorComplete: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: PlantSite
+      arriveOnTile: true
+      preconditions:
+        Plant: true
+      effects:
+        PlantInRange: true
+
+    - !type:MCAIActionUse
       actionPrototype: MCActionXenoPlantWeeds
-      cost: 0.5
-
-    - !type:MCAIActionUse
+      atTargetKey: PlantSite
+      hiveOrder: Plant
       preconditions:
-        IsPlanted: true
-        Resting: false
+        Plant: true
+        PlantInRange: true
       effects:
-        Resting: true
-      actionPrototype: MCActionXenoRest
-      cost: 0.1
-
-    - !type:MCAIActionWaitForStateChange
-      preconditions:
-        Resting: true
-      effects:
-        PlasmaFull: true
-      targetStates:
-        HighPlasma: true
-
-    - !type:MCAIActionUse
-      preconditions:
-        Resting: true
-        HighPlasma: true
-      effects:
-        Resting: false
-      actionPrototype: MCActionXenoRest
-      cost: 0.1
+        PlantComplete: true
 
     - !type:MCAIActionMoveToTarget
       targetKey: weaponGun
@@ -144,14 +160,6 @@
         WeaponGun: true
       effects:
         WeaponGunInRange: true
-      cost: 0.35
-
-    - !type:MCAIActionMoveToTarget
-      targetKey: barricade
-      preconditions:
-        Barricade: true
-      effects:
-        BarricadeInRange: true
       cost: 0.35
 
     - !type:MCAIActionUse
@@ -164,17 +172,8 @@
       actionPrototype: MCActionXenoAcidWeak
       cost: 0.4
 
-    - !type:MCAIActionUse
-      targetKey: barricade
-      preconditions:
-        Barricade: true
-        BarricadeInRange: true
-      effects:
-        BarricadeHasAcid: true
-      actionPrototype: MCActionXenoAcidWeak
-      cost: 0.4
-
     - !type:MCAIActionMoveToTarget
+      breakBarricades: true
       targetKey: hostile
       preconditions:
         Enemy: true
@@ -203,12 +202,4 @@
         FoundExplorePoint: true
       effects:
         Explore: true
-      cost: 0.5
-
-    - !type:MCAIActionUse
-      preconditions:
-        Explore: true
-      effects:
-        ExplorePlant: true
-      actionPrototype: MCActionXenoPlantWeeds
       cost: 0.5

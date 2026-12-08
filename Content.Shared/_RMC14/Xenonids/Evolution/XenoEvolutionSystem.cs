@@ -151,17 +151,29 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (!CanEvolvePopup(xeno, args.Choice))
+        StartEvolution(xeno, args.Choice, autonomous: false);
+    }
+
+    /// <summary>
+    /// Starts the evolution delay for the chosen caste. An autonomous controller confirms its caste again on completion.
+    /// </summary>
+    public void StartEvolution(Entity<XenoEvolutionComponent> xeno, EntProtoId choiceId, bool autonomous)
+    {
+        if (_net.IsClient)
+            return;
+
+        if (!CanEvolvePopup(xeno, choiceId, !autonomous))
         {
-            Log.Warning($"{ToPrettyString(actor)} sent an invalid evolution choice: {args.Choice}.");
+            if (!autonomous)
+                Log.Warning($"{ToPrettyString(xeno)} sent an invalid evolution choice: {choiceId}.");
             return;
         }
 
-        if (!DamagedCheckPopup(xeno, false))
+        if (!DamagedCheckPopup(xeno, false, !autonomous))
             return;
 
         var time = _timing.CurTime;
-        if (_prototypes.TryIndex(args.Choice, out var choice) &&
+        if (_prototypes.TryIndex(choiceId, out var choice) &&
             choice.HasComponent<XenoEvolutionGranterComponent>(_compFactory) &&
             _xenoHive.GetHive(xeno.Owner) is { } hive &&
             hive.Comp.LastQueenDeath is { } lastQueenDeath &&
@@ -181,7 +193,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
             return;
         }
 
-        var ev = new XenoEvolutionDoAfterEvent(args.Choice);
+        var ev = new XenoEvolutionDoAfterEvent(choiceId) { Autonomous = autonomous };
         var doAfter = new DoAfterArgs(EntityManager, xeno, xeno.Comp.EvolutionDelay, ev, xeno)
         {
             BreakOnRest = false,
@@ -245,15 +257,29 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (_net.IsClient ||
             args.Handled ||
             args.Cancelled ||
-            !_mind.TryGetMind(xeno, out _, out _) ||
-            !CanEvolvePopup(xeno, args.Choice))
+            !CanEvolvePopup(xeno, args.Choice, !args.Autonomous))
         {
             return;
         }
 
-        args.Handled = true;
+        var prototype = args.Choice;
+        if (args.Autonomous)
+        {
+            if (_mind.TryGetMind(xeno, out _, out _) || !DamagedCheckPopup(xeno, false, false))
+                return;
 
-        var newXeno = TransferXeno(xeno, args.Choice);
+            var confirm = new MCXenoResolveAICasteEvent(args.Choice);
+            RaiseLocalEvent(xeno, ref confirm);
+            if (confirm.Variant is not { } variant)
+                return;
+
+            prototype = variant;
+        }
+        else if (!_mind.TryGetMind(xeno, out _, out _))
+            return;
+
+        args.Handled = true;
+        var newXeno = TransferXeno(xeno, prototype);
         var ev = new NewXenoEvolvedEvent(xeno, newXeno, true);
         RaiseLocalEvent(newXeno, ref ev, true);
 
@@ -328,6 +354,9 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (!TryComp(xeno, out DamageableComponent? damageable) ||
             damageable.TotalDamage <= 1)
             return true;
+
+        if (!doPopup)
+            return false;
 
         if (predicted)
             _popup.PopupClient(Loc.GetString("rmc-xeno-evolution-cant-evolve-damaged"), xeno, xeno, PopupType.MediumCaution);

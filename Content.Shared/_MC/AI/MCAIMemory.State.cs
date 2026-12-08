@@ -6,7 +6,7 @@ public sealed partial class MCAIMemory
     private readonly Dictionary<string, bool> _state = new();
 
     [ViewVariables]
-    private int _stateHash = -1;
+    public int Revision { get; private set; }
 
     #region States
 
@@ -16,13 +16,13 @@ public sealed partial class MCAIMemory
             return;
 
         _state[key] = value;
-        _stateHash = -1;
+        Revision++;
     }
 
     public void StateSet(Dictionary<string, bool> state)
     {
         _state.Clear();
-        _stateHash = -1;
+        Revision++;
 
         foreach (var (key, value) in state)
         {
@@ -38,13 +38,13 @@ public sealed partial class MCAIMemory
     public void StateRemove(string key)
     {
         _state.Remove(key);
-        _stateHash = -1;
+        Revision++;
     }
 
     public void StateClear()
     {
         _state.Clear();
-        _stateHash = -1;
+        Revision++;
     }
 
     public Dictionary<string, bool> StateCopy()
@@ -58,7 +58,7 @@ public sealed partial class MCAIMemory
     {
         foreach (var (key, _) in preconditions)
         {
-            _state[key] = false;
+            StateSet(key, false);
         }
     }
 
@@ -73,18 +73,4 @@ public sealed partial class MCAIMemory
         return true;
     }
 
-    public int StateGetHashCode()
-    {
-        if (_stateHash != -1)
-            return _stateHash;
-
-        var hash = 17;
-        foreach (var (_, value) in _state)
-        {
-            hash = hash * 31 + (value ? 1 : 0);
-        }
-
-        _stateHash = hash;
-        return _stateHash;
-    }
 }

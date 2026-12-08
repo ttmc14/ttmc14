@@ -141,7 +141,7 @@ public sealed class GhostRoleSystem : EntitySystem
 
     public void OpenMakeGhostRoleEui(ICommonSession session, EntityUid uid)
     {
-        if (session.AttachedEntity == null)
+        if (session.AttachedEntity == null || !_mindSystem.CanControl(uid))
             return;
 
         if (_openMakeGhostRoleUis.ContainsKey(session))
@@ -313,7 +313,7 @@ public sealed class GhostRoleSystem : EntitySystem
 
     public void RegisterGhostRole(Entity<GhostRoleComponent> role)
     {
-        if (_ghostRoles.ContainsValue(role))
+        if (!_mindSystem.CanControl(role.Owner) || _ghostRoles.ContainsValue(role))
             return;
 
         _ghostRoles[role.Comp.Identifier = GetNextRoleIdentifier()] = role;
@@ -484,7 +484,7 @@ public sealed class GhostRoleSystem : EntitySystem
     /// <returns>True if takeover was successful, otherwise false.</returns>
     public bool Takeover(ICommonSession player, uint identifier)
     {
-        if (!_ghostRoles.TryGetValue(identifier, out var role))
+        if (!_ghostRoles.TryGetValue(identifier, out var role) || !_mindSystem.CanControl(role.Owner))
             return false;
 
         var ev = new TakeGhostRoleEvent(player);
@@ -513,7 +513,7 @@ public sealed class GhostRoleSystem : EntitySystem
 
     public void GhostRoleInternalCreateMindAndTransfer(ICommonSession player, EntityUid roleUid, EntityUid mob, GhostRoleComponent? role = null)
     {
-        if (!Resolve(roleUid, ref role))
+        if (!_mindSystem.CanControl(mob) || !Resolve(roleUid, ref role))
             return;
 
         DebugTools.AssertNotNull(player.ContentData());
@@ -714,6 +714,13 @@ public sealed class GhostRoleSystem : EntitySystem
         var mob = Spawn(component.Prototype, Transform(uid).Coordinates);
         _transform.AttachToGridOrMap(mob);
 
+        if (!_mindSystem.CanControl(mob))
+        {
+            QueueDel(mob);
+            args.TookRole = false;
+            return;
+        }
+
         var spawnedEvent = new GhostRoleSpawnerUsedEvent(uid, mob);
         RaiseLocalEvent(mob, spawnedEvent);
 
@@ -744,6 +751,7 @@ public sealed class GhostRoleSystem : EntitySystem
     {
         return Resolve(uid, ref component, false) &&
                !component.Taken &&
+               _mindSystem.CanControl(uid) &&
                !MetaData(uid).EntityPaused;
     }
 

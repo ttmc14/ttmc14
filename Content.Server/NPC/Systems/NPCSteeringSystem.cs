@@ -8,7 +8,6 @@ using Content.Server.NPC.Events;
 using Content.Server.NPC.Pathfinding;
 using Content.Shared.CCVar;
 using Content.Shared.Climbing.Systems;
-using Content.Shared.CombatMode;
 using Content.Shared.Interaction;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
@@ -18,9 +17,11 @@ using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Systems;
 using Content.Shared.NPC.Events;
 using Content.Shared.Physics;
+using Content.Shared._MC.AI.Pathfinding;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -61,12 +62,12 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     [Dependency] private readonly SharedMoverController _mover = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedCombatModeSystem _combat = default!;
 
     private EntityQuery<FixturesComponent> _fixturesQuery;
     private EntityQuery<MovementSpeedModifierComponent> _modifierQuery;
     private EntityQuery<NpcFactionMemberComponent> _factionQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
+    private EntityQuery<MCAIPathfindingIgnoreComponent> _pathfindingIgnoreQuery;
     private EntityQuery<TransformComponent> _xformQuery;
 
     private ObjectPool<HashSet<EntityUid>> _entSetPool =
@@ -96,6 +97,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         _modifierQuery = GetEntityQuery<MovementSpeedModifierComponent>();
         _factionQuery = GetEntityQuery<NpcFactionMemberComponent>();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
+        _pathfindingIgnoreQuery = GetEntityQuery<MCAIPathfindingIgnoreComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
 
         for (var i = 0; i < InterestDirections; i++)
@@ -179,6 +181,11 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         }
 
         ResetStuck(component, Transform(uid).Coordinates);
+        component.Status = SteeringStatus.Moving;
+        component.ApproachDeadline = null;
+        component.FailedPathCount = 0;
+        component.BreachingPath = false;
+        component.BreachTarget = null;
         component.Coordinates = coordinates;
         return component;
     }
@@ -276,9 +283,11 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
     private void SetDirection(EntityUid uid, InputMoverComponent component, NPCSteeringComponent steering, Vector2 value, bool clear = true)
     {
-        if (clear && value.Equals(Vector2.Zero))
+        if (value.Equals(Vector2.Zero))
         {
-            steering.CurrentPath.Clear();
+            if (clear)
+                steering.CurrentPath.Clear();
+
             Array.Clear(steering.Interest);
             Array.Clear(steering.Danger);
         }
@@ -348,7 +357,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
         if (steering.CanSeek && !TrySeek(uid, mover, steering, body, xform, offsetRot, moveSpeed, interest, frameTime, ref forceSteer))
         {
-            SetDirection(uid, mover, steering, Vector2.Zero);
+            SetDirection(uid, mover, steering, Vector2.Zero, clear: steering.Status == SteeringStatus.NoPath);
             return;
         }
 
@@ -378,15 +387,26 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         var desiredDirection = -1;
         var desiredValue = 0f;
 
+        var grid = xform.GridUid;
+        var floor = steering.StayOnGrid ? CompOrNull<MapGridComponent>(grid) : null;
+        var lookAhead = Math.Max(agentRadius, moveSpeed * frameTime * 2f);
         for (var i = 0; i < InterestDirections; i++)
         {
             var adjustedValue = Math.Clamp(steering.Interest[i] - steering.Danger[i], 0f, 1f);
 
-            if (adjustedValue > desiredValue)
+            if (adjustedValue <= desiredValue)
+                continue;
+
+            if (floor != null && grid is { } gridUid)
             {
-                desiredDirection = i;
-                desiredValue = adjustedValue;
+                var next = worldPos + (-offsetRot).RotateVec(Directions[i]) * lookAhead;
+                var tile = _mapSystem.WorldToTile(gridUid, floor, next);
+                if (!_mapSystem.TryGetTileRef(gridUid, floor, tile, out var cell) || cell.Tile.IsEmpty)
+                    continue;
             }
+
+            desiredDirection = i;
+            desiredValue = adjustedValue;
         }
 
         var resultDirection = Vector2.Zero;
@@ -394,6 +414,13 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         if (desiredDirection != -1)
         {
             resultDirection = new Angle(desiredDirection * InterestRadians).ToVec();
+            // Slow down on the final approach to a grid point while steering and friction catch up.
+            if (steering.StayOnGrid && steering.Coordinates.EntityId == grid && steering.CurrentPath.Count == 0 &&
+                xform.Coordinates.TryDistance(EntityManager, steering.Coordinates, out var distance) && moveSpeed > 0f)
+            {
+                const float arrivalTime = 0.2f;
+                resultDirection *= Math.Min(1f, distance / (moveSpeed * arrivalTime));
+            }
         }
 
         steering.LastSteerDirection = resultDirection;
@@ -416,7 +443,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     {
         // If we already have a pathfinding request then don't grab another.
         // If we're in range then just beeline them; this can avoid stutter stepping and is an easy way to look nicer.
-        if (steering.Pathfind || targetDistance < steering.RepathRange)
+        if (steering.Pathfind || targetDistance < steering.RepathRange && CanApproachDirectly(uid, steering))
             return;
 
         // Short-circuit with no path.
@@ -424,27 +451,47 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
         // If this still causes issues future sloth adjust the collision mask.
         // Thanks past sloth I already realised.
-        if (targetPoly != null &&
+        if (targetPoly != null && targetPoly.Data.IsFreeSpace &&
             steering.Coordinates.Position.Equals(Vector2.Zero) &&
             TryComp<PhysicsComponent>(uid, out var physics) &&
-            _interaction.InRangeUnobstructed(uid, steering.Coordinates.EntityId, range: 30f, (CollisionGroup)physics.CollisionMask))
+            _interaction.InRangeUnobstructed(uid, steering.Coordinates.EntityId, 30f,
+                (CollisionGroup) physics.CollisionMask) &&
+            CanApproachDirectly(uid, steering))
         {
             steering.CurrentPath.Clear();
             steering.CurrentPath.Enqueue(targetPoly);
             return;
         }
 
-        steering.PathfindToken = new CancellationTokenSource();
+        using var request = new CancellationTokenSource();
+        steering.PathfindToken = request;
+        var flags = steering.Flags;
+        var start = xform.Coordinates;
+        var destination = steering.Coordinates;
+        // A polygon inside the stopping radius can be on the other side of a wall.
+        var range = steering.ArrivalMask == 0 ? steering.Range : 0f;
+        var pending = steering.StayOnGrid &&
+                      (_pathfindingSystem.IsChunkPending(start) || _pathfindingSystem.IsChunkPending(destination));
+        const PathFlags breachFlags = PathFlags.BreakBarricades | PathFlags.BreakDoors | PathFlags.BreakWindows;
+        var result = await _pathfindingSystem.GetPathSafe(uid, start, destination, range, request.Token,
+            flags & ~breachFlags);
+        if (request.IsCancellationRequested)
+            return;
 
-        var flags = _pathfindingSystem.GetFlags(uid);
+        if (result.Result == PathResult.NoPath && pending)
+        {
+            // Retry the ordinary route on the rebuilt graph before breaching or rejecting the target.
+            steering.PathfindToken = null;
+            return;
+        }
 
-        var result = await _pathfindingSystem.GetPathSafe(
-            uid,
-            xform.Coordinates,
-            steering.Coordinates,
-            steering.Range,
-            steering.PathfindToken.Token,
-            flags);
+        var breach = result.Result == PathResult.NoPath && (flags & breachFlags) != 0;
+        if (breach)
+        {
+            result = await _pathfindingSystem.GetPathSafe(uid, start, destination, range, request.Token, flags);
+            if (request.IsCancellationRequested)
+                return;
+        }
 
         steering.PathfindToken = null;
 
@@ -461,6 +508,8 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
         }
 
+        steering.FailedPathCount = 0;
+        steering.BreachingPath = breach;
         var targetPos = _transform.ToMapCoordinates(steering.Coordinates);
         var ourPos = _transform.GetMapCoordinates(uid, xform: xform);
 

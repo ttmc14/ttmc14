@@ -1,0 +1,163 @@
+- type: entity
+  parent:
+  - MCAIXenoNymph
+  - MCAIXenoTier1
+  id: MCAIXenoDrone
+  components:
+  - type: MCAIHiveMember
+    evolutions:
+      MCXenoHivelord: MCXenoHivelordAI
+      MCXenoWarrior: MCXenoWarriorAI
+  - type: MCAIAgent
+    presets:
+      pheromones: MCXenoPheromones
+    goals:
+    - desiredState:
+        JellyStocked: true
+      preconditions:
+        StockJelly: true
+      priority: 44.3
+    - desiredState:
+        BuildWellComplete: true
+      preconditions:
+        BuildWell: true
+      priority: 44.5
+    - desiredState:
+        HealAlly: true
+      preconditions:
+        HealReady: true
+        WoundedAlly: true
+        Enemy: false
+        LowPlasma: false
+      priority: 46
+      interruptsAction: true
+
+    - desiredState:
+        HealAlly: true
+      preconditions:
+        HealReady: true
+        WoundedAllyInRange: true
+        LowPlasma: false
+      priority: 46
+      interruptsAction: true
+
+    - desiredState:
+        SupplyAlly: true
+      preconditions:
+        DrainedAlly: true
+        Enemy: false
+        LowPlasma: false
+      priority: 41
+
+    sensors:
+    - !type:MCAISensorHiveOrder
+      conditionKey: StockJelly
+      order: StockJelly
+      destinationKey: JellySite
+      inRangeKey: JellyInRange
+    - !type:MCAISensorHiveOrder
+      conditionKey: BuildWell
+      order: BuildWell
+      destinationKey: BuildWellSite
+      inRangeKey: BuildWellInRange
+    - !type:MCAISensorXenoAlly
+      conditionKey: WoundedAlly
+      outputTargetKey: wounded
+      visionRadius: 6
+
+    - !type:MCAISensorUsableAction
+      conditionKey: HealReady
+      effect: HealAlly
+
+    - !type:MCAISensorXenoAlly
+      conditionKey: DrainedAlly
+      outputTargetKey: drained
+      visionRadius: 6
+      needsPlasma: true
+
+    - !type:MCAISensorRangeToTarget
+      targetKey: wounded
+      conditionKey: WoundedAllyInRange
+      range: 1.4
+
+    - !type:MCAISensorRangeToTarget
+      targetKey: drained
+      conditionKey: DrainedAllyInRange
+      range: 1.4
+
+    actions:
+    - !type:MCAIActionMoveToTarget
+      targetKey: JellySite
+      arriveOnTile: true
+      preconditions:
+        StockJelly: true
+      effects:
+        JellyInRange: true
+
+    - !type:MCAIActionStockJelly
+      destinationKey: JellySite
+      preconditions:
+        StockJelly: true
+        JellyInRange: true
+      effects:
+        JellyStocked: true
+
+    - !type:MCAIActionMoveToTarget
+      targetKey: BuildWellSite
+      arriveOnTile: true
+      preconditions:
+        BuildWell: true
+      effects:
+        BuildWellInRange: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoPlaceAcidWell
+      atTargetKey: BuildWellSite
+      hiveOrder: BuildWell
+      preconditions:
+        BuildWell: true
+        BuildWellInRange: true
+      effects:
+        BuildWellComplete: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: wounded
+      preconditions:
+        WoundedAlly: true
+        Enemy: false
+      effects:
+        WoundedAllyInRange: true
+
+    - !type:MCAIActionMoveToTarget
+      targetKey: drained
+      preconditions:
+        DrainedAlly: true
+        Enemy: false
+      effects:
+        DrainedAllyInRange: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAcidicSalve
+      targetKey: wounded
+      preconditions:
+        WoundedAllyInRange: true
+      effects:
+        HealAlly: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoTransferPlasma
+      targetKey: drained
+      preconditions:
+        DrainedAllyInRange: true
+      effects:
+        SupplyAlly: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoOzelomelynSting
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        EnemyInRange: true
+        LowPlasma: false
+      effects:
+        EnemyDead: true
+      cost: 0.4

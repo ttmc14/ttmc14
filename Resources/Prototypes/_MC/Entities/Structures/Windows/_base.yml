@@ -60,6 +60,7 @@
     - Wall
   abstract: true
   components:
+  - type: MCAIWindow
   - type: Tag
     tags: []
   - type: MeleeSound
@@ -102,6 +103,7 @@
     - Wall
   abstract: true
   components:
+  - type: MCAIWindow
   - type: Tag
     tags:
     - Structure

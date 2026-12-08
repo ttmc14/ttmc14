@@ -1,0 +1,321 @@
+- type: mcAIPreset
+  id: MCXenoChargeRange
+  modules:
+    sensors:
+      chargeRange: !type:MCAISensorRangeToTarget
+        conditionKey: ChargeRange
+        targetKey: hostile
+        range: 4
+
+- type: mcAIPreset
+  id: MCXenoRangedSpit
+  modules:
+    goals:
+      selectSpit:
+        desiredState:
+          SelectSpit: true
+        preconditions:
+          Enemy: true
+        priority: 35
+    sensors:
+      spitRange: !type:MCAISensorRangeToTarget
+        conditionKey: SpitRange
+        targetKey: hostile
+        range: 7
+    actions:
+      spit: !type:MCAIActionSpit
+        targetKey: hostile
+        preconditions:
+          Enemy: true
+          SpitRange: true
+          EnemyInRange: false
+        effects:
+          EnemyDead: true
+        cost: 0.3
+
+- type: mcAIPreset
+  id: MCXenoAvoidGrenade
+  modules:
+    goals:
+      escape:
+        desiredState:
+          GrenadeEscaped: true
+        preconditions:
+          GrenadeDanger: true
+        priority: 150
+        interruptsAction: true
+    sensors:
+      grenade: !type:MCAISensorXenoGrenade
+        conditionKey: GrenadeDanger
+        destinationKey: GrenadeEscapeSite
+    actions:
+      escape: !type:MCAIActionMoveToTarget
+        targetKey: GrenadeEscapeSite
+        range: 0.3
+        avoidBreaching: true
+        holdPosition: true
+        preconditions:
+          GrenadeDanger: true
+          Resting: false
+        effects:
+          GrenadeEscaped: true
+
+- type: mcAIPreset
+  id: MCXenoDemolition
+  modules:
+    goals:
+      clearBarricade:
+        desiredState:
+          DemolitionComplete: true
+        preconditions:
+          DemolitionTarget: true
+          AbandonedBarricade: true
+          Enemy: false
+        priority: 44.1
+      demolish:
+        desiredState:
+          DemolitionComplete: true
+        preconditions:
+          DemolitionTarget: true
+          Enemy: false
+        priority: 20
+    sensors:
+      target: !type:MCAISensorXenoDemolition
+        conditionKey: DemolitionTarget
+        targetKey: DemolitionTarget
+        approachKey: DemolitionApproach
+        barricadeKey: AbandonedBarricade
+    actions:
+      approach: !type:MCAIActionMoveToTarget
+        targetKey: DemolitionApproach
+        deferredTargetKey: DemolitionTarget
+        range: 0.3
+        preconditions:
+          DemolitionTarget: true
+        effects:
+          AtDemolitionSite: true
+      demolish: !type:MCAIActionDemolish
+        targetKey: DemolitionTarget
+        preconditions:
+          DemolitionTarget: true
+          AtDemolitionSite: true
+        effects:
+          DemolitionComplete: true
+
+- type: mcAIPreset
+  id: MCXenoClearConstruction
+  modules:
+    goals:
+      clear:
+        desiredState:
+          ConstructionClear: true
+        preconditions:
+          ConstructionObstructed: true
+          Enemy: false
+        priority: 44.25
+    sensors:
+      blocker: !type:MCAISensorXenoDemolition
+        conditionKey: ConstructionObstructed
+        construction: true
+        targetKey: ConstructionObstruction
+        approachKey: ObstructionApproach
+    actions:
+      approach: !type:MCAIActionMoveToTarget
+        targetKey: ObstructionApproach
+        deferredTargetKey: ConstructionObstruction
+        range: 0.3
+        preconditions:
+          ConstructionObstructed: true
+        effects:
+          AtObstruction: true
+      clear: !type:MCAIActionDemolish
+        targetKey: ConstructionObstruction
+        preconditions:
+          ConstructionObstructed: true
+          AtObstruction: true
+        effects:
+          ConstructionClear: true
+
+- type: mcAIPreset
+  id: MCXenoEvolution
+  modules:
+    goals:
+      evolve:
+        desiredState:
+          Evolved: true
+        preconditions:
+          CasteSuggested: true
+          Threatened: false
+          Retreat: false
+        priority: 95
+        interruptsAction: true
+    sensors:
+      caste: !type:MCAISensorHiveEvolution
+        conditionKey: CasteSuggested
+    actions:
+      evolve: !type:MCAIActionEvolve
+        preconditions:
+          CasteSuggested: true
+        effects:
+          Evolved: true
+
+- type: mcAIPreset
+  id: MCXenoSurvivalSenses
+  modules:
+    sensors:
+      survival: !type:MCAISensorXenoSurvival
+        conditionKey: Threatened
+
+- type: mcAIPreset
+  id: MCXenoPheromones
+  modules:
+    goals:
+      emit:
+        desiredState:
+          PheromonesApplied: true
+        preconditions:
+          PheromonesNeedChange: true
+        priority: 101
+    sensors:
+      aura: !type:MCAISensorXenoPheromones
+        conditionKey: PheromonesNeedChange
+        auraKey: PheromoneAura
+    actions:
+      emit: !type:MCAIActionSetPheromones
+        auraKey: PheromoneAura
+        preconditions:
+          PheromonesNeedChange: true
+        effects:
+          PheromonesApplied: true
+
+- type: mcAIPreset
+  id: MCXenoRest
+  modules:
+    goals:
+      rest:
+        desiredState:
+          Resting: true
+        preconditions:
+          AtShelter: true
+          GrenadeDanger: false
+        priority: 120
+      wake:
+        desiredState:
+          Resting: false
+        preconditions:
+          AtShelter: false
+          Resting: true
+          OwnerResting: false
+        priority: 120
+      flee:
+        desiredState:
+          Resting: false
+        preconditions:
+          AtShelter: false
+          Retreat: true
+        priority: 125
+    sensors:
+      resting: !type:MCAISensorXenoResting
+        conditionKey: Resting
+    actions:
+      lieDown: !type:MCAIActionUse
+        actionPrototype: MCActionXenoRest
+        toggled: true
+        preconditions:
+          AtShelter: true
+          GrenadeDanger: false
+          Resting: false
+        effects:
+          Resting: true
+      standUp: !type:MCAIActionUse
+        actionPrototype: MCActionXenoRest
+        toggled: false
+        preconditions:
+          AtShelter: false
+          Resting: true
+        effects:
+          Resting: false
+      standUpForGrenade: !type:MCAIActionUse
+        actionPrototype: MCActionXenoRest
+        toggled: false
+        preconditions:
+          GrenadeDanger: true
+          Resting: true
+        effects:
+          Resting: false
+
+- type: mcAIPreset
+  id: MCXenoRally
+  modules:
+    goals:
+      rally:
+        desiredState:
+          RallyComplete: true
+        preconditions:
+          Rally: true
+        priority: 48
+    sensors:
+      regroup: !type:MCAISensorXenoRally
+        conditionKey: Rally
+        destinationKey: RallySite
+    actions:
+      approach: !type:MCAIActionMoveToTarget
+        targetKey: RallySite
+        range: 0.24
+        preconditions:
+          Rally: true
+        effects:
+          RallyComplete: true
+
+- type: mcAIPreset
+  id: MCXenoRetreat
+  modules:
+    goals:
+      retreat:
+        desiredState:
+          RetreatComplete: true
+        preconditions:
+          Retreat: true
+          AtShelter: false
+        priority: 100
+        interruptsAction: true
+    actions:
+      withdraw: !type:MCAIActionMoveToTarget
+        targetKey: RetreatSite
+        holdPosition: true
+        range: 0.3
+        preconditions:
+          Retreat: true
+          Resting: false
+        effects:
+          RetreatComplete: true
+
+- type: mcAIPreset
+  id: MCXenoRecovery
+  modules:
+    goals:
+      recover:
+        desiredState:
+          Recovered: true
+        preconditions:
+          Recover: true
+          AtShelter: false
+        priority: 80
+    actions:
+      return: !type:MCAIActionMoveToTarget
+        targetKey: RecoverySite
+        range: 0.3
+        holdPosition: true
+        preconditions:
+          Recover: true
+          Resting: false
+        effects:
+          Recovered: true
+
+- type: mcAIPreset
+  id: MCXenoLarvaRetreat
+  parent: MCXenoRetreat
+  modules:
+    goals:
+      retreat:
+        priority: 115

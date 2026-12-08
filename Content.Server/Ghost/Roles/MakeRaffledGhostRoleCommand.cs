@@ -4,6 +4,7 @@ using Content.Server.Ghost.Roles.Components;
 using Content.Server.Ghost.Roles.Raffles;
 using Content.Shared.Administration;
 using Content.Shared.Ghost.Roles.Raffles;
+using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Robust.Shared.Console;
 using Robust.Shared.Prototypes;
@@ -38,6 +39,12 @@ namespace Content.Server.Ghost.Roles
             if (!_entManager.TryGetComponent(uid, out MetaDataComponent? metaData))
             {
                 shell.WriteLine($"No entity found with uid {uid}");
+                return;
+            }
+
+            if (!_entManager.System<SharedMindSystem>().CanControl(uid.Value))
+            {
+                shell.WriteLine(Loc.GetString("mc-ai-control-denied"));
                 return;
             }
 

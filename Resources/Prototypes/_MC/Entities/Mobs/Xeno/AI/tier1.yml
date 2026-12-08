@@ -1,0 +1,54 @@
+- type: entity
+  abstract: true
+  id: MCAIXenoSurvival
+  components:
+  - type: MCAIHiveMember
+  - type: MCAIXenoPerception
+  - type: MCAIAgent
+    presets:
+      survival: MCXenoSurvivalSenses
+      evolution: MCXenoEvolution
+      rest: MCXenoRest
+      rally: MCXenoRally
+      retreat: MCXenoRetreat
+      recovery: MCXenoRecovery
+      grenade: MCXenoAvoidGrenade
+      demolition: MCXenoDemolition
+      clearGround: MCXenoClearConstruction
+
+- type: entity
+  abstract: true
+  parent: MCAIXenoSurvival
+  id: MCAIXenoTier1
+  components:
+  - type: MCAIAgent
+    goals:
+    - desiredState:
+        Drained: true
+      preconditions:
+        Corpse: true
+        Enemy: false
+      priority: 42
+    sensors:
+    - !type:MCAISensorXenoPsydrainable
+      conditionKey: Corpse
+      outputTargetKey: corpse
+      visionRadius: 5
+    - !type:MCAISensorRangeToTarget
+      conditionKey: CorpseInRange
+      targetKey: corpse
+      range: 1.3
+    actions:
+    - !type:MCAIActionMoveToTarget
+      targetKey: corpse
+      preconditions:
+        Corpse: true
+      effects:
+        CorpseInRange: true
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoPsydrain
+      targetKey: corpse
+      preconditions:
+        CorpseInRange: true
+      effects:
+        Drained: true

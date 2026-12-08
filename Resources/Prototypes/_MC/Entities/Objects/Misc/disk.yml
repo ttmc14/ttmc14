@@ -15,6 +15,7 @@
   description: Better keep this safe.
   abstract: true
   components:
+  - type: MCAIReconTarget
   - type: Tag
     tags:
     - MCDiskNuke

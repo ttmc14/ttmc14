@@ -3,6 +3,7 @@ using System.Threading;
 using Content.Server.NPC.Pathfinding;
 using Content.Shared.DoAfter;
 using Content.Shared.NPC;
+using Content.Shared.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -61,6 +62,16 @@ public sealed partial class NPCSteeringComponent : Component
     public const float StuckDistance = 1f;
 
     /// <summary>
+    /// Distance at the last measurable advance towards a stationary grid destination.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public float BestApproachDistance;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    [AutoPausedField]
+    public TimeSpan? ApproachDeadline;
+
+    /// <summary>
     /// Have we currently requested a path.
     /// </summary>
     [ViewVariables]
@@ -102,6 +113,37 @@ public sealed partial class NPCSteeringComponent : Component
     /// How far does the last node in the path need to be before considering re-pathfinding.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)] public float RepathRange = 1.5f;
+
+    /// <summary>
+    /// Collision layers that must be clear before stopping within range of the destination.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public CollisionGroup ArrivalMask;
+
+    /// <summary>
+    /// Keeps local avoidance on traversable floor when the path lies along the edge of a grid.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public bool StayOnGrid;
+
+    /// <summary>
+    /// Whether the selected route requires breaking a barricade.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public bool BreachingPath;
+
+    /// <summary>
+    /// The current obstacle and the last observed progress in breaking it.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public EntityUid? BreachTarget;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public float BreachDamageRemaining;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    [AutoPausedField]
+    public TimeSpan BreachProgressAt;
 
     public const int FailedPathLimit = 3;
 

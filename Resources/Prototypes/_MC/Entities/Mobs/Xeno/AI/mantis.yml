@@ -1,4 +1,5 @@
 - type: entity
+  parent: MCAIXenoSurvival
   id: MCAIXenoMantis
   components:
   - type: InputMover

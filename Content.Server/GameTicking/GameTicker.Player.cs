@@ -105,7 +105,11 @@ namespace Content.Server.GameTicking
                     }
                     else
                     {
-                        if (_playerManager.SetAttachedEntity(session, mind.CurrentEntity))
+                        if (!_mind.CanControl(mind.CurrentEntity.Value))
+                        {
+                            SpawnObserverWaitDb();
+                        }
+                        else if (_playerManager.SetAttachedEntity(session, mind.CurrentEntity))
                         {
                             PlayerJoinGame(session);
                         }
