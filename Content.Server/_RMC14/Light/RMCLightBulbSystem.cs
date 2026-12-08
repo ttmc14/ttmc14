@@ -1,5 +1,5 @@
-﻿using Content.Server.Light.EntitySystems;
-using Content.Server.Light.Components;
+﻿using Content.Server.Light.Components;
+using Content.Server.Light.EntitySystems;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
 using Content.Shared.Weapons.Melee.Events;
