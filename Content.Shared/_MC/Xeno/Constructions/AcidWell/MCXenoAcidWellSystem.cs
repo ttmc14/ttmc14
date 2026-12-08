@@ -71,6 +71,11 @@ public sealed class MCXenoAcidWellSystem : MCXenoAbilitySystem
 
     private void OnTerminating(Entity<MCXenoAcidWellComponent> entity, ref EntityTerminatingEvent args)
     {
+        var transform = Transform(entity);
+        if (_net.IsClient || transform.MapUid is not { } map || TerminatingOrDeleted(map) ||
+            transform.GridUid is { } grid && TerminatingOrDeleted(grid))
+            return;
+
         const int rangeMin = 0;
         const int rangeMax = 3;
 
