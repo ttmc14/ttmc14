@@ -65,13 +65,12 @@ public abstract partial class MCSharedXenoHiveSystem : MCEntitySystemSingleton<M
         var result = new Dictionary<int, int>();
 
         var query = EntityQueryEnumerator<XenoComponent, HiveMemberComponent>();
-        while (query.MoveNext(out var uid, out var xenoComponent, out _))
+        while (query.MoveNext(out var uid, out var xenoComponent, out var member))
         {
-            if (_mobState.IsDead(uid))
+            if (member.Hive != hive || _mobState.IsDead(uid))
                 continue;
 
-            if (!result.TryAdd(xenoComponent.Tier, 0))
-                result[xenoComponent.Tier]++;
+            result[xenoComponent.Tier] = result.GetValueOrDefault(xenoComponent.Tier) + 1;
         }
 
         return result;
