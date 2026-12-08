@@ -1,0 +1,12 @@
+<tabs:MCAudioTab xmlns="https://spacestation14.io"
+                 xmlns:tabs="clr-namespace:Content.Client._MC.Settings.Tabs"
+                 xmlns:ui="clr-namespace:Content.Client.Options.UI">
+    <BoxContainer Orientation="Vertical">
+        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Orientation="Vertical" Margin="8">
+                <ui:OptionSlider Name="GunshotVolume" Title="{Loc 'mc-ui-options-audio-gunshot-volume'}" />
+            </BoxContainer>
+        </ScrollContainer>
+        <ui:OptionsTabControlRow Name="Control" Access="Public" />
+    </BoxContainer>
+</tabs:MCAudioTab>

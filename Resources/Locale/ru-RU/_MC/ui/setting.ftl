@@ -13,5 +13,8 @@ mc-ui-options-zlevels-offset = Смещение между уровнями (в 
 mc-ui-options-zlevels-physics-client-simulation = Моделировать физику на клиенте (рекомендуется)
 mc-ui-options-zlevels-physics-frame-rate = Частота обновления физики
 
+mc-ui-options-tab-audio = Звук
+mc-ui-options-audio-gunshot-volume = Громкость выстрелов
+
 mc-cmd-options-desc = Открывает или закрывает окно настроек MC.
 mc-cmd-options-help = mc_options [номер вкладки]

@@ -1,3 +1,4 @@
+using Content.Shared._MC.Audio;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Camera;
 using Content.Shared._RMC14.CameraShake;
@@ -37,6 +38,7 @@ namespace Content.Shared._RMC14.Mortar;
 
 public abstract class SharedMortarSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogs = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly AreaSystem _area = default!;
@@ -298,7 +300,7 @@ public abstract class SharedMortarSystem : EntitySystem
         _popup.PopupEntity(othersMsg, mortar, PopupType.MediumCaution);
 
         var filter = Filter.Pvs(mortar);
-        _audio.PlayPvs(mortar.Comp.FireSound, mortar);
+        _gunshotAudio.MarkGunshot(_audio.PlayPvs(mortar.Comp.FireSound, mortar));
 
         var ev = new MortarFiredEvent(GetNetEntity(mortar));
         RaiseNetworkEvent(ev, filter);

@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Content.Shared._MC.Audio;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Camera;
@@ -62,6 +63,7 @@ namespace Content.Shared._RMC14.Dropship.Weapon;
 
 public abstract class SharedDropshipWeaponSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly AreaSystem _area = default!;
@@ -677,7 +679,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         _powerloader.SyncAppearance(Transform(weapon.Value).ParentUid);
         Dirty(ammo);
 
-        _audio.PlayPvs(ev.SoundCockpit, weapon.Value);
+        _gunshotAudio.MarkGunshot(_audio.PlayPvs(ev.SoundCockpit, weapon.Value));
         weaponComp.NextFireAt = time + weaponComp.FireDelay;
         Dirty(weapon.Value, weaponComp);
 
@@ -1506,7 +1508,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
             if (time >= flight.PlayGroundSoundAt)
             {
-                _audio.PlayPvs(flight.SoundGround, flight.Target);
+                _gunshotAudio.MarkGunshot(_audio.PlayPvs(flight.SoundGround, flight.Target));
                 if (_net.IsServer)
                     QueueDel(uid);
             }

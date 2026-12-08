@@ -7,5 +7,6 @@
         <tabs:MCChatTab Name="MCChat" />
         <tabs:MCQoLTab Name="MCQol" />
         <tabs:MCZLevelsTab Name="MCZLevels" />
+        <tabs:MCAudioTab Name="MCAudio" />
     </TabContainer>
 </DefaultWindow>
