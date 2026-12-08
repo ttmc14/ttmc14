@@ -24,14 +24,15 @@ public sealed class MCXenoPlasmaSystem : EntitySystem
         if (!CanTransferPlasma(sourceUid, targetUid, amount))
             return false;
 
-        RemovePlasma(sourceUid, amount);
-        RegenPlasma(targetUid, amount);
+        var transferred = MathF.Min(amount, GetMaxPlasma(targetUid) - GetPlasma(targetUid));
+        RemovePlasma(sourceUid, transferred);
+        RegenPlasma(targetUid, transferred);
         return true;
     }
 
     public bool CanTransferPlasma(EntityUid sourceUid, EntityUid targetUid, float amount)
     {
-        if (!_query.TryComp(sourceUid, out _))
+        if (sourceUid == targetUid || amount <= 0)
             return false;
 
         if (!_query.TryComp(targetUid, out _) || !_mcQuery.TryComp(targetUid, out var mcTargetComponent))
@@ -155,13 +156,6 @@ public sealed class MCXenoPlasmaSystem : EntitySystem
 
     public bool IsFullPlasma(EntityUid uid)
     {
-        if (!_query.TryComp(uid, out var component))
-            return false;
-
-        var plasmaFixed = component.Plasma;
-        var plasma = plasmaFixed.Float();
-        var plasmaMax = component.MaxPlasma;
-
-        return plasmaMax - plasma <= -1e4;
+        return _query.TryComp(uid, out var component) && component.Plasma >= component.MaxPlasma;
     }
 }

@@ -76,7 +76,7 @@ public sealed class MCXenoHealSystem : MCEntitySystemSingleton<MCXenoHealSinglet
             xenoHealComponent.RegenerationTimeNext = _timing.CurTime + TimeSpan.FromSeconds(UpdateFrequency);
 
             if (_rmcFlammable.IsOnFire(uid))
-                return;
+                continue;
 
             var affectable = _rmcAffectableQuery.CompOrNull(uid);
             if (!affectable?.OnXenoWeeds ?? false)
