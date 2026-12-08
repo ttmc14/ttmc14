@@ -58,10 +58,12 @@ public sealed partial class PathfindingSystem
             var isDoor = (end.Data.Flags & PathfindingBreadcrumbFlag.Door) != 0x0;
             var isAccess = (end.Data.Flags & PathfindingBreadcrumbFlag.Access) != 0x0;
             var isClimb = (end.Data.Flags & PathfindingBreadcrumbFlag.Climb) != 0x0;
+            var resinDoor = (end.Data.Flags & PathfindingBreadcrumbFlag.ResinDoor) != 0;
 
             // TODO: Handling power + door prying
             // Door we should be able to open
-            if (isDoor && !isAccess && (request.Flags & PathFlags.Interact) != 0x0)
+            if (isDoor && (request.Flags & PathFlags.Interact) != 0 &&
+                (!isAccess || resinDoor && (request.Flags & PathFlags.OpenResinDoors) != 0))
             {
                 modifier += 0.5f;
             }
@@ -70,7 +72,13 @@ public sealed partial class PathfindingSystem
             {
                 modifier += 10f;
             }
-            else if ((request.Flags & PathFlags.Smashing) != 0x0 && end.Data.Damage > 0f)
+            else if (end.Data.Damage > 0f &&
+                     ((request.Flags & PathFlags.Smashing) != 0 ||
+                      (request.Flags & PathFlags.BreakDoors) != 0 && isDoor && !resinDoor ||
+                      (request.Flags & PathFlags.BreakWindows) != 0 &&
+                      (end.Data.Flags & PathfindingBreadcrumbFlag.BreakableWindow) != 0 ||
+                      (request.Flags & PathFlags.BreakBarricades) != 0 &&
+                      (end.Data.Flags & PathfindingBreadcrumbFlag.Barricade) != 0))
             {
                 modifier += 10f + end.Data.Damage / 100f;
             }

@@ -1,110 +1,89 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Server._MC.AI.Planner.Objects;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Modules;
 
 namespace Content.Server._MC.AI.Planner;
 
-public static partial class MCAIPlanner
+/// <summary>
+/// Searches a snapshot of an agent's facts and available actions. Each worker reuses its own search buffers.
+/// </summary>
+public sealed partial class MCAIPlanner
 {
-    private static readonly Dictionary<string, int> KeyMap = new();
-    private static readonly List<ActionData> Actions = new();
-    private static readonly List<Node> Nodes = new();
-    private static readonly PriorityQueue<int, float> Open = new();
-    private static readonly Dictionary<int, float> BestG = new();
+    private readonly List<Node> _nodes = [];
+    private readonly PriorityQueue<int, (float Cost, int Order)> _open = new();
+    private readonly Dictionary<BigInteger, float> _bestCost = new();
 
-    public static bool Plan(
-        MCAIMemory memory,
-        Dictionary<string, bool> goalState,
-        List<MCAIActionInternal> availableActions,
-        List<MCAIActionInternal> resultPlan,
-        int maxIterations = 256)
+    internal (int Goal, int[] Actions) Solve(MCAIPlanningDomain domain, BigInteger start,
+        List<int> goals, MCAIActionAvailability[] available, int maxIterations = 256)
     {
-        Reset();
+        foreach (var rank in goals)
+        {
+            var goal = domain.Goals[rank];
+            var path = Search(domain.Actions, goal, start, available, maxIterations);
+            if (path is { Length: > 0 })
+                return (goal.Index, path);
+        }
 
-        var startStateDict = memory.StateCopy();
-
-        BuildKeyMap(startStateDict, goalState, availableActions);
-
-        var start = ToState(startStateDict);
-        ToCondition(goalState, out var goalMask, out var goalValue);
-
-        CompileActions(availableActions);
-
-        return RunAStar(start, goalMask, goalValue, availableActions, resultPlan, maxIterations);
+        return (-1, []);
     }
 
-    private static bool RunAStar(
-        int startState,
-        int goalMask,
-        int goalValue,
-        List<MCAIActionInternal> rawActions,
-        List<MCAIActionInternal> outPlan,
-        int maxIterations)
+    /// <summary>
+    /// Finds a least-cost plan for a single goal within the search budget.
+    /// </summary>
+    public static bool Plan(MCAIMemory memory, Dictionary<string, bool> goalState,
+        List<MCAIActionInternal> availableActions, List<MCAIActionInternal> resultPlan, int maxIterations = 256)
     {
-        var startH = Heuristic(startState, goalMask, goalValue);
-        var startIdx = AddNode(startState, -1, -1, 0f, startH);
+        var domain = new MCAIPlanningDomain(availableActions, [new MCGoal { DesiredState = goalState }]);
+        if (new MCAIPlanner().Search(domain.Actions, domain.Goals[0], domain.ReadState(memory), null, maxIterations)
+            is not { } path)
+            return false;
 
-        Open.Enqueue(startIdx, startH);
-        BestG[startState] = 0f;
-
-        var iterations = 0;
-
-        while (Open.Count > 0 && iterations++ < maxIterations)
+        resultPlan.Clear();
+        foreach (var index in path)
         {
-            var currentIdx = Open.Dequeue();
-            var current = Nodes[currentIdx];
+            resultPlan.Add(availableActions[index]);
+        }
 
-            if (IsGoal(current.State, goalMask, goalValue))
+        return true;
+    }
+
+    private int[]? Search(ActionData[] actions, MCAIPlanningDomain.Goal goal, BigInteger start,
+        MCAIActionAvailability[]? available, int maxIterations)
+    {
+        _nodes.Clear();
+        _open.Clear();
+        _bestCost.Clear();
+        Enqueue(start, -1, -1, 0f);
+
+        while (_open.TryDequeue(out var index, out _) && maxIterations > 0)
+        {
+            var node = _nodes[index];
+            if (node.Cost > _bestCost[node.State])
+                continue;
+
+            if ((node.State & goal.Mask) == goal.Value)
+                return ReconstructPlan(index);
+
+            maxIterations--;
+            foreach (var actionIndex in goal.Actions)
             {
-                ReconstructPlan(currentIdx, rawActions, outPlan);
-                return true;
+                if (available is not null && available[actionIndex] != MCAIActionAvailability.Available)
+                    continue;
+
+                var action = actions[actionIndex];
+                if ((node.State & action.Preconditions) != action.Required)
+                    continue;
+
+                var next = (node.State & action.Preserved) | action.Values;
+                var cost = node.Cost + action.Cost;
+                if (_bestCost.TryGetValue(next, out var best) && best <= cost)
+                    continue;
+
+                Enqueue(next, actionIndex, index, cost);
             }
-
-            ExpandNode(currentIdx, goalMask, goalValue);
         }
 
-        return false;
-    }
-
-    private static void ExpandNode(int nodeIndex, int goalMask, int goalValue)
-    {
-        var node = Nodes[nodeIndex];
-
-        for (var i = 0; i < Actions.Count; i++)
-        {
-            var action = Actions[i];
-
-            if (!CheckPreconditions(node.State, action))
-                continue;
-
-            var newState = ApplyEffects(node.State, action);
-            var newG = node.G + action.Cost;
-
-            if (BestG.TryGetValue(newState, out var best) && best <= newG)
-                continue;
-
-            BestG[newState] = newG;
-
-            var h = Heuristic(newState, goalMask, goalValue);
-            var newIdx = AddNode(newState, i, nodeIndex, newG, h);
-
-            Open.Enqueue(newIdx, newG + h);
-        }
-    }
-
-    private static float Heuristic(int state, int goalMask, int goalValue)
-    {
-        var diff = (state ^ goalValue) & goalMask;
-        return BitOperations.PopCount((uint)diff);
-    }
-
-    private static void Reset()
-    {
-        KeyMap.Clear();
-        Actions.Clear();
-        Nodes.Clear();
-        Open.Clear();
-        BestG.Clear();
+        return null;
     }
 }

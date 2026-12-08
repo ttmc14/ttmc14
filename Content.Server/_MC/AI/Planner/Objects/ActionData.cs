@@ -1,12 +1,11 @@
-﻿namespace Content.Server._MC.AI.Planner.Objects;
+using System.Numerics;
 
-public struct ActionData
-{
-    public int PrecMask;
-    public int PrecValue;
+namespace Content.Server._MC.AI.Planner.Objects;
 
-    public int EffMask;
-    public int EffValue;
-
-    public float Cost;
-}
+internal readonly record struct ActionData(
+    BigInteger Preconditions,
+    BigInteger Required,
+    BigInteger Effects,
+    BigInteger Preserved,
+    BigInteger Values,
+    float Cost);

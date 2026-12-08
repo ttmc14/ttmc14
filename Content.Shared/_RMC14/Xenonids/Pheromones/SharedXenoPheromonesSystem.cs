@@ -110,10 +110,22 @@ public abstract class SharedXenoPheromonesSystem : EntitySystem
 
     private void OnXenoPheromonesChosenBui(Entity<XenoPheromonesComponent> xeno, ref XenoPheromonesChosenBuiMsg args)
     {
-        if (!Enum.IsDefined(args.Pheromones) ||
+        if (TryActivatePheromones(xeno, args.Pheromones))
+        {
+            _ui.CloseUi(xeno.Owner, XenoPheromonesUI.Key, xeno);
+        }
+    }
+
+    /// <summary>
+    /// Spends plasma to start emitting the selected pheromones or switch to them.
+    /// </summary>
+    /// <returns>Whether the emitter paid the activation cost.</returns>
+    public bool TryActivatePheromones(Entity<XenoPheromonesComponent> xeno, XenoPheromones pheromones)
+    {
+        if (!Enum.IsDefined(pheromones) ||
             !_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, xeno.Comp.PheromonesPlasmaCost))
         {
-            return;
+            return false;
         }
 
         foreach (var action in _rmcActions.GetActionsWithEvent<XenoPheromonesActionEvent>(xeno))
@@ -121,25 +133,25 @@ public abstract class SharedXenoPheromonesSystem : EntitySystem
             _actions.SetToggled(action.AsNullable(), true);
         }
 
-        var popup = Loc.GetString("cm-xeno-pheromones-start", ("pheromones", args.Pheromones.ToString()));
+        var popup = Loc.GetString("cm-xeno-pheromones-start", ("pheromones", pheromones.ToString()));
         _popup.PopupClient(popup, xeno, xeno);
 
-        _ui.CloseUi(xeno.Owner, XenoPheromonesUI.Key, xeno);
-
         if (_net.IsClient)
-            return;
+            return true;
 
         xeno.Comp.NextPheromonesPlasmaUse = _timing.CurTime + _pheromonePlasmaUseDelay;
         Dirty(xeno);
 
         var active = EnsureComp<XenoActivePheromonesComponent>(xeno);
-        active.Pheromones = args.Pheromones;
+        active.Pheromones = pheromones;
         Dirty(xeno, active);
 
         var ev = new XenoPheromonesActivatedEvent();
         RaiseLocalEvent(xeno, ref ev);
 
+        active.Receivers.Clear();
         _entityLookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), xeno.Comp.PheromonesRange, active.Receivers);
+        return true;
     }
 
     private void OnWardingUpdateMobState(Entity<XenoWardingPheromonesComponent> warding, ref UpdateMobStateEvent args)

@@ -97,6 +97,15 @@
     - MCXenoDefenderAI
     - MCXenoDroneAI
     - MCXenoRunnerAI
+    - MCXenoSentinelAI
+
+- type: entity
+  parent: MCXenoStructureSpawner
+  id: MCXenoStructureSpawnerLarva
+  suffix: AI larvae
+  components:
+  - type: MCXenoStructureSpawner
+    entry: [ MCXenoRafikAI ]
 
 - type: entity
   parent: MCXenoStructureSpawner

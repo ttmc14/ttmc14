@@ -67,22 +67,31 @@ public abstract class MCSharedXenoSpitSystem : EntitySystem
         var target = GetEntity(ev.Target);
         var coords = GetCoordinates(ev.Coordinates);
 
+        TrySpit(xeno, coords, target);
+    }
+
+    /// <summary>
+    /// Fires the selected spit at a valid location, consuming its plasma cost and starting its firing delay.
+    /// </summary>
+    public bool TrySpit(EntityUid xeno, EntityCoordinates coords, EntityUid? target)
+    {
         // Abort if no valid component or not ready
         if (!XenoSpitQuery.TryComp(xeno, out var comp) || !comp.Enabled || comp.NextShot > _timing.CurTime)
-            return;
+            return false;
 
         if (!TryGetShotCoordinates(xeno, coords, out var origin, out var destination))
-            return;
+            return false;
 
         // TODO: add popup delay, caused spamming
         // Abort if not enough plasma
         if (!_rmcXenoPlasma.TryRemovePlasmaPopup(xeno, comp.PlasmaCost))
-            return;
+            return false;
 
         comp.NextShot = _timing.CurTime + comp.Delay;
         Dirty(xeno, comp);
 
         Shoot(xeno, origin, destination, comp.ProjectileId, 1, Angle.Zero, comp.Speed, comp.Sound, target: target);
+        return true;
     }
 
     /// <summary>

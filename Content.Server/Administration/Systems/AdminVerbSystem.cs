@@ -475,8 +475,9 @@ namespace Content.Server.Administration.Systems
             }
 
             // Control mob verb
-            if (_toolshed.ActivePermissionController?.CheckInvokable(new CommandSpec(_toolshed.DefaultEnvironment.GetCommand("mind"), "control"), player, out _) ?? false &&
-                args.User != args.Target)
+            if ((_toolshed.ActivePermissionController?.CheckInvokable(
+                    new CommandSpec(_toolshed.DefaultEnvironment.GetCommand("mind"), "control"), player, out _) ?? false) &&
+                args.User != args.Target && _mindSystem.CanControl(args.Target))
             {
                 Verb verb = new()
                 {
@@ -576,6 +577,7 @@ namespace Content.Server.Administration.Systems
 
             // Make ghost role verb
             if (_groupController.CanCommand(player, "makeghostrole") &&
+                _mindSystem.CanControl(args.Target) &&
                 !(EntityManager.GetComponentOrNull<MindContainerComponent>(args.Target)?.HasMind ?? false))
             {
                 Verb verb = new();

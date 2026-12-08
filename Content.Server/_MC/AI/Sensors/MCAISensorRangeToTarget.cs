@@ -1,7 +1,6 @@
 ﻿using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
-using Robust.Server.GameObjects;
 
 namespace Content.Server._MC.AI.Sensors;
 
@@ -18,15 +17,12 @@ public sealed partial class MCAISensorRangeToTarget : MCAISensor<MCAISensorRange
 
 public sealed partial class MCAISensorRangeToTargetSystem : MCAISensorSystem<MCAISensorRangeToTarget>
 {
-    [Dependency] private readonly TransformSystem _transform = null!;
-
     protected override bool? OnSensorUpdate(Entity<MCAIAgentComponent> entity, ref MCAISensorUpdate<MCAISensorRangeToTarget> args)
     {
         if (!entity.Comp.Memory.ContainerTryGet<EntityUid>(args.Sensor.TargetKey, out var targetUid))
             return false;
 
-        var delta = _transform.GetWorldPosition(entity) - _transform.GetWorldPosition(targetUid);
-        return delta.LengthSquared() <= args.Sensor.Range * args.Sensor.Range;
+        return Ai.InReach(entity, targetUid, args.Sensor.Range);
     }
 }
 

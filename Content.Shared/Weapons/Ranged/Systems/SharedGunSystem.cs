@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._MC.Audio;
 using Content.Shared._MC.Marine.Equipment.Weapon.Ranged;
 using Content.Shared._MC.Weapon.Laser.Components;
 using Content.Shared._MC.Weapon.Laser.Systems;
@@ -61,6 +62,7 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 
 public abstract partial class SharedGunSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private   readonly ActionBlockerSystem _actionBlockerSystem = default!;
     [Dependency] protected readonly IGameTiming Timing = default!;
     [Dependency] protected readonly IMapManager MapManager = default!;
@@ -624,7 +626,7 @@ public abstract partial class SharedGunSystem : EntitySystem
                         else
                         {
                             MuzzleFlash(gunUid, cartridge, mapDirection.ToAngle(), user);
-                            Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
+                            _gunshotAudio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                         }
                     }
                     else
@@ -653,7 +655,7 @@ public abstract partial class SharedGunSystem : EntitySystem
                     else
                     {
                         MuzzleFlash(gunUid, newAmmo, mapDirection.ToAngle(), user);
-                        Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
+                        _gunshotAudio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                     }
 
                     Recoil(user, mapDirection, gun.CameraRecoilScalarModified);
@@ -762,7 +764,7 @@ public abstract partial class SharedGunSystem : EntitySystem
                         FireEffects(fromEffect, hitscan.MaxLength, dir.ToAngle(), hitscan);
                     }
 
-                    Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
+                    _gunshotAudio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                     Recoil(user, mapDirection, gun.CameraRecoilScalarModified);
                     break;
                 case RMCFlamerAmmoProviderComponent flamer:
@@ -824,7 +826,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             }
 
             MuzzleFlash(gunUid, ammoComp, mapDirection.ToAngle(), user);
-            Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
+            _gunshotAudio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
         }
 
         Logs.Add(LogType.RMCGunShot, LogImpact.Low, $"{ToPrettyString(user)} shot {ToPrettyString(gunUid)} with {shotProjectiles.Count} projectiles aiming at {TransformSystem.ToMapCoordinates(toCoordinates)}.");

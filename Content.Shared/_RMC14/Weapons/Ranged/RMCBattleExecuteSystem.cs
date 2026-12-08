@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._MC.Audio;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
@@ -30,6 +31,7 @@ namespace Content.Shared._RMC14.Weapons.Ranged;
 
 public sealed class RMCBattleExecuteSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly ISharedAdminLogManager _admin = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
@@ -178,7 +180,7 @@ public sealed class RMCBattleExecuteSystem : EntitySystem
         _mobState.ChangeMobState(target, MobState.Dead);
         _unrevivable.MakeUnrevivable(target);
 
-        _audio.PlayPredicted(gun.SoundGunshotModified, args.Used.Value, user);
+        _gunshotAudio.PlayPredicted(gun.SoundGunshotModified, args.Used.Value, user);
 
         var popupMessage = $"{Name(target)} WAS EXECUTED BY {Name(user)}!";
         _popup.PopupPredicted(popupMessage, target, user, PopupType.LargeCaution);

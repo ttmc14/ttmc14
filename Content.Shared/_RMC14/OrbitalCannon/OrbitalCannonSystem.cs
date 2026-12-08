@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using Content.Shared._MC.Audio;
 using Content.Shared._RMC14.Animations;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Atmos;
@@ -37,6 +38,7 @@ namespace Content.Shared._RMC14.OrbitalCannon;
 
 public sealed class OrbitalCannonSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
     [Dependency] private readonly SharedRMCAnimationSystem _animation = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
@@ -772,7 +774,7 @@ public sealed class OrbitalCannonSystem : EntitySystem
                 var map = _transform.GetMapId(uid);
                 var sameMap = Filter.BroadcastMap(map);
                 _rmcCameraShake.ShakeCamera(sameMap, 10, 1);
-                _audio.PlayPvs(cannon.FireSound, uid);
+                _gunshotAudio.MarkGunshot(_audio.PlayPvs(cannon.FireSound, uid));
                 _animation.TryFlick(uid, cannon.FiringAnimation, cannon.ChamberedState, cannon.BaseLayerKey);
 
                 var msg = "[color=red]The deck of the UNS Almayer shudders as the orbital cannons open fire on the colony.[/color]";

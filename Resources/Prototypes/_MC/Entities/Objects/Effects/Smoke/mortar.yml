@@ -1,12 +1,30 @@
 - type: entity
-  parent: MCSmokeDepricated
+  parent: MCSmoke
   id: MCSmokeMortar
   suffix: MC, Mortar
   components:
-  - type: TimedDespawn
-    lifetime: 25
-  - type: EdgeSpreader
-    id: MCSmokeAcid
-  - type: EvenSmoke
-    spawn: MCSmokeMortar
+  - type: Sprite
+    color: "#FFFFFF28"
+  - type: MCEdgeSpreader
     range: 10
+  - type: TimedDespawn
+    lifetime: 22 # 11 object processing ticks in UngaMarines
+  - type: MCTimedDespawnDisappearanceVisuals
+    maxAlpha: 0.157
+    lifetime: 22
+
+- type: entity
+  parent: MCSmokeTanglefoot
+  id: MCSmokeMortarTanglefoot
+  suffix: MC, Mortar Tanglefoot
+  components:
+  - type: Sprite
+    color: "#7916975A"
+  - type: MCEdgeSpreader
+    delay: 0.1
+    range: 10
+  - type: TimedDespawn
+    lifetime: 22
+  - type: MCTimedDespawnDisappearanceVisuals
+    maxAlpha: 0.353
+    lifetime: 22

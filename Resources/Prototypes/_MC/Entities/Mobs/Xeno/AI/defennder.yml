@@ -1,25 +1,86 @@
 - type: entity
+  parent: MCAIXenoTier1
   id: MCAIXenoDefender
   components:
+  - type: MCAIHiveMember
+    evolutions:
+      MCXenoBull: MCXenoBullAI
+      MCXenoHivelord: MCXenoHivelordAI
+      MCXenoWarrior: MCXenoWarriorAI
   - type: InputMover
   - type: MCAIAgent
     # Goals
     goals:
 
     - desiredState:
-        Barricade: false
+        LeaveFortification: true
       preconditions:
-        Barricade: true
-      priority: 9
+        Retreat: true
+      priority: 110
+
+    - desiredState:
+        LeaveFortification: true
+      preconditions:
+        Recover: true
+      priority: 90
+
+    - desiredState:
+        RegenerateSkin: true
+      preconditions:
+        LowHealth: true
+      priority: 30
+
+    - desiredState:
+        Fortify: true
+      preconditions:
+        EnemyInRange: true
+        LowHealth: true
+        Retreat: false
+        Recover: false
+      priority: 22
+
+    - desiredState:
+        LeaveFortification: true
+      preconditions:
+        EnemyInRange: false
+      priority: 25
+
+    - desiredState:
+        LeaveFortification: true
+      preconditions:
+        LowHealth: false
+      priority: 25
+
+    - desiredState:
+        RaiseCrest: true
+      preconditions:
+        EnemyInRange: true
+        LowHealth: false
+      priority: 20
+
+    - desiredState:
+        LowerCrest: true
+      preconditions:
+        EnemyInRange: false
+      priority: 21
+
+    - desiredState:
+        LowerCrest: true
+      preconditions:
+        LowHealth: true
+      priority: 23
 
     - desiredState:
         EnemyDead: true
       preconditions:
         Enemy: true
+        AtShelter: false
       priority: 10
 
     - desiredState:
         Explore: true
+      preconditions:
+        AtShelter: false
       priority: 1
     # Sensors
     sensors:
@@ -32,44 +93,51 @@
       conditionKey: EnemyDead
       targetKey: hostile
 
-    - !type:MCAISensorNearestBarricade
-      conditionKey: Barricade
-      outputTargetKey: barricade
-
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRange
       targetKey: hostile
       range: 1.3
 
     - !type:MCAISensorRangeToTarget
-      conditionKey: EnemyInRangeClose
-      targetKey: hostile
-      range: 0.95
-
-    - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRangeFar
       targetKey: hostile
       range: 3
-
-    - !type:MCAISensorRangeToTarget
-      conditionKey: BarricadeInRange
-      targetKey: barricade
-      range: 1.3
 
     - !type:MCAISensorCheckHealthLevel
       conditionKey: LowHealth
       threshold: 0.5
 
-    - !type:MCAISensorCheckPlasmaLevel
-      conditionKey: LowPlasma
-      threshold: 0.25
-
-    - !type:MCAISensorCheckPlasmaLevel
-      conditionKey: HightPlasma
-      threshold: 0.95
-
     # Actions
     actions:
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoRegenerateSkin
+      effects:
+        RegenerateSkin: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoFortify
+      toggled: true
+      effects:
+        Fortify: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoFortify
+      toggled: false
+      effects:
+        LeaveFortification: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoCrestDefense
+      toggled: true
+      effects:
+        RaiseCrest: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoCrestDefense
+      toggled: false
+      effects:
+        LowerCrest: true
 
     - !type:MCAIActionUse
       targetKey: hostile
@@ -92,6 +160,7 @@
       actionPrototype: MCActionXenoForwardCharge
 
     - !type:MCAIActionMoveToTarget
+      breakBarricades: true
       targetKey: hostile
       preconditions:
         Enemy: true
@@ -106,20 +175,6 @@
       effects:
         EnemyDead: true
 
-    - !type:MCAIActionMoveToTarget
-      targetKey: barricade
-      preconditions:
-        Barricade: true
-      effects:
-        BarricadeInRange: true
-
-    - !type:MCAIActionMeleeAttack
-      targetKey: barricade
-      preconditions:
-        Barricade: true
-        BarricadeInRange: true
-      effects:
-        Barricade: false
     - !type:MCAIActionFindExplorePoint
       outputTargetKey: ExplorePoint
       effects:

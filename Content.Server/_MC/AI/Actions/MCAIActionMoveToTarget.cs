@@ -4,6 +4,7 @@ using Content.Server.NPC.Systems;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
+using Content.Shared._RMC14.Xenonids;
 using Robust.Shared.Map;
 
 namespace Content.Server._MC.AI.Actions;
@@ -17,45 +18,67 @@ public sealed partial class MCAIActionMoveToTarget : MCAIAction<MCAIActionMoveTo
     public float Range = 1.15f;
 
     [DataField]
-    public float ReregisterThreshold = 1.15f;
+    public bool ArriveOnTile;
+
+    [DataField]
+    public bool BreakBarricades;
+
+    [DataField]
+    public bool HoldPosition;
+
+    [DataField]
+    public string? DeferredTargetKey;
+
+    [DataField]
+    public bool AvoidBreaching;
 }
 
 public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAIActionMoveToTarget>
 {
     [Dependency] private readonly NPCSteeringSystem _steering = null!;
 
-    private EntityQuery<NPCSteeringComponent> _steeringQuery;
-
-    public override void Initialize()
+    protected override MCAIActionStatus OnActionUpdate(Entity<MCAIAgentComponent> entity,
+        MCAIActionMoveToTarget action, float frameTime)
     {
-        base.Initialize();
-
-        _steeringQuery = GetEntityQuery<NPCSteeringComponent>();
-    }
-
-    protected override void OnActionStartup(Entity<MCAIAgentComponent> entity, ref MCAIActionStartupEvent<MCAIActionMoveToTarget> args)
-    {
-        if (!GetCoordinates(entity.Comp.Memory, args.Action.TargetKey, out var targetCoordinates))
-            return;
-
-        var component = _steering.Register(entity, targetCoordinates);
-        component.Range = args.Action.Range;
-        component.Flags = PathFlags.Access | PathFlags.Climbing | PathFlags.Interact | PathFlags.Smashing;
-    }
-
-    protected override MCAIActionStatus OnActionUpdate(Entity<MCAIAgentComponent> entity, MCAIActionMoveToTarget action, float frameTime)
-    {
-        if (!GetCoordinates(entity.Comp.Memory, action.TargetKey, out var targetCoordinates))
+        if (!GetCoordinates(entity.Comp.Memory, action.TargetKey, out var destination))
             return MCAIActionStatus.Failed;
 
-        if (!_steeringQuery.TryComp(entity, out var steering))
-            return MCAIActionStatus.Failed;
+        if (action.ArriveOnTile && Ai.IsOnWorkTile(entity, destination))
+            return MCAIActionStatus.Finished;
 
-        if (steering.Coordinates.TryDistance(EntityManager, targetCoordinates, out var delta) && delta > action.ReregisterThreshold)
+        if (action.HoldPosition && Ai.InReach(entity, destination, action.Range))
         {
-            var component = _steering.Register(entity, targetCoordinates);
-            component.Range = action.Range;
-            component.Flags = PathFlags.Access | PathFlags.Climbing | PathFlags.Interact | PathFlags.Smashing;
+            _steering.Unregister(entity);
+            return MCAIActionStatus.Running;
+        }
+
+        var steering = _steering.Register(entity, destination);
+        steering.Range = action.ArriveOnTile ? 0f : action.Range;
+        steering.StayOnGrid = true;
+        steering.ArrivalMask = MCAISystem.ApproachMask;
+        steering.Flags = PathFlags.Interact | (action.BreakBarricades ? PathFlags.BreakBarricades : PathFlags.None);
+        if (TryComp<XenoComponent>(entity, out var xeno))
+        {
+            steering.Flags |= PathFlags.OpenResinDoors;
+            if (!action.AvoidBreaching && (xeno.Tier > 0 || action.BreakBarricades))
+            {
+                steering.Flags |= PathFlags.BreakBarricades | PathFlags.BreakDoors | PathFlags.BreakWindows;
+            }
+        }
+
+        if (steering.Status == SteeringStatus.NoPath &&
+            entity.Comp.Memory.ContainerTryGet<EntityUid>(action.DeferredTargetKey ?? action.TargetKey, out var target))
+        {
+            Ai.DeferTarget(entity, action.DeferredTargetKey ?? action.TargetKey, target);
+        }
+
+        if (steering.Status == SteeringStatus.NoPath)
+        {
+            if (destination.EntityId == Transform(entity).GridUid)
+                Ai.DeferDestination(entity, destination);
+
+            var ev = new MCAIDestinationFailedEvent(destination);
+            RaiseLocalEvent(entity, ref ev);
         }
 
         return steering.Status switch
@@ -66,7 +89,8 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
         };
     }
 
-    protected override void OnActionShutdown(Entity<MCAIAgentComponent> ent, ref MCAIActionShutdownEvent<MCAIActionMoveToTarget> args)
+    protected override void OnActionShutdown(Entity<MCAIAgentComponent> ent,
+        ref MCAIActionShutdownEvent<MCAIActionMoveToTarget> args)
     {
         _steering.Unregister(ent);
     }
@@ -77,7 +101,7 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
 
         if (memory.ContainerTryGet<EntityUid>(targetKey, out var targetUid))
         {
-            coordinates = Transform(targetUid).Coordinates;
+            coordinates = new EntityCoordinates(targetUid, 0, 0);
             return true;
         }
 

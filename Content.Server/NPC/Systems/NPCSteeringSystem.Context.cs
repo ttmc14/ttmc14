@@ -97,6 +97,7 @@ public sealed partial class NPCSteeringSystem
         float frameTime,
         ref bool forceSteer)
     {
+        steering.Status = SteeringStatus.Moving;
         var ourCoordinates = xform.Coordinates;
         var destinationCoordinates = steering.Coordinates;
         var inLos = true;
@@ -116,7 +117,7 @@ public sealed partial class NPCSteeringSystem
                 {
                     steering.Status = SteeringStatus.InRange;
                     ResetStuck(steering, ourCoordinates);
-                    return true;
+                    return false;
                 }
             }
             else
@@ -133,36 +134,45 @@ public sealed partial class NPCSteeringSystem
         // We've arrived, nothing else matters.
         if (xform.Coordinates.TryDistance(EntityManager, destinationCoordinates, out var targetDistance) &&
             inLos &&
-            targetDistance <= steering.Range)
+            targetDistance <= steering.Range && CanApproachDirectly(uid, steering))
         {
             steering.Status = SteeringStatus.InRange;
+            steering.ApproachDeadline = null;
             ResetStuck(steering, ourCoordinates);
-            return true;
+            return false;
+        }
+
+        if (steering.StayOnGrid && xform.GridUid == destinationCoordinates.EntityId &&
+            steering.CurrentPath.Count == 0 && !steering.Pathfind && targetDistance <= steering.RepathRange)
+        {
+            // Moving around an obstacle can cover plenty of ground without getting any closer to the site.
+            if (steering.ApproachDeadline is null || targetDistance < steering.BestApproachDistance - 0.1f)
+            {
+                steering.BestApproachDistance = targetDistance;
+                steering.ApproachDeadline = _timing.CurTime + TimeSpan.FromSeconds(3);
+            }
+
+            if (_timing.CurTime >= steering.ApproachDeadline)
+            {
+                steering.Status = SteeringStatus.NoPath;
+                return false;
+            }
+        }
+        else
+        {
+            steering.ApproachDeadline = null;
         }
 
         // Grab the target position, either the next path node or our end goal..
-        var targetCoordinates = GetTargetCoordinates(steering);
+        var needsPath = steering.CurrentPath.TryPeek(out var next) && !next.IsValid();
+        if (needsPath)
+            steering.CurrentPath.Clear();
 
+        var targetCoordinates = GetTargetCoordinates(steering);
         if (!targetCoordinates.IsValid(EntityManager))
         {
             steering.Status = SteeringStatus.NoPath;
             return false;
-        }
-
-        var needsPath = false;
-
-        // If the next node is invalid then get new ones
-        if (!targetCoordinates.IsValid(EntityManager))
-        {
-            if (steering.CurrentPath.TryPeek(out var poly) &&
-                (poly.Data.Flags & PathfindingBreadcrumbFlag.Invalid) != 0x0)
-            {
-                steering.CurrentPath.Dequeue();
-                // Try to get the next node temporarily.
-                targetCoordinates = GetTargetCoordinates(steering);
-                needsPath = true;
-                ResetStuck(steering, ourCoordinates);
-            }
         }
 
         // Check if mapids match.
@@ -184,7 +194,7 @@ public sealed partial class NPCSteeringSystem
         {
             // What's our tolerance for arrival.
             // If it's a pathfinding node it might be different to the destination.
-            arrived = direction.Length() <= steering.Range;
+            arrived = direction.Length() <= steering.Range && CanApproachDirectly(uid, steering);
         }
         // If next node is a free tile then get within its bounds.
         // This is to avoid popping it too early
@@ -215,7 +225,7 @@ public sealed partial class NPCSteeringSystem
                     // We're still coming to a stop so wait for the do_after.
                     if (body.LinearVelocity.LengthSquared() > 0.01f)
                     {
-                        return true;
+                        return false;
                     }
 
                     status = TryHandleFlags(uid, steering, node);
@@ -229,12 +239,15 @@ public sealed partial class NPCSteeringSystem
                         break;
                     case SteeringObstacleStatus.Failed:
                         steering.DoAfterId = null;
+                        if (TryBreachStuckRoute(uid, steering, ourCoordinates, ourMap))
+                            return false;
+
                         // TODO: Blacklist the poly for next query
                         steering.Status = SteeringStatus.NoPath;
                         return false;
                     case SteeringObstacleStatus.Continuing:
                         CheckPath(uid, steering, xform, needsPath, targetDistance);
-                        return true;
+                        return false;
                     default:
                         throw new ArgumentOutOfRangeException();
                 }
@@ -270,7 +283,8 @@ public sealed partial class NPCSteeringSystem
 
                 // Gonna resume now business as usual
                 direction = targetMap.Position - ourMap.Position;
-                ResetStuck(steering, ourCoordinates);
+                if (!steering.StayOnGrid)
+                    ResetStuck(steering, ourCoordinates);
             }
             else
             {
@@ -289,6 +303,14 @@ public sealed partial class NPCSteeringSystem
 
             if (stuckTime.TotalSeconds > maxStuckTime)
             {
+                // A gap between path samples can be narrower than the moving body.
+                if (TryBreachStuckRoute(uid, steering, ourCoordinates, ourMap))
+                {
+                    // Keep trying across melee cooldowns and allow a fresh path once the obstruction is gone.
+                    steering.LastStuckTime = _timing.CurTime - TimeSpan.FromSeconds(maxStuckTime);
+                    return false;
+                }
+
                 // TODO: Blacklist nodes (pathfinder factor wehn)
                 // TODO: This should be a warning but
                 // A) NPCs get stuck on non-anchored static bodies still (e.g. closets)
@@ -322,7 +344,7 @@ public sealed partial class NPCSteeringSystem
         // If we don't have a path yet then do nothing; this is to avoid stutter-stepping if it turns out there's no path
         // available but we assume there was.
         if (steering is { Pathfind: true, CurrentPath.Count: 0 })
-            return true;
+            return false;
 
         if (moveSpeed == 0f || direction == Vector2.Zero)
         {
@@ -350,6 +372,14 @@ public sealed partial class NPCSteeringSystem
         }
 
         return true;
+    }
+
+    private bool CanApproachDirectly(EntityUid uid, NPCSteeringComponent steering)
+    {
+        var destination = steering.Coordinates;
+        return steering.ArrivalMask == 0 ||
+               _interaction.InRangeUnobstructed(uid, destination, 0f, steering.ArrivalMask,
+                   e => e == destination.EntityId);
     }
 
     private void ResetStuck(NPCSteeringComponent component, EntityCoordinates ourCoordinates)
@@ -512,12 +542,11 @@ public sealed partial class NPCSteeringSystem
         foreach (var ent in ents)
         {
             // TODO: If we can access the door or smth.
-            if (!_physicsQuery.TryGetComponent(ent, out var otherBody) ||
+            if (_pathfindingIgnoreQuery.HasComp(ent) || !_physicsQuery.TryGetComponent(ent, out var otherBody) ||
                 !otherBody.Hard ||
                 !otherBody.CanCollide ||
                 otherBody.BodyType == BodyType.KinematicController ||
-                (mask & otherBody.CollisionLayer) == 0x0 &&
-                (layer & otherBody.CollisionMask) == 0x0)
+                !HasBlockingFixture(ent, layer, mask))
             {
                 continue;
             }
@@ -591,11 +620,10 @@ public sealed partial class NPCSteeringSystem
         foreach (var ent in ents)
         {
             // TODO: If we can access the door or smth.
-            if (!_physicsQuery.TryGetComponent(ent, out var otherBody) ||
+            if (_pathfindingIgnoreQuery.HasComp(ent) || !_physicsQuery.TryGetComponent(ent, out var otherBody) ||
                 !otherBody.Hard ||
                 !otherBody.CanCollide ||
-                (mask & otherBody.CollisionLayer) == 0x0 &&
-                (layer & otherBody.CollisionMask) == 0x0 ||
+                !HasBlockingFixture(ent, layer, mask) ||
                 !_factionQuery.TryGetComponent(ent, out var otherFaction) ||
                 !_npcFaction.IsEntityFriendly((uid, ourFaction), (ent, otherFaction)) ||
                 // Use <= 0 so we ignore stationary friends in case.

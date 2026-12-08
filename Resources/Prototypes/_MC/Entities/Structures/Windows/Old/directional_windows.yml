@@ -4,6 +4,7 @@
   name: window
   description: A glass window. It looks thin and flimsy. A few knocks with anything should shatter it.
   components:
+  - type: MCAIWindow
   - type: Sprite
     drawdepth: Mobs
     sprite: _MC/Structures/Walls/directed_windows.rsi

@@ -1,11 +1,5 @@
-﻿namespace Content.Server._MC.AI.Planner.Objects;
+using System.Numerics;
 
-public struct Node
-{
-    public int State;
-    public int Parent;
-    public int ActionIndex;
+namespace Content.Server._MC.AI.Planner.Objects;
 
-    public float G;
-    public float H;
-}
+internal readonly record struct Node(BigInteger State, int Parent, int Action, float Cost);

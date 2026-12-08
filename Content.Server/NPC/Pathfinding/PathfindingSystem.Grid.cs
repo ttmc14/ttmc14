@@ -2,12 +2,18 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._MC.AI;
+using Content.Shared._RMC14.Entrenching;
+using Content.Shared._RMC14.Xenonids.Construction.ResinWhisper;
+using Content.Shared.Access.Systems;
+using Content.Shared.FixedPoint;
 using Content.Shared.NPC;
 using Content.Shared.Physics;
 using Robust.Shared.Collections;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -16,6 +22,8 @@ namespace Content.Server.NPC.Pathfinding;
 
 public sealed partial class PathfindingSystem
 {
+    [Dependency] private readonly AccessReaderSystem _accessReaders = null!;
+
     private static readonly TimeSpan UpdateCooldown = TimeSpan.FromSeconds(0.45);
 
     // What relevant collision groups we track for pathfinding.
@@ -218,8 +226,13 @@ public sealed partial class PathfindingSystem
         }
     }
 
-    private bool IsBodyRelevant(FixturesComponent fixtures)
+    private bool IsBodyRelevant(EntityUid uid, FixturesComponent fixtures)
     {
+        // Steering avoids moving characters locally. Baking them into the graph also invalidates routes on every step.
+        if (!TryComp<PhysicsComponent>(uid, out var body) || !body.CanCollide ||
+            body.BodyType == BodyType.KinematicController || _mcIgnoreQuery.HasComp(uid))
+            return false;
+
         foreach (var fixture in fixtures.Fixtures.Values)
         {
             if (!fixture.Hard)
@@ -271,7 +284,7 @@ public sealed partial class PathfindingSystem
     private void OnMoveEvent(ref MoveEvent ev)
     {
         if (!_fixturesQuery.TryGetComponent(ev.Sender, out var fixtures) ||
-            !IsBodyRelevant(fixtures) ||
+            !IsBodyRelevant(ev.Sender, fixtures) ||
             _gridQuery.HasComponent(ev.Sender))
         {
             return;
@@ -377,6 +390,15 @@ public sealed partial class PathfindingSystem
         return chunk;
     }
 
+    /// <summary>
+    /// Checks whether the graph for this coordinate still has pending tile or collision changes.
+    /// </summary>
+    public bool IsChunkPending(EntityCoordinates coordinates)
+    {
+        return _transform.GetGrid(coordinates) is { } grid && TryComp<GridPathfindingComponent>(grid, out var graph) &&
+               graph.DirtyChunks.Contains(GetOrigin(coordinates, grid));
+    }
+
     private bool TryGetChunk(Vector2i origin, GridPathfindingComponent component, [NotNullWhen(true)] out GridPathfindingChunk? chunk)
     {
         return component.Chunks.TryGetValue(origin, out chunk);
@@ -426,7 +448,7 @@ public sealed partial class PathfindingSystem
                 tilePolys.Clear();
 
                 var tile = _maps.GetTileRef(grid.Owner, grid.Comp, tilePos);
-                var flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
+                var tileFlags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
                 // var isBorder = x < 0 || y < 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
 
                 tileEntities.Clear();
@@ -436,7 +458,7 @@ public sealed partial class PathfindingSystem
                 {
                     // Irrelevant for pathfinding
                     if (!_fixturesQuery.TryGetComponent(ent, out var fixtures) ||
-                        !IsBodyRelevant(fixtures))
+                        !IsBodyRelevant(ent, fixtures))
                     {
                         continue;
                     }
@@ -464,18 +486,15 @@ public sealed partial class PathfindingSystem
                         var collisionMask = 0x0;
                         var collisionLayer = 0x0;
                         var damage = 0f;
+                        var flags = tileFlags;
 
                         foreach (var ent in tileEntities)
                         {
-                            // MC Changes:
-                            if (_mcIgnoreQuery.HasComp(ent))
-                                continue;
-                            // MC End
-
                             if (!_fixturesQuery.TryGetComponent(ent, out var fixtures))
                                 continue;
 
                             var colliding = false;
+                            var barricade = HasComp<BarricadeComponent>(ent);
 
                             foreach (var fixture in fixtures.Fixtures.Values)
                             {
@@ -492,6 +511,14 @@ public sealed partial class PathfindingSystem
 
                                 foreach (var proxy in fixture.Proxies)
                                 {
+                                    // A thin barricade can fit entirely between sample centers.
+                                    if (barricade && proxy.AABB.Intersects(
+                                            Box2.CenteredAround(localPos, new Vector2(2 * StepOffset))))
+                                    {
+                                        intersects = true;
+                                        break;
+                                    }
+
                                     if (!proxy.AABB.Contains(localPos))
                                         continue;
 
@@ -504,7 +531,8 @@ public sealed partial class PathfindingSystem
                                     continue;
                                 }
 
-                                if (!_fixtures.TestPoint(fixture.Shape, new Transform(xform.LocalPosition, xform.LocalRotation), localPos))
+                                if (!barricade && !_fixtures.TestPoint(fixture.Shape,
+                                        new Transform(xform.LocalPosition, xform.LocalRotation), localPos))
                                 {
                                     continue;
                                 }
@@ -518,7 +546,13 @@ public sealed partial class PathfindingSystem
                             if (!colliding)
                                 continue;
 
-                            if (_accessQuery.HasComponent(ent))
+                            if (barricade)
+                            {
+                                flags |= PathfindingBreadcrumbFlag.Barricade;
+                            }
+
+                            if (_accessQuery.TryComp(ent, out var access) &&
+                                !_accessReaders.IsAllowed([], [], ent, access))
                             {
                                 flags |= PathfindingBreadcrumbFlag.Access;
                             }
@@ -526,6 +560,10 @@ public sealed partial class PathfindingSystem
                             if (_doorQuery.HasComponent(ent))
                             {
                                 flags |= PathfindingBreadcrumbFlag.Door;
+                                if (HasComp<ResinDoorComponent>(ent))
+                                {
+                                    flags |= PathfindingBreadcrumbFlag.ResinDoor;
+                                }
                             }
 
                             if (_climbableQuery.HasComponent(ent))
@@ -535,7 +573,13 @@ public sealed partial class PathfindingSystem
 
                             if (_destructibleQuery.TryGetComponent(ent, out var damageable))
                             {
-                                damage += _destructible.DestroyedAt(ent, damageable).Float();
+                                var threshold = _destructible.DestroyedAt(ent, damageable);
+                                if (threshold < FixedPoint2.MaxValue)
+                                {
+                                    damage += threshold.Float();
+                                    if (HasComp<MCAIWindowComponent>(ent))
+                                        flags |= PathfindingBreadcrumbFlag.BreakableWindow;
+                                }
                             }
                         }
 

@@ -1,43 +1,29 @@
-﻿using Content.Server._MC.AI.Planner.Objects;
-using Content.Shared._MC.AI.Modules;
+using System.Numerics;
+using Content.Server._MC.AI.Planner.Objects;
 
 namespace Content.Server._MC.AI.Planner;
 
-public static partial class MCAIPlanner
+public sealed partial class MCAIPlanner
 {
-    private static int AddNode(int state, int action, int parent, float g, float h)
+    private void Enqueue(BigInteger state, int action, int parent, float cost)
     {
-        var idx = Nodes.Count;
-
-        Nodes.Add(new Node
-        {
-            State = state,
-            ActionIndex = action,
-            Parent = parent,
-            G = g,
-            H = h,
-        });
-
-        return idx;
+        var index = _nodes.Count;
+        _nodes.Add(new Node(state, parent, action, cost));
+        _open.Enqueue(index, (cost, index));
+        _bestCost[state] = cost;
     }
 
-    private static void ReconstructPlan(
-        int nodeIndex,
-        List<MCAIActionInternal> actions,
-        List<MCAIActionInternal> result)
+    private int[] ReconstructPlan(int index)
     {
-        result.Clear();
-
-        while (nodeIndex >= 0)
+        var actions = new List<int>();
+        while (_nodes[index].Parent >= 0)
         {
-            var node = Nodes[nodeIndex];
-
-            if (node.ActionIndex >= 0)
-                result.Add(actions[node.ActionIndex]);
-
-            nodeIndex = node.Parent;
+            var node = _nodes[index];
+            actions.Add(node.Action);
+            index = node.Parent;
         }
 
-        result.Reverse();
+        actions.Reverse();
+        return actions.ToArray();
     }
 }

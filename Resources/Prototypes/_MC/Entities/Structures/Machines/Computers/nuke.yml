@@ -4,6 +4,7 @@
   name: nuke disk generator
   description: A secure terminal used to retrieve nuclear authentication codes and print them onto disks.
   components:
+  - type: MCAIReconTarget
   - type: Sprite
     layers:
     - state: computer

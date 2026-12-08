@@ -555,6 +555,23 @@ public abstract partial class SharedRMCPowerSystem : EntitySystem
             args.Repeat = true;
     }
 
+    /// <summary>
+    /// Checks whether this fusion reactor can still be sabotaged.
+    /// </summary>
+    public bool CanSabotageReactor(Entity<RMCFusionReactorComponent> entity)
+        => entity.Comp.State != RMCFusionReactorState.Weld;
+
+    /// <summary>
+    /// Checks whether a reactor is fully repaired, regardless of its current output.
+    /// </summary>
+    public bool IsReactorRepaired(Entity<RMCFusionReactorComponent> entity)
+        => entity.Comp.State == RMCFusionReactorState.Working;
+
+    /// <summary>
+    /// Checks whether this APC can still be broken.
+    /// </summary>
+    public bool CanBreakApc(Entity<RMCApcComponent> entity) => !entity.Comp.Broken;
+
     public void DestroyReactor(Entity<RMCFusionReactorComponent> ent, EntityUid? user)
     {
         ent.Comp.State = ent.Comp.State switch

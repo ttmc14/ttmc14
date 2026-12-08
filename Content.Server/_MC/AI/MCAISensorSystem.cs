@@ -50,29 +50,42 @@ public abstract partial class MCAISensorNearestWithComponentSystem<T, TComp> : M
     [Dependency] private readonly EntityLookupSystem _lookup = null!;
     [Dependency] private readonly TransformSystem _transform = null!;
 
+    protected virtual bool IsCandidate(EntityUid agent, EntityUid candidate, T sensor) => true;
+
+    protected virtual float GetPriority(EntityUid candidate, T sensor) => 0f;
+
     protected sealed override bool? OnSensorUpdate(Entity<MCAIAgentComponent> entity, ref MCAISensorUpdate<T> args)
     {
         EntityUid? closestTarget = null;
         var closestDistance = float.MaxValue;
+        var bestPriority = float.MinValue;
 
         var position = _transform.GetWorldPosition(entity);
-        foreach (var inRangeEntity in  _lookup.GetEntitiesInRange<TComp>(Transform(entity).Coordinates, args.Sensor.VisionRadius, LookupFlags.Uncontained))
+        foreach (var inRangeEntity in _lookup.GetEntitiesInRange<TComp>(Transform(entity).Coordinates, args.Sensor.VisionRadius, LookupFlags.Uncontained))
         {
-            if (entity.Owner == inRangeEntity.Owner)
+            if (Ai.RecentlyUnreachable(entity, inRangeEntity.Owner))
+                continue;
+
+            if (entity.Owner == inRangeEntity.Owner || !IsCandidate(entity, inRangeEntity, args.Sensor))
                 continue;
 
             var targetWorldPos = _transform.GetWorldPosition(inRangeEntity);
-            var distance = Vector2.Distance(position, targetWorldPos);
+            var distance = Vector2.DistanceSquared(position, targetWorldPos);
+            var priority = GetPriority(inRangeEntity, args.Sensor);
 
-            if (distance >= closestDistance)
+            if (priority < bestPriority || priority == bestPriority && distance >= closestDistance)
                 continue;
 
+            bestPriority = priority;
             closestDistance = distance;
             closestTarget = inRangeEntity;
         }
 
         if (closestTarget is null)
+        {
+            entity.Comp.Memory.ContainerRemove<EntityUid>(args.Sensor.OutputTargetKey);
             return false;
+        }
 
         entity.Comp.Memory.ContainerSet(args.Sensor.OutputTargetKey, closestTarget.Value);
         return true;
