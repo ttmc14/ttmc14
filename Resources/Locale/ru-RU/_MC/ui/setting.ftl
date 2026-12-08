@@ -17,4 +17,3 @@ mc-ui-options-tab-audio = Звук
 mc-ui-options-audio-gunshot-volume = Громкость выстрелов
 
 mc-cmd-options-desc = Открывает или закрывает окно настроек MC.
-mc-cmd-options-help = mc_options [номер вкладки]

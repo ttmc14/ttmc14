@@ -17,8 +17,6 @@ public sealed partial class MCSettingsMenu : DefaultWindow
         Tabs.SetTabTitle(2, Loc.GetString("mc-ui-options-tab-qol"));
         Tabs.SetTabTitle(3, Loc.GetString("mc-ui-options-tab-zlevels"));
         Tabs.SetTabTitle(4, Loc.GetString("mc-ui-options-tab-audio"));
-
-        UpdateTabs();
     }
 
     /// <summary>
