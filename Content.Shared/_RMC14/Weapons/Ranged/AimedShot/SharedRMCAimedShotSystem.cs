@@ -1,3 +1,4 @@
+using Content.Shared._MC.Audio;
 using Content.Shared._RMC14.Projectiles.Aimed;
 using Content.Shared._RMC14.Rangefinder.Spotting;
 using Content.Shared._RMC14.Targeting;
@@ -22,6 +23,7 @@ namespace Content.Shared._RMC14.Weapons.Ranged.AimedShot;
 
 public abstract class SharedRMCAimedShotSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly SharedRMCTargetingSystem _targeting = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedGunSystem _gunSystem = default!;
@@ -203,7 +205,7 @@ public abstract class SharedRMCAimedShotSystem : EntitySystem
 
             if (shotProjectiles != null)
             {
-                _audio.PlayEntity(gun.SoundGunshotModified, args.User, ent);
+                _gunshotAudio.MarkGunshot(_audio.PlayEntity(gun.SoundGunshotModified, args.User, ent));
                 if (ammoCount.Count == 0)
                     _audio.PlayPvs(new SoundPathSpecifier("/Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg"), ent);
             }

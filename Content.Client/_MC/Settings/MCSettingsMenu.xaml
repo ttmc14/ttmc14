@@ -2,10 +2,11 @@
                xmlns:tabs="clr-namespace:Content.Client._MC.Settings.Tabs"
                Title="{Loc 'ui-options-title'}"
                MinSize="800 450">
-    <TabContainer Name="Tabs" Access="Public">
+    <TabContainer Name="Tabs">
         <tabs:MCUITab Name="MCUI" />
         <tabs:MCChatTab Name="MCChat" />
         <tabs:MCQoLTab Name="MCQol" />
         <tabs:MCZLevelsTab Name="MCZLevels" />
+        <tabs:MCAudioTab Name="MCAudio" />
     </TabContainer>
 </DefaultWindow>

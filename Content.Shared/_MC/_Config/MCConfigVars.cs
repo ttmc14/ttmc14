@@ -12,6 +12,12 @@ public sealed partial class MCConfigVars : CVars
     public static readonly CVarDef<bool> ChatEmoji =
         CVarDef.Create("mc.chat.emoji", true, CVar.ARCHIVE | CVar.CLIENT);
 
+    /// <summary>
+    /// Gain applied to gunshots on the listening client.
+    /// </summary>
+    public static readonly CVarDef<float> GunshotVolume =
+        CVarDef.Create("mc.audio.gunshot_volume", 1f, CVar.ARCHIVE | CVar.CLIENT);
+
     /**
      * UI
      */

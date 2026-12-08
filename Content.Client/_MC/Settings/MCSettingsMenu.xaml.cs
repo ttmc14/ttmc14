@@ -16,15 +16,18 @@ public sealed partial class MCSettingsMenu : DefaultWindow
         Tabs.SetTabTitle(1, Loc.GetString("mc-ui-options-tab-chat"));
         Tabs.SetTabTitle(2, Loc.GetString("mc-ui-options-tab-qol"));
         Tabs.SetTabTitle(3, Loc.GetString("mc-ui-options-tab-zlevels"));
-
-        UpdateTabs();
+        Tabs.SetTabTitle(4, Loc.GetString("mc-ui-options-tab-audio"));
     }
 
+    /// <summary>
+    /// Reloads saved settings when the window is reopened.
+    /// </summary>
     public void UpdateTabs()
     {
         MCUI.Control.ReloadValues();
         MCChat.Control.ReloadValues();
         MCQol.Control.ReloadValues();
         MCZLevels.Control.ReloadValues();
+        MCAudio.Control.ReloadValues();
     }
 }
