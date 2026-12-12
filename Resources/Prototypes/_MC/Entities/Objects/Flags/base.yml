@@ -1,6 +1,6 @@
 - type: entity
   parent: MCItem
-  id: MCFlag
+  id: MCFlagBase
   name: flag
   abstract: true
   components:
@@ -20,3 +20,30 @@
         base:
           True: { state: deploy }
           False: { state: icon }
+
+- type: entity
+  parent: MCFlagBase
+  id: MCFlagSuperLightDeployable
+  name: super light flag
+  abstract: true
+  components:
+  - type: MCDeployedFlag
+    range: 6
+    strength: 1
+    applyMove: true
+    applyHold: true
+    applyFocus: true
+    delay: 3
+
+- type: entity
+  parent: MCFlagBase
+  id: MCFlagSuperLightHandled
+  name: super light flag
+  abstract: true
+  components:
+  - type: MCHeldFlag
+    range: 4
+    strength: 1
+    applyMove: true
+    applyHold: true
+    applyFocus: true
