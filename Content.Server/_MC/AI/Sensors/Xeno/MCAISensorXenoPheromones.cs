@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
@@ -12,14 +11,14 @@ using Content.Shared.Mobs.Systems;
 namespace Content.Server._MC.AI.Sensors.Xeno;
 
 /// <summary>
-/// Observes whether a different pheromone aura would help the agent or nearby allies.
+/// Reports aura, plasma and injury facts for the pheromone goals.
 /// </summary>
 public sealed partial class MCAISensorXenoPheromones : MCAISensor<MCAISensorXenoPheromones>
 {
-    public override TimeSpan UpdateInterval => TimeSpan.FromSeconds(1);
+    [DataField]
+    public float CriticalHealth = 0.3f;
 
-    [DataField(required: true)]
-    public string AuraKey = string.Empty;
+    public override TimeSpan UpdateInterval => TimeSpan.FromSeconds(0.4);
 }
 
 public sealed class MCAISensorXenoPheromonesSystem : MCAISensorSystem<MCAISensorXenoPheromones>
@@ -33,45 +32,43 @@ public sealed class MCAISensorXenoPheromonesSystem : MCAISensorSystem<MCAISensor
     protected override bool? OnSensorUpdate(Entity<MCAIAgentComponent> entity,
         ref MCAISensorUpdate<MCAISensorXenoPheromones> args)
     {
-        var drone = entity.Owner;
-        var key = args.Sensor.AuraKey;
-        var memory = entity.Comp.Memory;
-        memory.ContainerRemove<XenoPheromones>(key);
-        if (!TryComp<XenoPheromonesComponent>(drone, out var pheromones))
+        var memory = args.Memory;
+        if (!TryComp<XenoPheromonesComponent>(entity, out var pheromones))
             return false;
 
-        var active = CompOrNull<XenoActivePheromonesComponent>(drone)?.Pheromones;
-        var plasma = _plasma.GetPlasmaNormalized(drone);
-        if (plasma < 0.4f)
-            return active is not null;
-
-        if (active is null && plasma < 0.45f)
-            return false;
-
-        var injuryThreshold = active is XenoPheromones.Recovery or XenoPheromones.Warding ? 0.9f : 0.8f;
-        var position = Transform(drone).Coordinates;
-        var injured = _health.CheckHealthThreshold(drone, injuryThreshold) ||
-                      _lookup.GetEntitiesInRange<XenoComponent>(position, pheromones.PheromonesRange,
-                              LookupFlags.Uncontained)
-                          .Any(ally => ally.Owner != drone && _hives.FromSameHive(drone, ally.Owner) &&
-                                       !_mobs.IsDead(ally.Owner) &&
-                                       _health.CheckHealthThreshold(ally.Owner, injuryThreshold));
-        XenoPheromones? preferred = (memory.StateHas("Threatened"), injured) switch
+        var active = CompOrNull<XenoActivePheromonesComponent>(entity)?.Pheromones;
+        var plasma = _plasma.GetPlasmaNormalized(entity);
+        var injuryThreshold = active == XenoPheromones.Recovery ? 0.9f : 0.8f;
+        var injured = false;
+        var critical = false;
+        var criticalHealth = args.Sensor.CriticalHealth;
+        Observe(entity);
+        foreach (var ally in _lookup.GetEntitiesInRange<XenoComponent>(Transform(entity).Coordinates,
+                     pheromones.PheromonesRange, LookupFlags.Uncontained))
         {
-            (true, true) => XenoPheromones.Warding,
-            (true, false) => XenoPheromones.Frenzy,
-            (false, true) => XenoPheromones.Recovery,
-            _ => null,
-        };
+            if (ally.Owner != entity.Owner && _hives.FromSameHive(entity.Owner, ally.Owner) &&
+                !_mobs.IsDead(ally.Owner))
+            {
+                Observe(ally.Owner);
+            }
 
-        if (active == preferred || preferred is not null && plasma < 0.45f)
-            return false;
-
-        if (preferred is { } choice)
-        {
-            memory.ContainerSet(key, choice);
+            if (critical && injured)
+                break;
         }
 
-        return true;
+        memory.StateSet("PheromonePlasmaReady", plasma >= 0.45f);
+        memory.StateSet("PheromonePlasmaLow", plasma < 0.4f);
+        memory.StateSet("PheromoneInjury", injured);
+        memory.StateSet("PheromoneCriticalInjury", critical);
+        memory.StateSet("PheromoneWarding", active == XenoPheromones.Warding);
+        memory.StateSet("PheromoneFrenzy", active == XenoPheromones.Frenzy);
+        memory.StateSet("PheromoneRecovery", active == XenoPheromones.Recovery);
+        return active is null;
+
+        void Observe(EntityUid uid)
+        {
+            injured |= _health.CheckHealthThreshold(uid, injuryThreshold);
+            critical |= _health.CheckHealthThreshold(uid, criticalHealth);
+        }
     }
 }

@@ -2,9 +2,9 @@ using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Robust.Shared.Map;
 
-namespace Content.Server._MC.AI.Hive;
+namespace Content.Server._MC.Xeno.Hive.Planning;
 
-public sealed partial class MCAIXenoShelterSystem : EntitySystem
+public sealed partial class MCXenoShelterSystem : EntitySystem
 {
     [Dependency] private readonly SharedXenoWeedsSystem _weeds = null!;
     [Dependency] private readonly SharedXenoHiveSystem _hive = null!;

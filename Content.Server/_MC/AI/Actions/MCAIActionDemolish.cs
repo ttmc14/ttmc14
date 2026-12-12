@@ -1,3 +1,4 @@
+using Content.Server._MC.Xeno.Hive.Planning;
 using Content.Server.Weapons.Melee;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Modules;
@@ -26,6 +27,7 @@ public sealed partial class MCAIActionDemolish : MCAIAction<MCAIActionDemolish>
 public sealed class MCAIActionDemolishSystem : MCAIActionSystem<MCAIActionDemolish>
 {
     [Dependency] private readonly MCAIDemolitionSystem _demolition = null!;
+    [Dependency] private readonly MCHivePlanningSystem _hive = null!;
     [Dependency] private readonly MeleeWeaponSystem _melee = null!;
     [Dependency] private readonly SharedRMCPowerSystem _power = null!;
     [Dependency] private readonly IGameTiming _timing = null!;
@@ -37,7 +39,7 @@ public sealed class MCAIActionDemolishSystem : MCAIActionSystem<MCAIActionDemoli
             TerminatingOrDeleted(target))
             return MCAIActionStatus.Finished;
 
-        if (!MCAISystem.AllowsWork(entity.Comp.Memory) || entity.Comp.Memory.StateHas("Enemy") ||
+        if (!MCAISystem.AllowsWork(entity.Comp.Memory) || entity.Comp.Memory.StateHas(MCAIFacts.Enemy) ||
             !_demolition.InReach(entity, target))
             return Defer(entity, action, target);
 
@@ -60,8 +62,20 @@ public sealed class MCAIActionDemolishSystem : MCAIActionSystem<MCAIActionDemoli
                 : Defer(entity, action, target);
         }
 
+        var isMiner = TryComp<MCMinerComponent>(target, out var miner);
+        if (isMiner && miner!.State != MCMinerState.Running)
+        {
+            action.PreviousTarget = null;
+            if (Transform(entity).GridUid is { } grid)
+            {
+                _hive.ReleaseMiner(entity, grid, target);
+            }
+
+            return MCAIActionStatus.Finished;
+        }
+
         var canBreak = _demolition.TryGetBreakDamage(target, out var remaining);
-        var special = TryComp<MCMinerComponent>(target, out var miner) && miner.State != MCMinerState.Destroyed ||
+        var special = isMiner ||
                       TryComp<RMCApcComponent>(target, out var apc) && _power.CanBreakApc((target, apc)) ||
                       _demolition.CanBreakLight(target);
         var hasWeapon = _melee.TryGetWeapon(entity, out var weapon, out var melee);

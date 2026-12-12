@@ -32,6 +32,12 @@ public sealed partial class MCAISystem
         if (!Resolve(entity, ref entity.Comp, false))
             return;
 
+        if (TryComp<MCAIPlanningComponent>(entity, out var planning))
+        {
+            planning.LastUpdated = null;
+            planning.LastObservedState = null;
+        }
+
         _requestedPlans.Remove(entity.Owner);
         ClearPlan((entity.Owner, entity.Comp));
         RemComp<ActiveNPCComponent>(entity);
@@ -41,14 +47,29 @@ public sealed partial class MCAISystem
     private void AgentActiveListAdd(EntityUid uid)
     {
         _toRemove.Remove(uid);
-        if (!_activeAgents.Contains(uid) && !_toAdd.Contains(uid))
+        if (!_activeIndices.ContainsKey(uid))
             _toAdd.Add(uid);
     }
 
     private void AgentActiveListRemove(EntityUid uid)
     {
         _toAdd.Remove(uid);
-        if (_activeAgents.Contains(uid) && !_toRemove.Contains(uid))
-            _toRemove.Add(uid);
+        _toRemove.Add(uid);
+    }
+
+    private void RemoveActiveAgent(EntityUid uid)
+    {
+        if (!_activeIndices.Remove(uid, out var index))
+            return;
+
+        var lastIndex = _activeAgents.Count - 1;
+        if (index != lastIndex)
+        {
+            var last = _activeAgents[lastIndex];
+            _activeAgents[index] = last;
+            _activeIndices[last] = index;
+        }
+
+        _activeAgents.RemoveAt(lastIndex);
     }
 }

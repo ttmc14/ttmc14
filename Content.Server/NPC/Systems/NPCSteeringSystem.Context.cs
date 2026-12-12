@@ -346,6 +346,13 @@ public sealed partial class NPCSteeringSystem
         if (steering is { Pathfind: true, CurrentPath.Count: 0 })
             return false;
 
+        if ((steering.Flags & PathFlags.AvoidFire) != 0 && _mcFire.CrossesFire(uid, targetCoordinates))
+        {
+            steering.CurrentPath.Clear();
+            RequestPath(uid, steering, xform, targetDistance);
+            return false;
+        }
+
         if (moveSpeed == 0f || direction == Vector2.Zero)
         {
             steering.Status = SteeringStatus.NoPath;
@@ -374,9 +381,14 @@ public sealed partial class NPCSteeringSystem
         return true;
     }
 
+    [Dependency] private readonly Content.Server._MC.AI.MCAIFireHazardSystem _mcFire = null!;
+
     private bool CanApproachDirectly(EntityUid uid, NPCSteeringComponent steering)
     {
         var destination = steering.Coordinates;
+        if ((steering.Flags & PathFlags.AvoidFire) != 0 && _mcFire.CrossesFire(uid, destination))
+            return false;
+
         return steering.ArrivalMask == 0 ||
                _interaction.InRangeUnobstructed(uid, destination, 0f, steering.ArrivalMask,
                    e => e == destination.EntityId);

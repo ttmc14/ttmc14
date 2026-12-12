@@ -5,6 +5,8 @@
       chargeRange: !type:MCAISensorRangeToTarget
         conditionKey: ChargeRange
         targetKey: hostile
+        filter:
+          Enemy: true
         range: 4
 
 - type: mcAIPreset
@@ -21,6 +23,8 @@
       spitRange: !type:MCAISensorRangeToTarget
         conditionKey: SpitRange
         targetKey: hostile
+        filter:
+          Enemy: true
         range: 7
     actions:
       spit: !type:MCAIActionSpit
@@ -59,6 +63,81 @@
           Resting: false
         effects:
           GrenadeEscaped: true
+
+- type: mcAIPreset
+  id: MCXenoFireResponse
+  modules:
+    goals:
+      exitFire:
+        desiredState:
+          OnFireTile: false
+        preconditions:
+          OnFireTile: true
+        priority: 145
+        interruptsAction: true
+      avoidFire:
+        desiredState:
+          NearFire: false
+        preconditions:
+          NearFire: true
+          OnFireTile: false
+          Retreat: false
+        priority: 96
+        interruptsAction: true
+      useJelly:
+        desiredState:
+          JellyApplied: true
+        preconditions:
+          FireJellyUsable: true
+          OnFire: true
+          OnFireTile: false
+        priority: 140
+        interruptsAction: true
+      prepareJelly:
+        desiredState:
+          JellyApplied: true
+        preconditions:
+          FireJellyUsable: true
+          NearFire: true
+          OnFireTile: false
+          Retreat: false
+        priority: 97
+      extinguish:
+        desiredState:
+          OnFire: false
+        preconditions:
+          OnFire: true
+          OnFireTile: false
+        priority: 139
+        interruptsAction: true
+    sensors:
+      fire: !type:MCAISensorXenoFire
+        conditionKey: OnFire
+        jellyTargetKey: FireJelly
+        jellyUsableKey: FireJellyUsable
+    actions:
+      moveAwayFromFire: !type:MCAIActionMoveToTarget
+        targetKey: FireExitSite
+        range: 0.25
+        avoidBreaching: true
+        preconditions:
+          NearFire: true
+          Resting: false
+        effects:
+          OnFireTile: false
+          NearFire: false
+      useJelly: !type:MCAIActionUseJelly
+        targetKey: FireJelly
+        preconditions:
+          FireJellyUsable: true
+        effects:
+          JellyApplied: true
+      extinguish: !type:MCAIActionResistFire
+        preconditions:
+          OnFire: true
+          OnFireTile: false
+        effects:
+          OnFire: false
 
 - type: mcAIPreset
   id: MCXenoDemolition
@@ -103,6 +182,14 @@
           DemolitionComplete: true
 
 - type: mcAIPreset
+  id: MCXenoDroneDemolition
+  parent: MCXenoDemolition
+  modules:
+    goals:
+      clearBarricade:
+        priority: 43.9
+
+- type: mcAIPreset
   id: MCXenoClearConstruction
   modules:
     goals:
@@ -145,9 +232,18 @@
           Evolved: true
         preconditions:
           CasteSuggested: true
+          Enemy: false
           Threatened: false
           Retreat: false
         priority: 95
+        interruptsAction: true
+      abortEvolution:
+        desiredState:
+          Evolving: false
+        preconditions:
+          Evolving: true
+          Threatened: true
+        priority: 160
         interruptsAction: true
     sensors:
       caste: !type:MCAISensorHiveEvolution
@@ -167,26 +263,180 @@
         conditionKey: Threatened
 
 - type: mcAIPreset
+  id: MCXenoScoutSurvivalSenses
+  parent: MCXenoSurvivalSenses
+  modules:
+    sensors:
+      survival: !type:MCAISensorXenoSurvival
+        conditionKey: Threatened
+        withdrawWhenThreatened: true
+
+- type: mcAIPreset
+  id: MCXenoPatrol
+  modules:
+    goals:
+      patrol:
+        desiredState:
+          PatrolComplete: true
+        preconditions:
+          Enemy: false
+          Retreat: false
+          AtShelter: false
+        priority: 2
+    actions:
+      findPatrolPoint: !type:MCAIActionFindExplorePoint
+        scope: Hive
+        outputTargetKey: PatrolPoint
+        effects:
+          PatrolPointFound: true
+      patrol: !type:MCAIActionMoveToTarget
+        targetKey: PatrolPoint
+        preconditions:
+          PatrolPointFound: true
+          Resting: false
+        effects:
+          PatrolComplete: true
+
+- type: mcAIPreset
+  id: MCXenoCombatSenses
+  modules:
+    sensors:
+      hostile: !type:MCAISensorNearestHostile
+        conditionKey: Enemy
+        outputTargetKey: hostile
+      enemyDead: !type:MCAISensorTargetDead
+        conditionKey: EnemyDead
+        targetKey: hostile
+      closeEnemy: !type:MCAISensorRangeToTarget
+        conditionKey: EnemyInRange
+        targetKey: hostile
+        range: 1.3
+        filter:
+          Enemy: true
+
+- type: mcAIPreset
+  id: MCXenoRespondToIntel
+  modules:
+    goals:
+      respond:
+        desiredState:
+          IntelInvestigated: true
+        preconditions:
+          HasIntelTarget: true
+          Enemy: false
+          Threatened: false
+          Retreat: false
+          Recover: false
+        priority: 19
+    sensors:
+      contact: !type:MCAISensorHiveIntel
+        conditionKey: HasIntelTarget
+        targetKey: IntelTarget
+        filter:
+          Enemy: false
+          Threatened: false
+          Retreat: false
+          Recover: false
+    actions:
+      investigate: !type:MCAIActionMoveToTarget
+        targetKey: IntelTarget
+        range: 0.5
+        preconditions:
+          HasIntelTarget: true
+          Resting: false
+        effects:
+          IntelInvestigated: true
+
+- type: mcAIPreset
   id: MCXenoPheromones
   modules:
     goals:
-      emit:
+      savePlasma:
         desiredState:
-          PheromonesApplied: true
+          PheromoneInactive: true
         preconditions:
-          PheromonesNeedChange: true
+          PheromonePlasmaLow: true
+        priority: 104
+      ward:
+        desiredState:
+          PheromoneWarding: true
+        preconditions:
+          Threatened: true
+          PheromoneCriticalInjury: true
+          PheromonePlasmaReady: true
+        priority: 103
+      wardDuringRetreat:
+        desiredState:
+          PheromoneWarding: true
+        preconditions:
+          Retreat: true
+          PheromoneCriticalInjury: true
+          PheromonePlasmaReady: true
+        priority: 103
+      frenzy:
+        desiredState:
+          PheromoneFrenzy: true
+        preconditions:
+          Threatened: true
+          PheromoneCriticalInjury: false
+          PheromonePlasmaReady: true
+        priority: 102
+      frenzyDuringRetreat:
+        desiredState:
+          PheromoneFrenzy: true
+        preconditions:
+          Retreat: true
+          PheromoneCriticalInjury: false
+          PheromonePlasmaReady: true
+        priority: 102
+      recovery:
+        desiredState:
+          PheromoneRecovery: true
+        preconditions:
+          Threatened: false
+          Retreat: false
+          PheromoneInjury: true
+          PheromonePlasmaReady: true
+        priority: 101
+      stop:
+        desiredState:
+          PheromoneInactive: true
+        preconditions:
+          Threatened: false
+          Retreat: false
+          PheromoneInjury: false
         priority: 101
     sensors:
       aura: !type:MCAISensorXenoPheromones
-        conditionKey: PheromonesNeedChange
-        auraKey: PheromoneAura
+        conditionKey: PheromoneInactive
     actions:
-      emit: !type:MCAIActionSetPheromones
-        auraKey: PheromoneAura
-        preconditions:
-          PheromonesNeedChange: true
+      ward: !type:MCAIActionSetPheromones
+        aura: Warding
         effects:
-          PheromonesApplied: true
+          PheromoneInactive: false
+          PheromoneFrenzy: false
+          PheromoneWarding: true
+          PheromoneRecovery: false
+      frenzy: !type:MCAIActionSetPheromones
+        aura: Frenzy
+        effects:
+          PheromoneInactive: false
+          PheromoneFrenzy: true
+          PheromoneWarding: false
+          PheromoneRecovery: false
+      recovery: !type:MCAIActionSetPheromones
+        aura: Recovery
+        effects:
+          PheromoneInactive: false
+          PheromoneFrenzy: false
+          PheromoneWarding: false
+          PheromoneRecovery: true
+      stop: !type:MCAIActionSetPheromones
+        effects:
+          PheromoneInactive: true
+          PheromoneFrenzy: false
+          PheromoneWarding: false
+          PheromoneRecovery: false
 
 - type: mcAIPreset
   id: MCXenoRest
@@ -198,7 +448,18 @@
         preconditions:
           AtShelter: true
           GrenadeDanger: false
+          Enemy: false
+          Threatened: false
+          NearFire: false
         priority: 120
+      getUpToFight:
+        desiredState:
+          Resting: false
+        preconditions:
+          Resting: true
+          Enemy: true
+        priority: 125
+        interruptsAction: true
       wake:
         desiredState:
           Resting: false
@@ -224,6 +485,9 @@
         preconditions:
           AtShelter: true
           GrenadeDanger: false
+          Enemy: false
+          Threatened: false
+          NearFire: false
           Resting: false
         effects:
           Resting: true
@@ -232,6 +496,22 @@
         toggled: false
         preconditions:
           AtShelter: false
+          Resting: true
+        effects:
+          Resting: false
+      standUpForCombat: !type:MCAIActionUse
+        actionPrototype: MCActionXenoRest
+        toggled: false
+        preconditions:
+          Enemy: true
+          Resting: true
+        effects:
+          Resting: false
+      standUpForFire: !type:MCAIActionUse
+        actionPrototype: MCActionXenoRest
+        toggled: false
+        preconditions:
+          NearFire: true
           Resting: true
         effects:
           Resting: false
@@ -280,12 +560,19 @@
         priority: 100
         interruptsAction: true
     actions:
+      chooseShelter: !type:MCAIActionFindShelter
+        retreat: true
+        preconditions:
+          Retreat: true
+        effects:
+          RetreatSiteFound: true
       withdraw: !type:MCAIActionMoveToTarget
         targetKey: RetreatSite
         holdPosition: true
         range: 0.3
         preconditions:
           Retreat: true
+          RetreatSiteFound: true
           Resting: false
         effects:
           RetreatComplete: true
@@ -302,12 +589,18 @@
           AtShelter: false
         priority: 80
     actions:
+      chooseShelter: !type:MCAIActionFindShelter
+        preconditions:
+          Recover: true
+        effects:
+          RecoverySiteFound: true
       return: !type:MCAIActionMoveToTarget
         targetKey: RecoverySite
         range: 0.3
         holdPosition: true
         preconditions:
           Recover: true
+          RecoverySiteFound: true
           Resting: false
         effects:
           Recovered: true
@@ -319,3 +612,11 @@
     goals:
       retreat:
         priority: 115
+
+- type: mcAIPreset
+  id: MCXenoScorpionRetreat
+  parent: MCXenoRetreat
+  modules:
+    actions:
+      withdraw: !type:MCAIActionMoveToTarget
+        spitTargetKey: hostile

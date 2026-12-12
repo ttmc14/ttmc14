@@ -1,8 +1,8 @@
 using System.Linq;
 
-namespace Content.Server._MC.AI.Hive;
+namespace Content.Server._MC.Xeno.Hive.Planning;
 
-public sealed partial class MCAIHiveSystem
+public sealed partial class MCHivePlanningSystem
 {
     private readonly record struct Fortification(Vector2i[] Tiles, Vector2i? Entrance, Vector2i Normal);
     private static readonly Vector2i[] FortificationAxes = [new(1, 0), new(0, 1)];
@@ -73,11 +73,11 @@ public sealed partial class MCAIHiveSystem
                     // On east-west partitions the entrance adjoins the junction. Builders can
                     // still reach the last corner after the other branches have become solid.
                     var entrance = normal.Y == 1 ? middle + tangent * (BayWidth / 2 - 1) : middle;
-                    var door = run.OrderBy(index => tiles[index].Built == MCAIHiveOrder.BuildWall)
-                        .ThenByDescending(index => tiles[index].Built == MCAIHiveOrder.BuildDoor)
+                    var door = run.OrderBy(index => tiles[index].Built == MCHiveOrder.BuildWall)
+                        .ThenByDescending(index => tiles[index].Built == MCHiveOrder.BuildDoor)
                         .ThenBy(index => (index - entrance).LengthSquared).First();
                     yield return new Fortification(run,
-                        tiles[door].Built == MCAIHiveOrder.BuildWall ? null : door, normal);
+                        tiles[door].Built == MCHiveOrder.BuildWall ? null : door, normal);
                     if (offsets[start] == 1 - BayWidth / 2)
                     {
                         junctions.Add(run[0] - tangent);
@@ -112,12 +112,12 @@ public sealed partial class MCAIHiveSystem
         }
 
         bool IsColonized(Vector2i index) => tiles[index].Weeds ||
-            tiles[index].Built is MCAIHiveOrder.BuildDoor or MCAIHiveOrder.BuildWall;
+            tiles[index].Built is MCHiveOrder.BuildDoor or MCHiveOrder.BuildWall;
     }
 
     private static bool CanFortify(BaseTile tile) => tile.Obstacle is not null ||
         tile.CanBuild && (tile.Weeds || tile.CanPlant) ||
-        tile.Built is MCAIHiveOrder.BuildDoor or MCAIHiveOrder.BuildWall;
+        tile.Built is MCHiveOrder.BuildDoor or MCHiveOrder.BuildWall;
 
     private static bool HasThroughPassage(Dictionary<Vector2i, BaseTile> tiles, Vector2i index, Vector2i normal) =>
         tiles.GetValueOrDefault(index - normal).Reachable && tiles.GetValueOrDefault(index + normal).Reachable;
@@ -153,19 +153,19 @@ public sealed partial class MCAIHiveSystem
 
                 // Never cut across the silo's work area or plan an isolated gate far outside the hive.
                 if (run.Any(index => (index - survey.Center).LengthSquared < 4) ||
-                    !run.Any(index => tiles[index].Weeds || tiles[index].Built != MCAIHiveOrder.None ||
+                    !run.Any(index => tiles[index].Weeds || tiles[index].Built != MCHiveOrder.None ||
                         (index - survey.Center).LengthSquared <= 16 ||
                         Directions.Any(dir => tiles.GetValueOrDefault(index + dir).Weeds)))
                     continue;
 
                 var middle = run[run.Count / 2];
                 var door = run.Where(index => HasThroughPassage(tiles, index, normal) &&
-                        tiles[index].Built != MCAIHiveOrder.BuildWall)
-                    .OrderByDescending(index => tiles[index].Built == MCAIHiveOrder.BuildDoor)
+                        tiles[index].Built != MCHiveOrder.BuildWall)
+                    .OrderByDescending(index => tiles[index].Built == MCHiveOrder.BuildDoor)
                     .ThenBy(index => (index - middle).LengthSquared)
                     .Select(index => (Vector2i?) index).FirstOrDefault();
                 if (door is null || run.Any(index => !tiles.GetValueOrDefault(index - normal).Reachable &&
-                        !tiles.GetValueOrDefault(index + normal).Reachable && tiles[index].Built == MCAIHiveOrder.None))
+                        !tiles.GetValueOrDefault(index + normal).Reachable && tiles[index].Built == MCHiveOrder.None))
                     continue;
 
                 passages.UnionWith(run);
@@ -175,7 +175,7 @@ public sealed partial class MCAIHiveSystem
 
         var nearby = new HashSet<Vector2i>();
         foreach (var crossing in candidates.OrderByDescending(c => c.Tiles.Any(index =>
-                     tiles[index].Built is MCAIHiveOrder.BuildWall or MCAIHiveOrder.BuildDoor))
+                     tiles[index].Built is MCHiveOrder.BuildWall or MCHiveOrder.BuildDoor))
                      .ThenBy(c => c.Tiles.Length)
                      .ThenByDescending(AlignsWithBay)
                      .ThenByDescending(c => c.Tiles.Count(index => tiles[index].Weeds))
@@ -209,7 +209,7 @@ public sealed partial class MCAIHiveSystem
             }
         }
 
-        static bool IsRock(BaseTile tile) => tile is { Reachable: false, Support: true, Built: MCAIHiveOrder.None };
+        static bool IsRock(BaseTile tile) => tile is { Reachable: false, Support: true, Built: MCHiveOrder.None };
 
         bool AlignsWithBay(Fortification crossing)
         {

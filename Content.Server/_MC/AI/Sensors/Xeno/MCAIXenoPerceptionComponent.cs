@@ -1,3 +1,4 @@
+using System.Numerics;
 using Robust.Shared.Map;
 
 namespace Content.Server._MC.AI.Sensors.Xeno;
@@ -23,6 +24,15 @@ public sealed partial class MCAIXenoPerceptionComponent : Component
 
     [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan DangerUntil;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan DangerSeenAt;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public Vector2 DangerVelocity;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public EntityUid? DangerSource;
 }
 
 internal readonly record struct MCAIXenoContact(EntityUid Target, EntityCoordinates Coordinates);

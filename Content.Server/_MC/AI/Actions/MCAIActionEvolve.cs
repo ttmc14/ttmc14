@@ -46,8 +46,7 @@ public sealed class MCAIActionEvolveSystem : MCAIActionSystem<MCAIActionEvolve>
     private void OnResolveCaste(Entity<MCAIEvolutionComponent> entity, ref MCXenoResolveAICasteEvent args)
     {
         if (!HasComp<ActiveNPCComponent>(entity) || !_mobs.IsAlive(entity) || args.Caste != entity.Comp.Caste ||
-            !TryComp<MCAIAgentComponent>(entity, out var agent) ||
-            agent.Memory.StateHas("Retreat") || agent.Memory.StateHas("Enemy"))
+            !HasComp<MCAIAgentComponent>(entity))
             return;
 
         args.Variant = entity.Comp.Variant;

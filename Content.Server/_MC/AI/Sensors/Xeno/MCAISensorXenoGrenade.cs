@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._MC.Xeno.Hive.Planning;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
@@ -35,6 +36,7 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
     [Dependency] private readonly TagSystem _tags = null!;
     [Dependency] private readonly IGameTiming _timing = null!;
+    [Dependency] private readonly MCHivePlanningSystem _planning = null!;
 
     private GameTick? _timersCheckedAt;
     private bool _hasTimedTriggers;
@@ -73,7 +75,9 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
                   HasComp<ExplosiveComponent>(grenade)))
                 continue;
 
-            grenades.Add(_transform.WithEntityId(Transform(grenade).Coordinates, gridUid));
+            var site = _transform.WithEntityId(Transform(grenade).Coordinates, gridUid);
+            grenades.Add(site);
+            _planning.ReportHazard(entity, site, TimeSpan.FromSeconds(3));
         }
 
         if (grenades.Count == 0)

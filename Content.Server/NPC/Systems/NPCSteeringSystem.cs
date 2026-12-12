@@ -6,6 +6,7 @@ using Content.Server.DoAfter;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Events;
 using Content.Server.NPC.Pathfinding;
+using Content.Shared._MC.AI;
 using Content.Shared.CCVar;
 using Content.Shared.Climbing.Systems;
 using Content.Shared.Interaction;
@@ -325,6 +326,14 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
         }
 
+        if (HasComp<MCAIAgentComponent>(uid) && _doAfter.GetRunningDoAfter(uid, breakOnMoveOnly: true) is not null)
+        {
+            steering.ApproachDeadline = null;
+            ResetStuck(steering, xform.Coordinates);
+            SetDirection(uid, mover, steering, Vector2.Zero, clear: false);
+            return;
+        }
+
         // Can't move at all, just noop input.
         if (!mover.CanMove)
         {
@@ -390,6 +399,12 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         var grid = xform.GridUid;
         var floor = steering.StayOnGrid ? CompOrNull<MapGridComponent>(grid) : null;
         var lookAhead = Math.Max(agentRadius, moveSpeed * frameTime * 2f);
+        var fire = grid is { } fireGrid && floor != null && (steering.Flags & PathFlags.AvoidFire) != 0 &&
+            !_mcFire.IsProtected(uid) ? _mcFire.GetTiles(fireGrid) : null;
+        if (grid is { } origin && floor != null && fire?.Contains(_mapSystem.WorldToTile(origin, floor, worldPos)) == true)
+        {
+            fire = null;
+        }
         for (var i = 0; i < InterestDirections; i++)
         {
             var adjustedValue = Math.Clamp(steering.Interest[i] - steering.Danger[i], 0f, 1f);
@@ -401,7 +416,8 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             {
                 var next = worldPos + (-offsetRot).RotateVec(Directions[i]) * lookAhead;
                 var tile = _mapSystem.WorldToTile(gridUid, floor, next);
-                if (!_mapSystem.TryGetTileRef(gridUid, floor, tile, out var cell) || cell.Tile.IsEmpty)
+                if (!_mapSystem.TryGetTileRef(gridUid, floor, tile, out var cell) || cell.Tile.IsEmpty ||
+                    fire?.Contains(tile) == true)
                     continue;
             }
 

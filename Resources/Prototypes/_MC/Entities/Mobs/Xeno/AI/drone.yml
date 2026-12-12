@@ -4,18 +4,20 @@
   - MCAIXenoTier1
   id: MCAIXenoDrone
   components:
-  - type: MCAIHiveMember
+  - type: MCHiveMember
     evolutions:
       MCXenoHivelord: MCXenoHivelordAI
       MCXenoWarrior: MCXenoWarriorAI
   - type: MCAIAgent
     presets:
+      demolition: MCXenoDroneDemolition
+      patrol: MCXenoPatrol
       pheromones: MCXenoPheromones
     goals:
     - desiredState:
         JellyStocked: true
       preconditions:
-        StockJelly: true
+        JellyReady: true
       priority: 44.3
     - desiredState:
         BuildWellComplete: true
@@ -28,7 +30,6 @@
         HealReady: true
         WoundedAlly: true
         Enemy: false
-        LowPlasma: false
       priority: 46
       interruptsAction: true
 
@@ -37,7 +38,6 @@
       preconditions:
         HealReady: true
         WoundedAllyInRange: true
-        LowPlasma: false
       priority: 46
       interruptsAction: true
 
@@ -50,9 +50,8 @@
       priority: 41
 
     sensors:
-    - !type:MCAISensorHiveOrder
-      conditionKey: StockJelly
-      order: StockJelly
+    - !type:MCAISensorJellyDepot
+      conditionKey: JellyReady
       destinationKey: JellySite
       inRangeKey: JellyInRange
     - !type:MCAISensorHiveOrder
@@ -89,15 +88,17 @@
     - !type:MCAIActionMoveToTarget
       targetKey: JellySite
       arriveOnTile: true
+      avoidBreaching: true
       preconditions:
-        StockJelly: true
+        JellyReady: true
+        JellyInRange: false
       effects:
         JellyInRange: true
 
     - !type:MCAIActionStockJelly
       destinationKey: JellySite
       preconditions:
-        StockJelly: true
+        JellyReady: true
         JellyInRange: true
       effects:
         JellyStocked: true

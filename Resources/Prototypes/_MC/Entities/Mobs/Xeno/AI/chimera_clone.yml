@@ -29,16 +29,22 @@
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRange
       targetKey: hostile
+      filter:
+        Enemy: true
       range: 1.3
 
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRangeClose
       targetKey: hostile
+      filter:
+        Enemy: true
       range: 0.95
 
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRangeFar
       targetKey: hostile
+      filter:
+        Enemy: true
       range: 4.75
 
     - !type:MCAISensorCheckHealthLevel

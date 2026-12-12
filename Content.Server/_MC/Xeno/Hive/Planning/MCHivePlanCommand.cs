@@ -2,10 +2,10 @@ using Content.Server.Administration;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
 
-namespace Content.Server._MC.AI.Hive;
+namespace Content.Server._MC.Xeno.Hive.Planning;
 
 [AdminCommand(AdminFlags.Debug)]
-public sealed class MCAIHivePlanCommand : LocalizedEntityCommands
+public sealed class MCHivePlanCommand : LocalizedEntityCommands
 {
     public override string Command => "mc_hive_plan";
 
@@ -23,7 +23,7 @@ public sealed class MCAIHivePlanCommand : LocalizedEntityCommands
             return;
         }
 
-        var enabled = EntityManager.System<MCAIHivePreviewSystem>().Toggle(session);
+        var enabled = EntityManager.System<MCHivePreviewSystem>().Toggle(session);
         shell.WriteLine(Loc.GetString(enabled ? "mc-hive-plan-enabled" : "mc-hive-plan-disabled"));
     }
 }

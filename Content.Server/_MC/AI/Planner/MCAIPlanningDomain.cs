@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Numerics;
 using Content.Server._MC.AI.Planner.Objects;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Modules;
@@ -11,9 +10,9 @@ namespace Content.Server._MC.AI.Planner;
 /// </summary>
 internal sealed class MCAIPlanningDomain
 {
-    private readonly Dictionary<string, BigInteger> _facts = [];
+    private readonly Dictionary<string, MCAIState> _facts = [];
 
-    internal readonly record struct Goal(int Index, BigInteger Mask, BigInteger Value, int[] Actions);
+    internal readonly record struct Goal(int Index, MCAIState Mask, MCAIState Value, int[] Actions);
 
     public readonly ActionData[] Actions;
     public readonly Goal[] Goals;
@@ -33,14 +32,15 @@ internal sealed class MCAIPlanningDomain
         var rank = 0;
         foreach (var i in Enumerable.Range(0, goals.Count).OrderByDescending(i => goals[i].Priority))
         {
+            Encode(goals[i].Preconditions);
             var (mask, value) = Encode(goals[i].DesiredState);
             Goals[rank++] = new Goal(i, mask, value, RelevantActions(mask));
         }
     }
 
-    public BigInteger ReadState(MCAIMemory memory)
+    public MCAIState ReadState(MCAIMemory memory)
     {
-        var state = BigInteger.Zero;
+        var state = default(MCAIState);
         foreach (var (key, bit) in _facts)
         {
             if (memory.StateHas(key))
@@ -52,15 +52,15 @@ internal sealed class MCAIPlanningDomain
         return state;
     }
 
-    private (BigInteger Mask, BigInteger Value) Encode(Dictionary<string, bool> facts)
+    private (MCAIState Mask, MCAIState Value) Encode(Dictionary<string, bool> facts)
     {
-        var mask = BigInteger.Zero;
-        var value = BigInteger.Zero;
+        var mask = default(MCAIState);
+        var value = default(MCAIState);
         foreach (var (key, set) in facts)
         {
             if (!_facts.TryGetValue(key, out var bit))
             {
-                bit = BigInteger.One << _facts.Count;
+                bit = MCAIState.Bit(_facts.Count);
                 _facts.Add(key, bit);
             }
 
@@ -74,15 +74,15 @@ internal sealed class MCAIPlanningDomain
         return (mask, value);
     }
 
-    private int[] RelevantActions(BigInteger goal)
+    private int[] RelevantActions(MCAIState goal)
     {
-        BigInteger previous;
+        MCAIState previous;
         do
         {
             previous = goal;
             foreach (var action in Actions)
             {
-                if (!(action.Effects & goal).IsZero)
+                if ((action.Effects & goal) != default)
                 {
                     goal |= action.Preconditions;
                 }
@@ -92,7 +92,7 @@ internal sealed class MCAIPlanningDomain
         var relevant = new List<int>();
         for (var i = 0; i < Actions.Length; i++)
         {
-            if (!(Actions[i].Effects & goal).IsZero)
+            if ((Actions[i].Effects & goal) != default)
             {
                 relevant.Add(i);
             }

@@ -1,4 +1,8 @@
 ﻿using System.Numerics;
+using Content.Server._MC.Xeno.Hive.Planning;
+using Content.Shared._MC.Xeno.Hive.Systems.Main;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared.Mobs.Systems;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Modules;
 using Content.Shared.Maps;
@@ -16,8 +20,18 @@ public sealed partial class MCAIActionFindExplorePoint : MCAIAction<MCAIActionFi
     [DataField]
     public int SampleDirections = 12;
 
+    [DataField]
+    public MCAIExploreScope Scope;
+
     [DataField(required: true)]
     public string OutputTargetKey = string.Empty;
+}
+
+public enum MCAIExploreScope : byte
+{
+    Local,
+    Hive,
+    Scout,
 }
 
 public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<MCAIActionFindExplorePoint>
@@ -26,6 +40,11 @@ public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly IRobustRandom _random = null!;
     [Dependency] private readonly TurfSystem _turf = null!;
+    [Dependency] private readonly MCSharedXenoHiveSystem _hives = null!;
+    [Dependency] private readonly MCHivePlanningSystem _planning = null!;
+    [Dependency] private readonly MCAIFireHazardSystem _fire = null!;
+    [Dependency] private readonly EntityLookupSystem _lookup = null!;
+    [Dependency] private readonly MobStateSystem _mobs = null!;
 
     protected override MCAIActionStatus OnActionUpdate(Entity<MCAIAgentComponent> entity,
         MCAIActionFindExplorePoint action, float frameTime)
@@ -39,7 +58,7 @@ public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<
         return MCAIActionStatus.Finished;
     }
 
-    private EntityCoordinates? PickDestination(EntityUid agent, TransformComponent transform,
+    private EntityCoordinates? PickDestination(Entity<MCAIAgentComponent> agent, TransformComponent transform,
         MCAIActionFindExplorePoint action)
     {
         if (transform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid) ||
@@ -47,6 +66,13 @@ public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<
             return null;
 
         var position = _transform.WithEntityId(transform.Coordinates, gridUid).Position;
+        EntityCoordinates? center = action.Scope == MCAIExploreScope.Hive
+            ? GetPatrolCenter(agent, new EntityCoordinates(gridUid, position))
+            : null;
+
+        if (center is { } home && Vector2.DistanceSquared(position, home.Position) > 100f &&
+            !Ai.RecentlyUnreachable(agent, home))
+            return home;
         float[] distances =
         [
             action.ExploreRadius,
@@ -60,6 +86,8 @@ public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<
         var startDirection = _random.Next(action.SampleDirections);
         var preferClear = Ai.HasFailedDestination(agent, gridUid);
         EntityCoordinates? fallback = null;
+        var oldest = TimeSpan.MinValue;
+        var fire = _fire.IsProtected(agent) ? null : _fire.GetTiles(gridUid);
 
         foreach (var dist in distances)
         {
@@ -78,9 +106,22 @@ public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<
                     continue;
 
                 var site = _mapSystem.GridTileToLocal(gridUid, grid, tileIndices);
-                if (Ai.RecentlyUnreachable(agent, site) ||
+                if (Ai.RecentlyUnreachable(agent, site) || fire?.Contains(tileIndices) == true ||
+                    center is { } house && Vector2.DistanceSquared(house.Position, site.Position) > 100f ||
                     _turf.IsTileBlocked(gridUid, tileIndices, MCAISystem.ApproachMask, grid))
                     continue;
+
+                if (action.Scope == MCAIExploreScope.Scout)
+                {
+                    var age = _planning.GetScoutSectorAge(agent, site);
+                    if (age is { } time && time > oldest && Ai.InReach(agent, site, 0f))
+                    {
+                        oldest = time;
+                        fallback = site;
+                    }
+
+                    continue;
+                }
 
                 if (preferClear && !Ai.InReach(agent, site, 0f))
                 {
@@ -93,5 +134,40 @@ public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<
         }
 
         return fallback;
+    }
+
+    private EntityCoordinates GetPatrolCenter(Entity<MCAIAgentComponent> entity, EntityCoordinates here)
+    {
+        var hive = _hives.GetHive(entity.Owner)?.Owner;
+        if (hive is { } hiveUid && _planning.GetBaseCenter(hiveUid, here.EntityId) is { } center)
+            return center;
+
+        var memory = entity.Comp.Memory;
+        if (memory.ContainerTryGet<EntityCoordinates>("PatrolCenter", out var previous) &&
+            previous.EntityId == here.EntityId)
+            return previous;
+
+        var closest = here;
+        var best = 12f * 12f;
+        if (hive is { } owner)
+        {
+            foreach (var (ally, _) in _lookup.GetEntitiesInRange<XenoComponent>(here, 12f, LookupFlags.Uncontained))
+            {
+                if (ally == entity.Owner || !_hives.IsMember(ally, owner) || !_mobs.IsAlive(ally) ||
+                    Transform(ally).GridUid != here.EntityId)
+                    continue;
+
+                var site = _transform.WithEntityId(Transform(ally).Coordinates, here.EntityId);
+                var distance = Vector2.DistanceSquared(site.Position, here.Position);
+                if (distance >= best)
+                    continue;
+
+                best = distance;
+                closest = site;
+            }
+        }
+
+        memory.ContainerSet("PatrolCenter", closest);
+        return closest;
     }
 }

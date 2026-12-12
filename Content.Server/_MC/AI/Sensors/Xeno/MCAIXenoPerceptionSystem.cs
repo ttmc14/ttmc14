@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._MC.Xeno.Hive.Planning;
 using Content.Shared._MC.Engineering.Deploy.Components;
 using Content.Shared._MC.Engineering.Sentries.Components;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
@@ -24,6 +25,7 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
     [Dependency] private readonly MobStateSystem _mobs = null!;
     [Dependency] private readonly MCSharedXenoHiveSystem _hive = null!;
     [Dependency] private readonly IGameTiming _timing = null!;
+    [Dependency] private readonly MCHivePlanningSystem _planning = null!;
 
     public override void Initialize()
     {
@@ -41,7 +43,7 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
         component.ObserveAfter = _timing.CurTime + TimeSpan.FromSeconds(0.32);
         component.Contacts.Clear();
 
-        EntityUid? closest = null;
+        MCAIXenoContact? closest = null;
         var best = float.MaxValue;
         foreach (var target in _factions.GetNearbyHostiles((entity.Owner, null, null), SightRange))
         {
@@ -61,7 +63,30 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
                 continue;
 
             best = distance;
-            closest = target;
+            closest = new MCAIXenoContact(target, coordinates);
+        }
+
+        var groupSize = 0;
+        if (closest is { } leader)
+        {
+            foreach (var nearby in component.Contacts)
+            {
+                if (Vector2.DistanceSquared(leader.Coordinates.Position, nearby.Coordinates.Position) <= 36f)
+                {
+                    groupSize++;
+                }
+            }
+
+            if (HasComp<MCSentryComponent>(leader.Target))
+            {
+                _planning.ReportHazard(entity, leader.Coordinates, TimeSpan.FromSeconds(4));
+            }
+        }
+
+        _planning.ReportObservation(entity, location, closest?.Coordinates, groupSize);
+        if (closest is { } seen)
+        {
+            RememberDanger(entity, seen.Coordinates, seen.Target);
         }
 
         if (closest is { } contact && _hive.GetHive(entity.Owner) is { } hive)
@@ -81,7 +106,7 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
             }
 
             shared.Sightings[(location.EntityId, Sector(location.Position))] =
-                new MCAIXenoSighting(contact, entity, _timing.CurTime + TimeSpan.FromSeconds(0.8));
+                new MCAIXenoSighting(contact.Target, entity, _timing.CurTime + TimeSpan.FromSeconds(0.8));
         }
 
         return component.Contacts;
@@ -120,16 +145,42 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
         return best;
     }
 
-    internal EntityCoordinates? GetDanger(Entity<MCAIXenoPerceptionComponent> entity, EntityUid grid)
+    internal EntityCoordinates? GetRetreatDanger(Entity<MCAIXenoPerceptionComponent> entity,
+        EntityCoordinates location)
     {
-        return entity.Comp.DangerUntil > _timing.CurTime && entity.Comp.DangerPosition?.EntityId == grid
-            ? entity.Comp.DangerPosition : null;
+        var remembered = GetDanger(entity, location.EntityId);
+        if (remembered is not null || GetSharedContact(entity, location) is not { } shared ||
+            Transform(shared.Target).GridUid != location.EntityId)
+            return remembered;
+
+        return _transform.WithEntityId(Transform(shared.Target).Coordinates, location.EntityId);
     }
 
-    internal void RememberDanger(Entity<MCAIXenoPerceptionComponent> entity, EntityCoordinates danger)
+    private EntityCoordinates? GetDanger(Entity<MCAIXenoPerceptionComponent> entity, EntityUid grid)
     {
-        entity.Comp.DangerPosition = danger;
-        entity.Comp.DangerUntil = _timing.CurTime + TimeSpan.FromSeconds(5);
+        var component = entity.Comp;
+        if (component.DangerUntil <= _timing.CurTime || component.DangerPosition is not { } position ||
+            position.EntityId != grid || component.DangerSource is { } uid &&
+            (TerminatingOrDeleted(uid) || _mobs.IsDead(uid)))
+            return null;
+
+        var elapsed = Math.Min(1f, (float) (_timing.CurTime - component.DangerSeenAt).TotalSeconds);
+        return new EntityCoordinates(grid, position.Position + component.DangerVelocity * elapsed);
+    }
+
+    internal void RememberDanger(Entity<MCAIXenoPerceptionComponent> entity, EntityCoordinates danger, EntityUid source)
+    {
+        var component = entity.Comp;
+        var now = _timing.CurTime;
+        var elapsed = (float) (now - component.DangerSeenAt).TotalSeconds;
+        component.DangerVelocity = component.DangerSource == source && elapsed > 0f && elapsed < 1f &&
+            component.DangerPosition is { } previous && previous.EntityId == danger.EntityId
+            ? Vector2.Clamp((danger.Position - previous.Position) / elapsed, new Vector2(-6f), new Vector2(6f))
+            : Vector2.Zero;
+        component.DangerPosition = danger;
+        component.DangerSource = source;
+        component.DangerSeenAt = now;
+        component.DangerUntil = now + TimeSpan.FromSeconds(18);
     }
 
     private void OnDamaged(Entity<MCAIXenoPerceptionComponent> entity, ref DamageChangedEvent args)
@@ -143,8 +194,7 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
             _factions.IsEntityFriendly(entity.Owner, attacker))
             return;
 
-        entity.Comp.DangerPosition = _transform.WithEntityId(xform.Coordinates, grid);
-        entity.Comp.DangerUntil = _timing.CurTime + TimeSpan.FromSeconds(8);
+        RememberDanger(entity, _transform.WithEntityId(xform.Coordinates, grid), attacker);
     }
 
     private static Vector2i Sector(Vector2 position)

@@ -5,12 +5,12 @@ using Content.Shared._RMC14.Xenonids.Pheromones;
 namespace Content.Server._MC.AI.Actions;
 
 /// <summary>
-/// Applies the pheromone aura selected by the agent's sensor.
+/// Activates the configured aura or stops emitting pheromones.
 /// </summary>
 public sealed partial class MCAIActionSetPheromones : MCAIAction<MCAIActionSetPheromones>
 {
-    [DataField(required: true)]
-    public string AuraKey = string.Empty;
+    [DataField]
+    public XenoPheromones? Aura;
 }
 
 public sealed class MCAIActionSetPheromonesSystem : MCAIActionSystem<MCAIActionSetPheromones>
@@ -25,7 +25,7 @@ public sealed class MCAIActionSetPheromonesSystem : MCAIActionSystem<MCAIActionS
 
         var active = CompOrNull<XenoActivePheromonesComponent>(entity)?.Pheromones;
         var emitter = (entity.Owner, pheromones);
-        if (entity.Comp.Memory.ContainerTryGet<XenoPheromones>(action.AuraKey, out var desired))
+        if (action.Aura is { } desired)
         {
             return active == desired || _pheromones.TryActivatePheromones(emitter, desired)
                 ? MCAIActionStatus.Finished : MCAIActionStatus.Failed;

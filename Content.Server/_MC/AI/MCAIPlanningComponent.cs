@@ -11,4 +11,10 @@ public sealed partial class MCAIPlanningComponent : Component
 {
     [ViewVariables(VVAccess.ReadWrite)]
     internal MCAIPlanningDomain Domain = null!;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    internal MCAIState? LastObservedState;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    internal TimeSpan? LastUpdated;
 }

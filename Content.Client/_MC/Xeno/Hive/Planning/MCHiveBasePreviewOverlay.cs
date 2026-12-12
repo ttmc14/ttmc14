@@ -1,30 +1,30 @@
 using System.Numerics;
-using Content.Shared._MC.AI;
+using Content.Shared._MC.Xeno.Hive.Planning;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
 
-namespace Content.Client._MC.AI;
+namespace Content.Client._MC.Xeno.Hive.Planning;
 
-public sealed class MCAIBasePreviewOverlaySystem : EntitySystem
+public sealed class MCHiveBasePreviewOverlaySystem : EntitySystem
 {
     [Dependency] private readonly IOverlayManager _overlays = null!;
 
     public override void Initialize()
     {
         base.Initialize();
-        _overlays.AddOverlay(new MCAIBasePreviewOverlay());
+        _overlays.AddOverlay(new MCHiveBasePreviewOverlay());
     }
 
     public override void Shutdown()
     {
-        _overlays.RemoveOverlay<MCAIBasePreviewOverlay>();
+        _overlays.RemoveOverlay<MCHiveBasePreviewOverlay>();
         base.Shutdown();
     }
 }
 
-public sealed class MCAIBasePreviewOverlay : Overlay
+public sealed class MCHiveBasePreviewOverlay : Overlay
 {
     [Dependency] private readonly IEntityManager _entities = null!;
     [Dependency] private readonly IPlayerManager _players = null!;
@@ -34,7 +34,7 @@ public sealed class MCAIBasePreviewOverlay : Overlay
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
-    public MCAIBasePreviewOverlay()
+    public MCHiveBasePreviewOverlay()
     {
         IoCManager.InjectDependencies(this);
         _sprites = _entities.System<SpriteSystem>();
@@ -43,7 +43,7 @@ public sealed class MCAIBasePreviewOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (!_entities.TryGetComponent<MCAIBasePreviewComponent>(_players.LocalEntity, out var preview))
+        if (!_entities.TryGetComponent<MCHiveBasePreviewComponent>(_players.LocalEntity, out var preview))
             return;
 
         foreach (var (netSite, prototype) in preview.Sites)

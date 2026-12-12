@@ -2,12 +2,15 @@
   parent: MCAIXenoTier1
   id: MCAIXenoRunner
   components:
-  - type: MCAIHiveMember
+  - type: MCHiveMember
+    canRaid: false
     evolutions:
       MCXenoBull: MCXenoBullAI
       MCXenoHivelord: MCXenoHivelordAI
       MCXenoWarrior: MCXenoWarriorAI
   - type: MCAIAgent
+    presets:
+      survival: MCXenoScoutSurvivalSenses
     goals:
 
     - desiredState:
@@ -30,14 +33,12 @@
       priority: 16
 
     - desiredState:
-        EnemyDead: true
+        SectorScouted: true
       preconditions:
-        Enemy: true
-      priority: 10
-
-    - desiredState:
-        Explore: true
-      priority: 1
+        Threatened: false
+        Retreat: false
+        Enemy: false
+      priority: 4
 
     sensors:
 
@@ -45,19 +46,12 @@
       conditionKey: Enemy
       outputTargetKey: hostile
 
-    - !type:MCAISensorTargetDead
-      conditionKey: EnemyDead
-      targetKey: hostile
-
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRange
       targetKey: hostile
+      filter:
+        Enemy: true
       range: 1.3
-
-    - !type:MCAISensorRangeToTarget
-      conditionKey: EnemyInRangeFar
-      targetKey: hostile
-      range: 6.75
 
     actions:
 
@@ -78,42 +72,18 @@
       effects:
         Emerge: true
 
-    - !type:MCAIActionMoveToTarget
-      breakBarricades: true
-      targetKey: hostile
-      preconditions:
-        Enemy: true
-      effects:
-        EnemyInRange: true
-
-    - !type:MCAIActionUse
-      targetKey: hostile
-      preconditions:
-        Enemy: true
-        EnemyInRangeFar: true
-      effects:
-        EnemyDead: true
-        EnemyInRange: true
-      cost: 0.5
-      actionPrototype: MCActionXenoPounce
-
-    - !type:MCAIActionMeleeAttack
-      targetKey: hostile
-      preconditions:
-        Enemy: true
-        EnemyInRange: true
-      effects:
-        EnemyDead: true
-      cost: 1.0
-
     - !type:MCAIActionFindExplorePoint
-      outputTargetKey: ExplorePoint
+      scope: Scout
+      exploreRadius: 16
+      outputTargetKey: ScoutSite
       effects:
-        FoundExplorePoint: true
+        ScoutSiteFound: true
 
     - !type:MCAIActionMoveToTarget
-      targetKey: ExplorePoint
+      targetKey: ScoutSite
+      avoidBreaching: true
       preconditions:
-        FoundExplorePoint: true
+        ScoutSiteFound: true
+        Resting: false
       effects:
-        Explore: true
+        SectorScouted: true

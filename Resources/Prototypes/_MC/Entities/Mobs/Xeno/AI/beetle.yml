@@ -12,10 +12,24 @@
       priority: 10
 
     - desiredState:
+        CrestGuarding: true
+      preconditions:
+        EnemyInRange: true
+      priority: 12
+
+    - desiredState:
+        CrestGuarding: false
+      preconditions:
+        EnemyInRange: false
+      priority: 13
+
+    - desiredState:
         Explore: true
       priority: 1
 
     sensors:
+    - !type:MCAISensorXenoCrest
+      conditionKey: CrestGuarding
 
     - !type:MCAISensorNearestHostile
       conditionKey: Enemy
@@ -28,17 +42,23 @@
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRange
       targetKey: hostile
+      filter:
+        Enemy: true
       range: 1.3
 
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRangeClose
       targetKey: hostile
+      filter:
+        Enemy: true
       range: 0.95
 
-    - !type:MCAISensorRangeToTarget
-      conditionKey: EnemyInRangeFar
+    - !type:MCAISensorXenoAbilityTarget
+      conditionKey: ChargeOpportunity
       targetKey: hostile
-      range: 3.25
+      filter:
+        Enemy: true
+      chargeRange: 3.25
 
     - !type:MCAISensorCheckHealthLevel
       conditionKey: LowHealth
@@ -53,6 +73,21 @@
       threshold: 0.95
 
     actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoCrestDefense
+      toggled: true
+      preconditions:
+        EnemyInRange: true
+      effects:
+        CrestGuarding: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoCrestDefense
+      toggled: false
+      preconditions:
+        EnemyInRange: false
+      effects:
+        CrestGuarding: false
 
     - !type:MCAIActionMoveToTarget
       targetKey: hostile
@@ -65,7 +100,7 @@
       targetKey: hostile
       preconditions:
         Enemy: true
-        EnemyInRangeFar: true
+        ChargeOpportunity: true
       effects:
         EnemyDead: true
       cost: 0.5

@@ -1,5 +1,5 @@
 using System.Numerics;
-using Content.Server._MC.AI.Hive;
+using Content.Server._MC.Xeno.Hive.Planning;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
@@ -29,13 +29,25 @@ public sealed partial class MCAISensorXenoDemolition : MCAISensor<MCAISensorXeno
     [DataField]
     public string? BarricadeKey;
 
+    /// <inheritdoc/>
+    public override void OnFilteredOut(MCAIMemory memory)
+    {
+        base.OnFilteredOut(memory);
+        memory.ContainerRemove<EntityUid>(TargetKey);
+        memory.ContainerRemove<EntityCoordinates>(ApproachKey);
+        if (BarricadeKey is { } key)
+        {
+            memory.StateSet(key, false);
+        }
+    }
+
     public override TimeSpan UpdateInterval => TimeSpan.FromSeconds(0.8);
 }
 
 public sealed class MCAISensorXenoDemolitionSystem : MCAISensorSystem<MCAISensorXenoDemolition>
 {
     [Dependency] private readonly MCAIDemolitionSystem _demolition = null!;
-    [Dependency] private readonly MCAIHiveSystem _hive = null!;
+    [Dependency] private readonly MCHivePlanningSystem _hive = null!;
     [Dependency] private readonly EntityLookupSystem _lookup = null!;
     [Dependency] private readonly SharedContainerSystem _containers = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
@@ -48,13 +60,11 @@ public sealed class MCAISensorXenoDemolitionSystem : MCAISensorSystem<MCAISensor
         var sensor = args.Sensor;
         var memory = entity.Comp.Memory;
         if (!TryComp<XenoComponent>(entity, out var xeno) || xeno.Tier == 0 ||
-            memory.StateHas("Enemy") || memory.StateHas("GrenadeDanger") || !MCAISystem.AllowsWork(memory) ||
+            memory.StateHas(MCAIFacts.Enemy) || memory.StateHas(MCAIFacts.GrenadeDanger) ||
+            !MCAISystem.AllowsWork(memory) ||
             Transform(entity).GridUid is not { } grid)
         {
-            memory.ContainerRemove<EntityUid>(sensor.TargetKey);
-            memory.ContainerRemove<EntityCoordinates>(sensor.ApproachKey);
-            if (sensor.BarricadeKey is { } key)
-                memory.StateSet(key, false);
+            sensor.OnFilteredOut(memory);
 
             return false;
         }
@@ -84,27 +94,52 @@ public sealed class MCAISensorXenoDemolitionSystem : MCAISensorSystem<MCAISensor
                     Consider(target, bias);
             }
 
-            var miners = EntityQueryEnumerator<MCMinerComponent>();
-            while (miners.MoveNext(out var miner, out var comp))
+            // Stopping active production takes precedence over local demolition.
+            var localTarget = bestTarget;
+            var localSite = bestSite;
+            var localScore = bestScore;
+            bestTarget = null;
+            bestScore = float.MaxValue;
+            var objectives = _hive.GetObjectives(grid);
+            if (_hive.GetAssignedMiner(entity, grid) is { } miner)
             {
-                if (comp.State != MCMinerState.Destroyed && HasComp<XenoMapTrackedComponent>(miner))
-                    Consider(miner, 0);
+                Consider(miner, 0);
+                if (bestTarget is null)
+                {
+                    Ai.DeferTarget(entity, sensor.TargetKey, miner);
+                    _hive.ReleaseMiner(entity, grid, miner);
+                }
             }
 
-            var reactors = EntityQueryEnumerator<RMCFusionReactorComponent>();
-            while (reactors.MoveNext(out var reactor, out var comp))
+            if (bestTarget is null)
             {
-                if (_power.CanSabotageReactor((reactor, comp)) &&
+                bestTarget = localTarget;
+                bestSite = localSite;
+                bestScore = localScore;
+            }
+            else
+            {
+                bestScore = float.MinValue;
+            }
+
+            foreach (var reactor in objectives.Reactors)
+            {
+                if (TryComp<RMCFusionReactorComponent>(reactor, out var comp) &&
+                    _power.CanSabotageReactor((reactor, comp)) &&
                     (reactor == previous || HasComp<XenoMapTrackedComponent>(reactor) ||
                      _power.IsReactorRepaired((reactor, comp))))
                     Consider(reactor, 2);
             }
 
-            var objectives = EntityQueryEnumerator<MCAIReconTargetComponent>();
-            while (objectives.MoveNext(out var objective, out _))
+            foreach (var objective in objectives.ReconTargets)
             {
                 Consider(objective, 14);
             }
+        }
+
+        if (!sensor.Construction && bestTarget != previous && HasComp<MCMinerComponent>(previous))
+        {
+            _hive.ReleaseMiner(entity, grid, previous);
         }
 
         if (sensor.BarricadeKey is { } barricadeKey)

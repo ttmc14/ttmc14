@@ -1,4 +1,5 @@
 ﻿using Content.Shared._MC.AI;
+using Content.Shared._MC.AI.Modules;
 using Content.Server._MC.AI.Planner;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._RMC14.Xenonids;
@@ -54,8 +55,63 @@ public sealed partial class MCAISystem
             entity.Comp.Memory.StateWriteKeys(goal.Preconditions);
         }
 
-        EnsureComp<MCAIPlanningComponent>(entity).Domain = new MCAIPlanningDomain(entity.Comp.Actions, entity.Comp.Goals);
+        if (!TryOrderSensors(entity.Comp.Sensors))
+        {
+            Log.Warning($"Cyclic MCAI sensor filters on {ToPrettyString(entity)}.");
+        }
+
+        foreach (var sensor in entity.Comp.Sensors)
+        {
+            entity.Comp.Memory.StateWriteKeys(sensor.Filter);
+        }
+
+        EnsureComp<MCAIPlanningComponent>(entity).Domain =
+            new MCAIPlanningDomain(entity.Comp.Actions, entity.Comp.Goals);
         AgentWake((entity, entity.Comp));
+    }
+
+    internal static bool TryOrderSensors(List<MCAISensorInternal> sensors)
+    {
+        var available = new HashSet<string>();
+        foreach (var sensor in sensors)
+        {
+            available.Add(sensor.ConditionKey);
+        }
+
+        var ordered = new List<MCAISensorInternal>(sensors.Count);
+        var pending = new List<MCAISensorInternal>(sensors);
+        var published = new HashSet<string>();
+        while (pending.Count > 0)
+        {
+            var previous = ordered.Count;
+            for (var i = 0; i < pending.Count; i++)
+            {
+                var sensor = pending[i];
+                var ready = true;
+                foreach (var key in sensor.Filter.Keys)
+                {
+                    if (available.Contains(key) && !published.Contains(key))
+                    {
+                        ready = false;
+                        break;
+                    }
+                }
+
+                if (!ready)
+                    continue;
+
+                pending.RemoveAt(i--);
+                ordered.Add(sensor);
+                published.Add(sensor.ConditionKey);
+            }
+
+            if (ordered.Count == previous)
+                return false;
+        }
+
+        sensors.Clear();
+        sensors.AddRange(ordered);
+        return true;
     }
 
     private void OnAgentShutdown(Entity<MCAIAgentComponent> entity, ref ComponentShutdown args)

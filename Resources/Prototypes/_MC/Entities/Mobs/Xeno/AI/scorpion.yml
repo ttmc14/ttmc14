@@ -1,0 +1,107 @@
+- type: entity
+  abstract: true
+  parent: MCAIXenoSurvival
+  id: MCAIXenoScorpion
+  components:
+  - type: MCAIAgent
+    presets:
+      spit: MCXenoRangedSpit
+      retreat: MCXenoScorpionRetreat
+    goals:
+    - desiredState:
+        SpitPositionReached: true
+      preconditions:
+        Enemy: true
+        HasSpitPosition: true
+        Retreat: false
+      priority: 34
+    - desiredState:
+        EnemyDead: true
+      preconditions:
+        Enemy: true
+        Retreat: false
+      priority: 30
+    - desiredState:
+        WeaponGunHasAcid: true
+      preconditions:
+        WeaponGun: true
+        Enemy: false
+      priority: 20
+    - desiredState:
+        Explore: true
+      priority: 1
+    sensors:
+    - !type:MCAISensorNearestHostile
+      conditionKey: Enemy
+      outputTargetKey: hostile
+    - !type:MCAISensorTargetDead
+      conditionKey: EnemyDead
+      targetKey: hostile
+    - !type:MCAISensorXenoCombatPosition
+      conditionKey: HasSpitPosition
+      destinationKey: SpitPosition
+      filter:
+        Enemy: true
+    - !type:MCAISensorNearestGun
+      conditionKey: WeaponGun
+      outputTargetKey: weaponGun
+      filter:
+        Enemy: false
+    - !type:MCAISensorRangeToTarget
+      conditionKey: WeaponGunInRange
+      targetKey: weaponGun
+      filter:
+        WeaponGun: true
+      range: 1.3
+    - !type:MCAISensorAcidOnTarget
+      conditionKey: WeaponGunHasAcid
+      targetKey: weaponGun
+    actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoToggleSpitPassthrough
+      toggled: true
+      effects:
+        SelectSpit: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: SpitPosition
+      spitTargetKey: hostile
+      range: 0.25
+      avoidBreaching: true
+      preconditions:
+        HasSpitPosition: true
+        Resting: false
+      effects:
+        SpitPositionReached: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: hostile
+      spitTargetKey: hostile
+      range: 5.5
+      preconditions:
+        Enemy: true
+        Resting: false
+      effects:
+        SpitRange: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: weaponGun
+      preconditions:
+        WeaponGun: true
+      effects:
+        WeaponGunInRange: true
+    - !type:MCAIActionUse
+      targetKey: weaponGun
+      actionPrototype: MCActionXenoAcidWeak
+      preconditions:
+        WeaponGun: true
+        WeaponGunInRange: true
+      effects:
+        WeaponGunHasAcid: true
+    - !type:MCAIActionFindExplorePoint
+      outputTargetKey: ExplorePoint
+      effects:
+        FoundExplorePoint: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: ExplorePoint
+      preconditions:
+        FoundExplorePoint: true
+      effects:
+        Explore: true

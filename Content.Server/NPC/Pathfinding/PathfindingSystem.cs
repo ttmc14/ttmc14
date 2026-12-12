@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._MC.AI;
 using Content.Server.Administration.Managers;
 using Content.Server.Destructible;
 using Content.Server.NPC.Systems;
@@ -432,6 +433,8 @@ namespace Content.Server.NPC.Pathfinding
             return null;
         }
 
+        [Dependency] private readonly MCAIFireHazardSystem _fire = null!;
+
         private PathRequest GetRequest(EntityUid entity, EntityCoordinates start, EntityCoordinates end, float range, CancellationToken cancelToken, PathFlags flags)
         {
             var layer = 0;
@@ -442,7 +445,15 @@ namespace Content.Server.NPC.Pathfinding
                 (layer, mask) = _physics.GetHardCollision(entity, fixtures);
             }
 
-            return new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            var request = new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            if ((flags & PathFlags.AvoidFire) != 0 && !_fire.IsProtected(entity) &&
+                _xformQuery.TryComp(entity, out var transform) && transform.GridUid is { } grid)
+            {
+                request.FireGrid = grid;
+                request.FireTiles = _fire.GetTiles(grid);
+            }
+
+            return request;
         }
 
         public PathFlags GetFlags(EntityUid uid)

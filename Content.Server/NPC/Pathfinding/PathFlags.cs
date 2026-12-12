@@ -45,4 +45,9 @@ public enum PathFlags : ushort
     /// Can break destructible windows after searching for an open route.
     /// </summary>
     BreakWindows = 1 << 8,
+
+    /// <summary>
+    /// Prevents entering burning tiles while allowing an agent to leave a fire.
+    /// </summary>
+    AvoidFire = 1 << 9,
 }

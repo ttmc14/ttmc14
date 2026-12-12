@@ -13,7 +13,8 @@ public sealed partial class MCAISystem
 
     internal static bool AllowsWork(MCAIMemory memory)
     {
-        return !memory.StateHas("Threatened") && !memory.StateHas("Retreat") && !memory.StateHas("Recover");
+        return !memory.StateHas(MCAIFacts.Threatened) && !memory.StateHas(MCAIFacts.Retreat) &&
+            !memory.StateHas(MCAIFacts.Recover);
     }
 
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
@@ -40,6 +41,23 @@ public sealed partial class MCAISystem
     {
         return TryComp<MCAIUnreachableTargetsComponent>(agent, out var targets) &&
                targets.RetryAt.TryGetValue(target, out var retry) && retry > _timing.CurTime;
+    }
+
+    internal HashSet<EntityUid>? CopyUnreachableTargets(EntityUid agent)
+    {
+        if (!TryComp<MCAIUnreachableTargetsComponent>(agent, out var targets))
+            return null;
+
+        HashSet<EntityUid>? blocked = null;
+        foreach (var (uid, retry) in targets.RetryAt)
+        {
+            if (retry > _timing.CurTime)
+            {
+                (blocked ??= []).Add(uid);
+            }
+        }
+
+        return blocked;
     }
 
     internal bool RecentlyUnreachable(EntityUid agent, EntityCoordinates destination)

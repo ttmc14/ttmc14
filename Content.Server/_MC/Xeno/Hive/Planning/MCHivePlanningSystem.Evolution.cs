@@ -2,21 +2,18 @@ using System.Linq;
 using Content.Server._MC.AI.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared._MC.Xeno.Evolution;
+using Content.Shared._MC.Xeno.Hive.Planning;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids;
 using Robust.Shared.Prototypes;
 
-namespace Content.Server._MC.AI.Hive;
+namespace Content.Server._MC.Xeno.Hive.Planning;
 
-public sealed partial class MCAIHiveSystem
+public sealed partial class MCHivePlanningSystem
 {
-    private static readonly EntProtoId Drone = "MCXenoDrone";
-    private static readonly EntProtoId Hivelord = "MCXenoHivelord";
-    private static readonly EntProtoId Defender = "MCXenoDefender";
-
     [Dependency] private readonly MCXenoEvolutionSystem _casteRules = null!;
 
-    private EntProtoId[] GetEvolutionChoices(EntityUid uid, MCAIHiveMemberComponent member)
+    private EntProtoId[] GetEvolutionChoices(EntityUid uid, MCHiveMemberComponent member)
     {
         if (member.Evolutions.Count == 0 || member.CheckEvolutionAfter > _timing.CurTime ||
             HasComp<MCAIEvolutionComponent>(uid) || !TryComp<XenoEvolutionComponent>(uid, out var evo) ||
@@ -50,20 +47,23 @@ public sealed partial class MCAIHiveSystem
         return rosters;
     }
 
-    private static EntProtoId? ChooseEvolution(Unit unit, Dictionary<EntProtoId, int> counts)
+    internal static EntProtoId? ChooseEvolution(Unit unit, Dictionary<EntProtoId, int> counts,
+        MCHivePlanPrototype strategy)
     {
-        var builders = counts.GetValueOrDefault(Drone) + counts.GetValueOrDefault(Hivelord);
+        var builders = counts.GetValueOrDefault(strategy.PrimaryBuilder) +
+            counts.GetValueOrDefault(strategy.AdvancedBuilder);
+        var isBuilder = unit.Role == strategy.PrimaryBuilder || unit.Role == strategy.AdvancedBuilder;
         EntProtoId? choice = null;
         var best = float.MaxValue;
         foreach (var caste in unit.Choices)
         {
-            var builds = caste == Drone || caste == Hivelord;
-            if ((unit.Role == Drone || unit.Role == Hivelord) && builders <= 1 && !builds)
+            var builds = caste == strategy.PrimaryBuilder || caste == strategy.AdvancedBuilder;
+            if (isBuilder && builders <= 1 && !builds)
                 continue;
 
             // Keep a builder first, then fill missing combat roles before duplicating a caste.
             var score = builds ? builders : counts.GetValueOrDefault(caste);
-            var priority = builds && builders == 0 ? -1f : score / (caste == Defender ? 1.5f : 1f);
+            var priority = builds && builders == 0 ? -1f : score / (caste == strategy.PreferredGuard ? 1.5f : 1f);
             if (priority >= best)
                 continue;
 

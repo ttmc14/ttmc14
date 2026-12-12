@@ -47,7 +47,7 @@
       fire: 25
       acid: 25
   # Abilities
-  - type: XenoCrest # TODO: Make MC component
+  - type: MCXenoCrest
   # Pounce (Forward Charge)
   - type: MCXenoPounce
     delay: 0.5

@@ -2,7 +2,7 @@
   abstract: true
   id: MCAIXenoSurvival
   components:
-  - type: MCAIHiveMember
+  - type: MCHiveMember
   - type: MCAIXenoPerception
   - type: MCAIAgent
     presets:
@@ -13,6 +13,7 @@
       retreat: MCXenoRetreat
       recovery: MCXenoRecovery
       grenade: MCXenoAvoidGrenade
+      fire: MCXenoFireResponse
       demolition: MCXenoDemolition
       clearGround: MCXenoClearConstruction
 

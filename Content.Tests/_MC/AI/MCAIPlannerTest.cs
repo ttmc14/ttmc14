@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server._MC.AI;
 using Content.Server._MC.AI.Actions;
+using Content.Server._MC.AI.Sensors;
 using Content.Server._MC.AI.Planner;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Modules;
@@ -36,6 +38,41 @@ public sealed class MCAIPlannerTest
             [MCAIActionAvailability.Available, MCAIActionAvailability.Available, MCAIActionAvailability.Available]);
         Assert.That(higher.Goal, Is.EqualTo(1));
         Assert.That(higher.Actions, Is.EqualTo(new[] { 2, 1 }));
+    }
+
+    [Test]
+    public void DomainIgnoresUnrelatedFactsAndTracksGoalPreconditionsBeyond128Facts()
+    {
+        var actions = Enumerable.Range(0, 140).Select<int, MCAIActionInternal>(bit =>
+            new MCAIActionMeleeAttack { Effects = { [$"unused{bit}"] = true } }).ToList();
+        actions.Add(new MCAIActionMeleeAttack { Effects = { ["done"] = true } });
+        var goal = new MCGoal { Preconditions = { ["safe"] = true }, DesiredState = { ["done"] = true } };
+        var domain = new MCAIPlanningDomain(actions, [goal]);
+        var memory = new MCAIMemory();
+        var before = domain.ReadState(memory);
+
+        memory.StateSet("unrelated", true);
+        Assert.That(domain.ReadState(memory), Is.EqualTo(before));
+        memory.StateSet("safe", true);
+        Assert.That(domain.ReadState(memory), Is.Not.EqualTo(before));
+
+        var plan = new List<MCAIActionInternal>();
+        Assert.That(MCAIPlanner.Plan(memory, goal.DesiredState, actions, plan), Is.True);
+        Assert.That(plan, Is.EqualTo(new[] { actions[^1] }));
+    }
+
+    [Test]
+    public void SensorFiltersRunAfterTheirProducerAndRejectCycles()
+    {
+        var producer = new MCAISensorRangeToTarget { ConditionKey = "visible" };
+        var dependent = new MCAISensorRangeToTarget { ConditionKey = "close", Filter = { ["visible"] = true } };
+        var sensors = new List<MCAISensorInternal> { dependent, producer };
+
+        Assert.That(MCAISystem.TryOrderSensors(sensors), Is.True);
+        Assert.That(sensors, Is.EqualTo(new[] { producer, dependent }));
+
+        producer.Filter.Add("close", false);
+        Assert.That(MCAISystem.TryOrderSensors(sensors), Is.False);
     }
 
     [Test]

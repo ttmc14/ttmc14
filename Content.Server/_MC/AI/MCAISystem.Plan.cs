@@ -1,15 +1,21 @@
-﻿using System.Numerics;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Content.Server._MC.AI.Planner;
 using Content.Shared._MC.AI;
-using Content.Shared.DoAfter;
 using Content.Shared.NPC;
+using Prometheus;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Content.Server._MC.AI;
 
 public sealed partial class MCAISystem
 {
     private const int PlanBatchSize = 16;
+    private static readonly Gauge PlanQueueSize = Metrics.CreateGauge(
+        "mc_ai_plan_queue", "MCAI requests waiting for a planning batch.");
+    private static readonly Histogram SolveTime = Metrics.CreateHistogram(
+        "mc_ai_planning_seconds", "Time spent solving an MCAI planning batch.");
+    private static readonly Counter StalePlans = Metrics.CreateCounter(
+        "mc_ai_stale_plans_total", "MCAI planning results dropped after relevant facts changed.");
     private readonly Queue<PlanTicket> _planQueue = new();
     private readonly Dictionary<EntityUid, PlanTicket> _requestedPlans = new();
     private Task<(int Goal, int[] Actions)[]>? _planJob;
@@ -19,10 +25,11 @@ public sealed partial class MCAISystem
     private sealed class PlanTicket(EntityUid agent)
     {
         public readonly EntityUid Agent = agent;
-        public int Revision;
+        public MCAIState State;
+        public MCAIPlanningDomain? Domain;
     }
 
-    private readonly record struct PlanSnapshot(MCAIPlanningDomain Domain, BigInteger State,
+    private readonly record struct PlanSnapshot(MCAIPlanningDomain Domain, MCAIState State,
         List<int> Goals, MCAIActionAvailability[] Actions);
 
     private static bool HasPlan(Entity<MCAIAgentComponent> entity) => entity.Comp.Plan.Has;
@@ -30,7 +37,7 @@ public sealed partial class MCAISystem
     private void Replan(Entity<MCAIAgentComponent> entity, bool force = false)
     {
         var plan = entity.Comp.Plan;
-        if (plan.Has && !force)
+        if ((plan.Has && !force) || _doAfter.GetRunningDoAfter(entity) is not null)
             return;
 
         if (plan.Has && !entity.Comp.Memory.StateCheckPreconditions(
@@ -38,7 +45,7 @@ public sealed partial class MCAISystem
             ClearPlan(entity);
 
         var uid = entity.Owner;
-        if (HasComp<ActiveDoAfterComponent>(uid) || _requestedPlans.ContainsKey(uid))
+        if (_requestedPlans.ContainsKey(uid))
             return;
 
         var ticket = new PlanTicket(uid);
@@ -48,19 +55,48 @@ public sealed partial class MCAISystem
 
     private void UpdatePlanningJobs()
     {
+        PlanQueueSize.Set(_planQueue.Count);
         if (_planJob is { IsCompleted: false })
             return;
 
         if (_planJob is not null)
         {
-            var results = _planJob.GetAwaiter().GetResult();
-            for (var i = 0; i < _batch.Count; i++)
-            {
-                ApplyResult(_batch[i], results[i]);
-            }
-
-            _batch.Clear();
+            var job = _planJob;
             _planJob = null;
+            try
+            {
+                if (job.IsFaulted || job.IsCanceled)
+                {
+                    Log.Error($"MCAI planning failed: {job.Exception}");
+                    foreach (var ticket in _batch)
+                    {
+                        if (_requestedPlans.GetValueOrDefault(ticket.Agent) != ticket)
+                            continue;
+
+                        _requestedPlans.Remove(ticket.Agent);
+                        if (_query.TryComp(ticket.Agent, out var agent))
+                            Replan((ticket.Agent, agent), force: true);
+                    }
+                }
+                else
+                {
+                    var results = job.GetAwaiter().GetResult();
+                    for (var i = 0; i < _batch.Count; i++)
+                    {
+                        ApplyResult(_batch[i], results[i]);
+                    }
+                }
+            }
+            finally
+            {
+                foreach (var ticket in _batch)
+                {
+                    if (_requestedPlans.GetValueOrDefault(ticket.Agent) == ticket)
+                        _requestedPlans.Remove(ticket.Agent);
+                }
+
+                _batch.Clear();
+            }
         }
 
         List<PlanSnapshot>? snapshots = null;
@@ -71,7 +107,7 @@ public sealed partial class MCAISystem
 
             if (!_query.TryComp(ticket.Agent, out var component) ||
                 !TryComp<MCAIPlanningComponent>(ticket.Agent, out var planning) ||
-                !HasComp<ActiveNPCComponent>(ticket.Agent) || HasComp<ActiveDoAfterComponent>(ticket.Agent))
+                !HasComp<ActiveNPCComponent>(ticket.Agent) || _doAfter.GetRunningDoAfter(ticket.Agent) is not null)
             {
                 _requestedPlans.Remove(ticket.Agent);
                 continue;
@@ -102,7 +138,8 @@ public sealed partial class MCAISystem
                 (goals ??= []).Add(rank);
             }
 
-            ticket.Revision = memory.Revision;
+            ticket.State = domain.ReadState(memory);
+            ticket.Domain = domain;
             if (goals is null || available is null)
             {
                 ApplyResult(ticket, (-1, []));
@@ -110,7 +147,7 @@ public sealed partial class MCAISystem
             }
 
             (snapshots ??= new List<PlanSnapshot>(PlanBatchSize)).Add(
-                new PlanSnapshot(domain, domain.ReadState(memory), goals, available));
+                new PlanSnapshot(domain, ticket.State, goals, available));
             _batch.Add(ticket);
         }
 
@@ -122,6 +159,7 @@ public sealed partial class MCAISystem
 
     private (int Goal, int[] Actions)[] SolveBatch(List<PlanSnapshot> snapshots)
     {
+        var start = Stopwatch.GetTimestamp();
         var results = new (int Goal, int[] Actions)[snapshots.Count];
         for (var i = 0; i < snapshots.Count; i++)
         {
@@ -129,6 +167,7 @@ public sealed partial class MCAISystem
             results[i] = _solver.Solve(snapshot.Domain, snapshot.State, snapshot.Goals, snapshot.Actions);
         }
 
+        SolveTime.Observe(Stopwatch.GetElapsedTime(start).TotalSeconds);
         return results;
     }
 
@@ -140,11 +179,22 @@ public sealed partial class MCAISystem
 
         _requestedPlans.Remove(uid);
         if (!_query.TryComp(uid, out var component) || !HasComp<ActiveNPCComponent>(uid) ||
-            HasComp<ActiveDoAfterComponent>(uid))
+            _doAfter.GetRunningDoAfter(uid) is not null)
             return;
 
-        if (ticket.Revision != component.Memory.Revision ||
-            result.Actions.Length > 0 && !ActionExecutable((uid, component), component.Actions[result.Actions[0]]))
+        if (!TryComp<MCAIPlanningComponent>(uid, out var planning))
+            return;
+
+        if (ticket.Domain != planning.Domain || ticket.State != planning.Domain.ReadState(component.Memory))
+        {
+            StalePlans.Inc();
+            Replan((uid, component), force: true);
+            return;
+        }
+
+        if (result.Actions.Length > 0 &&
+            (!component.Memory.StateCheckPreconditions(component.Goals[result.Goal].Preconditions) ||
+             !ActionExecutable((uid, component), component.Actions[result.Actions[0]])))
         {
             Replan((uid, component), force: true);
             return;
