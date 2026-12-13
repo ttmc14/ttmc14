@@ -70,7 +70,7 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
         foreach (var grenade in _lookup.GetEntitiesInRange<ActiveTimerTriggerComponent>(start, BlastDistance + 2f,
                      LookupFlags.Uncontained))
         {
-            if (Transform(grenade).GridUid != gridUid || _tags.HasTag(grenade.Owner, TrainingGrenade) ||
+            if (Transform(grenade).MapID != transform.MapID || _tags.HasTag(grenade.Owner, TrainingGrenade) ||
                 !(_tags.HasTag(grenade.Owner, Grenade) || HasComp<MCExplosiveComponent>(grenade) ||
                   HasComp<ExplosiveComponent>(grenade)))
                 continue;
@@ -98,7 +98,9 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
         {
             if (memory.ContainerTryGet<EntityCoordinates>(key, out var previous) && previous.EntityId == gridUid &&
                 !Ai.RecentlyUnreachable(entity, previous) && Ai.InReach(entity, previous, 0f))
+            {
                 Consider(previous, 0.2f);
+            }
 
             var nearest = Vector2.Zero;
             var distance = float.MaxValue;
@@ -124,10 +126,14 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
                     var index = _maps.TileIndicesFor(gridUid, grid, sample);
                     var site = _maps.GridTileToLocal(gridUid, grid, index);
                     if (_maps.GetTileRef(gridUid, grid, index).Tile.IsEmpty || !Ai.InReach(entity, site, 0f))
+                    {
                         break;
+                    }
 
                     if (!Ai.RecentlyUnreachable(entity, site))
+                    {
                         Consider(site);
+                    }
                 }
             }
         }
@@ -156,7 +162,9 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
                     _interaction.InRangeUnobstructed(_transform.ToMapCoordinates(grenade), point, 0f,
                         CollisionGroup.Impassable | CollisionGroup.InteractImpassable,
                         uid => HasComp<BarricadeComponent>(uid)))
+                {
                     safety = Math.Min(safety, distance);
+                }
             }
 
             return safety;

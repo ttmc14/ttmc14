@@ -1,0 +1,38 @@
+- type: mcAIPreset
+  id: MCXenoSharePlasma
+  modules:
+    goals:
+      supply:
+        desiredState:
+          PlasmaShared: true
+        preconditions:
+          NeedsPlasma: true
+          Threatened: false
+          Recover: false
+          Retreat: false
+        priority: 40
+    sensors:
+      recipient: !type:MCAISensorXenoAlly
+        conditionKey: NeedsPlasma
+        outputTargetKey: recipient
+        visionRadius: 5
+        needsPlasma: true
+      range: !type:MCAISensorRangeToTarget
+        conditionKey: RecipientClose
+        targetKey: recipient
+        range: 1.4
+    actions:
+      approach: !type:MCAIActionMoveToTarget
+        targetKey: recipient
+        preconditions:
+          NeedsPlasma: true
+          Resting: false
+        effects:
+          RecipientClose: true
+      supply: !type:MCAIActionUse
+        actionPrototype: MCActionXenoTransferPlasma
+        targetKey: recipient
+        preconditions:
+          RecipientClose: true
+        effects:
+          PlasmaShared: true

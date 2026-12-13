@@ -16,14 +16,21 @@ public sealed partial class MCHivePlanningSystem
     {
         var surveys = new Dictionary<EntityUid, RaidSurvey>();
         var now = _timing.CurTime;
+        var pruned = new HashSet<EntityUid>();
         foreach (var group in units.Where(unit => unit.Raider).GroupBy(unit => unit.Grid))
         {
             var grid = group.Key;
             var intel = GetIntel(group.First().Uid, grid);
+            var ownerUid = _hives.GetHive(group.First().Uid)?.Owner ?? grid;
+            if (pruned.Add(ownerUid))
+            {
+                PruneMiners(intel, ownerUid);
+            }
+
             var miners = new List<RaidMiner>();
             foreach (var miner in GetObjectives(grid).Miners)
             {
-                if (!IsRunningMiner(miner) || Transform(miner).GridUid != grid)
+                if (!IsRunningMiner(miner) || Transform(miner).MapID != Transform(grid).MapID)
                     continue;
 
                 EntityUid? owner = null;
@@ -118,6 +125,11 @@ public sealed partial class MCHivePlanningSystem
             ReserveMiner(unit.Uid, unit.Grid, miner);
             intel.Responses.Remove(unit.Uid);
             return;
+        }
+
+        if (intel.MinerByRaider.TryGetValue(unit.Uid, out var previous))
+        {
+            ReleaseMiner(unit.Uid, unit.Grid, previous);
         }
 
         if (assignment.Response is { } site && intel.Sectors.TryGetValue(Sector(site), out var sector) &&

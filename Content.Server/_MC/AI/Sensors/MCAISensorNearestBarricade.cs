@@ -14,7 +14,8 @@ public sealed partial class MCAISensorNearestBarricade : MCAISensorNearestCompon
     public override TimeSpan UpdateInterval => TimeSpan.FromSeconds(0.05f);
 }
 
-public sealed partial class MCAISensorNearestBarricadeSystem : MCAISensorNearestWithComponentSystem<MCAISensorNearestBarricade, BarricadeComponent>
+public sealed partial class MCAISensorNearestBarricadeSystem :
+    MCAISensorNearestWithComponentSystem<MCAISensorNearestBarricade, BarricadeComponent>
 {
     [Dependency] private readonly SharedMapSystem _maps = null!;
 

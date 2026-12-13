@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Modules;
 using Content.Shared.DoAfter;
@@ -11,7 +11,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._MC.AI;
 
-public sealed partial class MCAISystem : EntitySystem
+public sealed partial class MCAISystem : MCSharedAISystem
 {
     private const int MaxUpdates = 128;
 
@@ -26,6 +26,7 @@ public sealed partial class MCAISystem : EntitySystem
     private int _nextAgent;
     private EntityQuery<MCAIAgentComponent> _query;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -42,6 +43,7 @@ public sealed partial class MCAISystem : EntitySystem
         SubscribeLocalEvent<MCAIAgentComponent, ExaminedEvent>(OnExamined);
     }
 
+    /// <inheritdoc/>
     public override void Update(float frameTime)
     {
         var count = Math.Min(MaxUpdates, _activeAgents.Count);
@@ -60,7 +62,9 @@ public sealed partial class MCAISystem : EntitySystem
         }
 
         foreach (var uid in _toRemove)
+        {
             RemoveActiveAgent(uid);
+        }
 
         _toRemove.Clear();
 
@@ -83,7 +87,7 @@ public sealed partial class MCAISystem : EntitySystem
         if (_doAfter.GetRunningDoAfter(entity) is not null)
             return;
 
-        UpdatePlaning(entity);
+        UpdatePlanning(entity);
         UpdateActions(entity, frameTime);
     }
 
@@ -95,12 +99,16 @@ public sealed partial class MCAISystem : EntitySystem
             if (obj is EntityUid entityUid)
             {
                 if (TerminatingOrDeleted(entityUid))
+                {
                     (removed ??= []).Add(key);
+                }
             }
         }
 
         if (removed is not null)
+        {
             entity.Comp.Memory.ContainerRemove(removed);
+        }
     }
 
     private void UpdateSensors(Entity<MCAIAgentComponent> entity, bool force = false)
@@ -127,13 +135,11 @@ public sealed partial class MCAISystem : EntitySystem
             SensorUpdate(entity, sensor);
         }
 
-        if (!force && entity.Comp.Memory.Revision == entity.Comp.PreviousMemoryRevision)
+        if (!TryComp<MCAIPlanningComponent>(entity, out var planning) ||
+            !force && entity.Comp.Memory.Revision == planning.PreviousMemoryRevision)
             return;
 
-        entity.Comp.PreviousMemoryRevision = entity.Comp.Memory.Revision;
-        if (!TryComp<MCAIPlanningComponent>(entity, out var planning))
-            return;
-
+        planning.PreviousMemoryRevision = entity.Comp.Memory.Revision;
         var state = planning.Domain.ReadState(entity.Comp.Memory);
         if (planning.LastObservedState == state)
             return;
@@ -184,7 +190,7 @@ public sealed partial class MCAISystem : EntitySystem
         }
     }
 
-    private void UpdatePlaning(Entity<MCAIAgentComponent> entity)
+    private void UpdatePlanning(Entity<MCAIAgentComponent> entity)
     {
         if (entity.Comp.Plan.UpdateDelay > _timing.CurTime)
             return;

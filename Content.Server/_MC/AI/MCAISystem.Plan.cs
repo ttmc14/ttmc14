@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using Content.Server._MC.AI.Planner;
 using Content.Shared._MC.AI;
 using Content.Shared.NPC;
@@ -42,7 +42,9 @@ public sealed partial class MCAISystem
 
         if (plan.Has && !entity.Comp.Memory.StateCheckPreconditions(
                 entity.Comp.Goals[plan.CurrentActiveGoalId].Preconditions))
+        {
             ClearPlan(entity);
+        }
 
         var uid = entity.Owner;
         if (_requestedPlans.ContainsKey(uid))
@@ -75,7 +77,9 @@ public sealed partial class MCAISystem
 
                         _requestedPlans.Remove(ticket.Agent);
                         if (_query.TryComp(ticket.Agent, out var agent))
+                        {
                             Replan((ticket.Agent, agent), force: true);
+                        }
                     }
                 }
                 else
@@ -92,7 +96,9 @@ public sealed partial class MCAISystem
                 foreach (var ticket in _batch)
                 {
                     if (_requestedPlans.GetValueOrDefault(ticket.Agent) == ticket)
+                    {
                         _requestedPlans.Remove(ticket.Agent);
+                    }
                 }
 
                 _batch.Clear();
@@ -192,26 +198,30 @@ public sealed partial class MCAISystem
             return;
         }
 
-        if (result.Actions.Length > 0 &&
-            (!component.Memory.StateCheckPreconditions(component.Goals[result.Goal].Preconditions) ||
-             !ActionExecutable((uid, component), component.Actions[result.Actions[0]])))
+        if (result.Goal < 0 || result.Actions.Length == 0)
+        {
+            ClearPlan((uid, component));
+            return;
+        }
+
+        if (!component.Memory.StateCheckPreconditions(component.Goals[result.Goal].Preconditions) ||
+            !ActionExecutable((uid, component), component.Actions[result.Actions[0]]))
         {
             Replan((uid, component), force: true);
             return;
         }
 
         var plan = component.Plan;
-        if (result.Goal < 0)
-        {
-            ClearPlan((uid, component));
-            return;
-        }
 
         if (plan.Has && plan.CurrentActiveGoalId == result.Goal &&
             plan.CurrentAction == component.Actions[result.Actions[0]])
+        {
             plan.Current.Clear();
+        }
         else
+        {
             ClearPlan((uid, component));
+        }
 
         foreach (var index in result.Actions)
         {

@@ -30,6 +30,7 @@ namespace Content.Server._MC.AI;
 
 public sealed class MCAIDemolitionSystem : EntitySystem
 {
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
     [Dependency] private readonly DestructibleSystem _destructible = null!;
     [Dependency] private readonly SharedRMCPowerSystem _power = null!;
     [Dependency] private readonly SharedXenoAcidSystem _acid = null!;
@@ -99,7 +100,7 @@ public sealed class MCAIDemolitionSystem : EntitySystem
         out EntityCoordinates approach)
     {
         approach = EntityCoordinates.Invalid;
-        if (Transform(agent).GridUid is not { } gridUid || Transform(target).GridUid != gridUid ||
+        if (Transform(target).GridUid is not { } gridUid || Transform(target).MapID != Transform(agent).MapID ||
             !TryComp<MapGridComponent>(gridUid, out var grid))
             return false;
 
@@ -158,7 +159,7 @@ public sealed class MCAIDemolitionSystem : EntitySystem
             return false;
 
         _interaction.InteractHand(agent, target);
-        return HasComp<ActiveDoAfterComponent>(agent);
+        return _doAfter.GetRunningDoAfter(agent) is not null;
     }
 
     internal bool TryUseAcid(EntityUid agent, EntityUid target, float? meleeSeconds = null)
@@ -178,7 +179,7 @@ public sealed class MCAIDemolitionSystem : EntitySystem
             return false;
 
         _actions.PerformAction(agent, ability, action, predicted: false);
-        return HasComp<ActiveDoAfterComponent>(agent) || _acid.IsMelted(target);
+        return _doAfter.GetRunningDoAfter(agent) is not null || _acid.IsMelted(target);
     }
 
     private Entity<ActionComponent>? FindAcid(EntityUid agent, EntityUid target, out TimeSpan duration)

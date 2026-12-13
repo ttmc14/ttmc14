@@ -446,11 +446,11 @@ namespace Content.Server.NPC.Pathfinding
             }
 
             var request = new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
-            if ((flags & PathFlags.AvoidFire) != 0 && !_fire.IsProtected(entity) &&
+            if ((flags & PathFlags.AvoidFire) != 0 &&
                 _xformQuery.TryComp(entity, out var transform) && transform.GridUid is { } grid)
             {
                 request.FireGrid = grid;
-                request.FireTiles = _fire.GetTiles(grid);
+                request.FireTiles = _fire.GetTiles(grid, entity);
             }
 
             return request;

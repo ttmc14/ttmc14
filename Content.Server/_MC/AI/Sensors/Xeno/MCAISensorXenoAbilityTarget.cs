@@ -3,6 +3,7 @@ using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
 using Content.Shared._MC.Xeno.Abilities.Sentinel.ToxicStacks;
+using Content.Shared.Atmos.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Systems;
 
@@ -25,6 +26,9 @@ public sealed partial class MCAISensorXenoAbilityTarget : MCAISensor<MCAISensorX
     [DataField]
     public bool RequiresToxin;
 
+    [DataField]
+    public bool RequiresFireStacks;
+
     public override TimeSpan UpdateInterval => TimeSpan.FromSeconds(0.15);
 }
 
@@ -42,6 +46,9 @@ public sealed class MCAISensorXenoAbilityTargetSystem : MCAISensorSystem<MCAISen
             return false;
 
         if (sensor.RequiresToxin && _toxic.Get(target) == 0)
+            return false;
+
+        if (sensor.RequiresFireStacks && (!TryComp<FlammableComponent>(target, out var fire) || fire.FireStacks <= 0))
             return false;
 
         if (sensor.ChargeRange <= 0f)

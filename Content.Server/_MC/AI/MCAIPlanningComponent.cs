@@ -16,5 +16,8 @@ public sealed partial class MCAIPlanningComponent : Component
     internal MCAIState? LastObservedState;
 
     [ViewVariables(VVAccess.ReadWrite)]
+    internal int PreviousMemoryRevision = -1;
+
+    [ViewVariables(VVAccess.ReadWrite)]
     internal TimeSpan? LastUpdated;
 }

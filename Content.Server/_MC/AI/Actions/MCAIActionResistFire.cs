@@ -11,6 +11,7 @@ public sealed partial class MCAIActionResistFire : MCAIAction<MCAIActionResistFi
 
 public sealed class MCAIActionResistFireSystem : MCAIActionSystem<MCAIActionResistFire>
 {
+    [Dependency] private readonly MCAIFireHazardSystem _hazards = null!;
     [Dependency] private readonly ActionBlockerSystem _blocker = null!;
     [Dependency] private readonly FlammableSystem _flammable = null!;
     [Dependency] private readonly SharedRMCFlammableSystem _rmcFlammable = null!;
@@ -18,7 +19,8 @@ public sealed class MCAIActionResistFireSystem : MCAIActionSystem<MCAIActionResi
     protected override bool OnCanExecute(Entity<MCAIAgentComponent> entity, MCAIActionResistFire action)
     {
         return TryComp<FlammableComponent>(entity, out var fire) && fire.OnFire &&
-            fire.CanExtinguish && fire.CanResistFire && (fire.Resisting || _blocker.CanInteract(entity, null));
+               fire.CanExtinguish && fire.CanResistFire && !_hazards.IsStandingInFire(entity) &&
+               (fire.Resisting || _blocker.CanInteract(entity, null));
     }
 
     protected override MCAIActionStatus OnActionUpdate(Entity<MCAIAgentComponent> entity,
@@ -26,6 +28,9 @@ public sealed class MCAIActionResistFireSystem : MCAIActionSystem<MCAIActionResi
     {
         if (!TryComp<FlammableComponent>(entity, out var fire) || !fire.OnFire)
             return MCAIActionStatus.Finished;
+
+        if (_hazards.IsStandingInFire(entity))
+            return MCAIActionStatus.Failed;
 
         if (fire.Resisting)
             return MCAIActionStatus.Running;

@@ -27,8 +27,10 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = null!;
     [Dependency] private readonly MCHivePlanningSystem _planning = null!;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
+        base.Initialize();
         SubscribeLocalEvent<MCAIXenoPerceptionComponent, DamageChangedEvent>(OnDamaged);
     }
 
@@ -43,13 +45,13 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
         component.ObserveAfter = _timing.CurTime + TimeSpan.FromSeconds(0.32);
         component.Contacts.Clear();
 
+        var world = _transform.ToMapCoordinates(location);
         MCAIXenoContact? closest = null;
         var best = float.MaxValue;
         foreach (var target in _factions.GetNearbyHostiles((entity.Owner, null, null), SightRange))
         {
-            if (!TryComp(target, out TransformComponent? xform) || xform.GridUid != location.EntityId ||
-                _mobs.IsDead(target) || HasComp<MCSentryComponent>(target) &&
-                (!TryComp<MCDeployComponent>(target, out var deploy) || deploy.State != MCDeployState.Deployed))
+            if (!TryComp(target, out TransformComponent? xform) || xform.MapID != world.MapId ||
+                _mobs.IsDead(target) || !IsActiveContact(target))
                 continue;
 
             if (!_interaction.InRangeUnobstructed(entity, new EntityCoordinates(target, 0, 0), SightRange,
@@ -57,13 +59,19 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
                 continue;
 
             var coordinates = _transform.WithEntityId(xform.Coordinates, location.EntityId);
-            component.Contacts.Add(new MCAIXenoContact(target, coordinates));
+            var stationary = HasComp<MCSentryComponent>(target);
+            if (stationary)
+            {
+                _planning.ReportHazard(entity, coordinates, TimeSpan.FromSeconds(4));
+            }
+
+            component.Contacts.Add(new MCAIXenoContact(target, coordinates, stationary));
             var distance = Vector2.DistanceSquared(location.Position, coordinates.Position);
             if (distance >= best)
                 continue;
 
             best = distance;
-            closest = new MCAIXenoContact(target, coordinates);
+            closest = new MCAIXenoContact(target, coordinates, stationary);
         }
 
         var groupSize = 0;
@@ -71,15 +79,11 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
         {
             foreach (var nearby in component.Contacts)
             {
-                if (Vector2.DistanceSquared(leader.Coordinates.Position, nearby.Coordinates.Position) <= 36f)
+                if (!nearby.Stationary &&
+                    Vector2.DistanceSquared(leader.Coordinates.Position, nearby.Coordinates.Position) <= 36f)
                 {
                     groupSize++;
                 }
-            }
-
-            if (HasComp<MCSentryComponent>(leader.Target))
-            {
-                _planning.ReportHazard(entity, leader.Coordinates, TimeSpan.FromSeconds(4));
             }
         }
 
@@ -105,7 +109,7 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
                 shared.NextPrune = _timing.CurTime + TimeSpan.FromSeconds(4);
             }
 
-            shared.Sightings[(location.EntityId, Sector(location.Position))] =
+            shared.Sightings[(world.MapId, Sector(world.Position))] =
                 new MCAIXenoSighting(contact.Target, entity, _timing.CurTime + TimeSpan.FromSeconds(0.8));
         }
 
@@ -117,19 +121,21 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
         if (_hive.GetHive(agent) is not { } hive || !TryComp(hive.Owner, out MCAIXenoSharedContactsComponent? shared))
             return null;
 
-        var sector = Sector(location.Position);
+        var world = _transform.ToMapCoordinates(location);
+        var sector = Sector(world.Position);
         var distance = ShareRange * ShareRange;
         MCAIXenoSighting? best = null;
         for (var x = -1; x <= 1; x++)
         {
             for (var y = -1; y <= 1; y++)
             {
-                var key = (location.EntityId, sector + new Vector2i(x, y));
+                var key = (world.MapId, sector + new Vector2i(x, y));
                 if (!shared.Sightings.TryGetValue(key, out var sighting) || sighting.Expires <= _timing.CurTime ||
                     sighting.Observer == agent || !HasComp<ActiveNPCComponent>(sighting.Observer) ||
                     !_hive.FromSameHive(agent, sighting.Observer) || TerminatingOrDeleted(sighting.Target) ||
                     _mobs.IsDead(sighting.Target) || !TryComp(sighting.Observer, out TransformComponent? observer) ||
-                    observer.GridUid != location.EntityId)
+                    observer.MapID != world.MapId || Transform(sighting.Target).MapID != world.MapId ||
+                    !IsActiveContact(sighting.Target))
                     continue;
 
                 var reporter = _transform.WithEntityId(observer.Coordinates, location.EntityId);
@@ -149,8 +155,7 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
         EntityCoordinates location)
     {
         var remembered = GetDanger(entity, location.EntityId);
-        if (remembered is not null || GetSharedContact(entity, location) is not { } shared ||
-            Transform(shared.Target).GridUid != location.EntityId)
+        if (remembered is not null || GetSharedContact(entity, location) is not { } shared)
             return remembered;
 
         return _transform.WithEntityId(Transform(shared.Target).Coordinates, location.EntityId);
@@ -161,7 +166,8 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
         var component = entity.Comp;
         if (component.DangerUntil <= _timing.CurTime || component.DangerPosition is not { } position ||
             position.EntityId != grid || component.DangerSource is { } uid &&
-            (TerminatingOrDeleted(uid) || _mobs.IsDead(uid)))
+            (TerminatingOrDeleted(uid) || _mobs.IsDead(uid) || !IsActiveContact(uid) ||
+             Transform(uid).MapID != Transform(grid).MapID))
             return null;
 
         var elapsed = Math.Min(1f, (float) (_timing.CurTime - component.DangerSeenAt).TotalSeconds);
@@ -190,11 +196,18 @@ public sealed class MCAIXenoPerceptionSystem : EntitySystem
 
         var source = args.Origin ?? args.Tool;
         if (source is not { } attacker || attacker == entity.Owner ||
-            !TryComp(attacker, out TransformComponent? xform) || xform.GridUid != grid ||
+            !TryComp(attacker, out TransformComponent? xform) || xform.MapID != Transform(entity).MapID ||
             _factions.IsEntityFriendly(entity.Owner, attacker))
             return;
 
         RememberDanger(entity, _transform.WithEntityId(xform.Coordinates, grid), attacker);
+    }
+
+    internal bool IsActiveContact(EntityUid target)
+    {
+        return !HasComp<MCSentryComponent>(target) ||
+               TryComp<MCDeployComponent>(target, out var deploy) && deploy.State == MCDeployState.Deployed &&
+               (!TryComp<MCSentryRoundsComponent>(target, out var rounds) || rounds.Rounds > 0);
     }
 
     private static Vector2i Sector(Vector2 position)

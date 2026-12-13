@@ -38,6 +38,9 @@ internal sealed class MCAIPlanningDomain
         }
     }
 
+    /// <summary>
+    /// Captures only the memory facts used by this domain.
+    /// </summary>
     public MCAIState ReadState(MCAIMemory memory)
     {
         var state = default(MCAIState);

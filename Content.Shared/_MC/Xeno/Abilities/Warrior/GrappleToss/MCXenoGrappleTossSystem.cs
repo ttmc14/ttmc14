@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.Knockback;
+using Content.Shared._MC.Knockback;
 using Content.Shared._MC.StatusEffects.Stun;
 using Content.Shared._MC.Stun;
 using Content.Shared._MC.Xeno.Abilities.Warrior.Agility;
@@ -42,7 +42,7 @@ public sealed class MCXenoGrappleTossSystem : MCXenoAbilitySystem
         }
 
         var origin = _transform.GetMapCoordinates(entity);
-        var direction = args.Target.Position - origin.Position;
+        var direction = _transform.ToMapCoordinates(args.Target).Position - origin.Position;
 
         _mcKnockback.Knockback(targetEntity, direction, entity.Comp.KnockbackEntry);
     }

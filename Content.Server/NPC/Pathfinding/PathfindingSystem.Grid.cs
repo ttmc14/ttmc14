@@ -578,7 +578,9 @@ public sealed partial class PathfindingSystem
                                 {
                                     damage += threshold.Float();
                                     if (HasComp<MCAIWindowComponent>(ent))
+                                    {
                                         flags |= PathfindingBreadcrumbFlag.BreakableWindow;
+                                    }
                                 }
                             }
                         }

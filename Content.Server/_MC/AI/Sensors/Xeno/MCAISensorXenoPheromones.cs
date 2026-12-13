@@ -53,7 +53,9 @@ public sealed class MCAISensorXenoPheromonesSystem : MCAISensorSystem<MCAISensor
             }
 
             if (critical && injured)
+            {
                 break;
+            }
         }
 
         memory.StateSet("PheromonePlasmaReady", plasma >= 0.45f);

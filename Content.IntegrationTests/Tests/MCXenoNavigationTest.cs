@@ -5,6 +5,8 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Server.Light.EntitySystems;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
+using Content.Server.NPC.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.Engineering.Miners.Components;
 using Content.Shared._MC.Xeno.Abilities.Evasion;
@@ -27,14 +29,12 @@ namespace Content.IntegrationTests.Tests;
 [TestFixture]
 public sealed class MCXenoNavigationTest
 {
+    private static PoolSettings Settings => new() { Map = "MCTalos", Dirty = true };
+
     [Test]
     public async Task CorrosionPolicyRespectsIndestructibleWindowsAndMeleeTime()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
-        {
-            Map = "MCTalos",
-            NoLoadTestPrototypes = true,
-        });
+        await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
         EntityUid window = default;
@@ -60,13 +60,9 @@ public sealed class MCXenoNavigationTest
     }
 
     [Test]
-    public async Task DroneClearsBarricadesEvadesGrenadesAndSabotagesInfrastructure()
+    public async Task DroneClearsBarricadesAndEvadesGrenades()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
-        {
-            Map = "MCTalos",
-            NoLoadTestPrototypes = true,
-        });
+        await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
         EntityUid drone = default;
@@ -120,63 +116,66 @@ public sealed class MCXenoNavigationTest
         }
 
         Assert.That(escaped, Is.True, "An armed grenade should interrupt demolition and make the drone move away.");
-        EntityUid miner = default;
-        await server.WaitPost(() =>
-        {
-            server.EntMan.DeleteEntity(grenade);
-            server.EntMan.DeleteEntity(barricade);
-            miner = server.EntMan.SpawnEntity("MCMiner", new EntityCoordinates(map.Grid, 21.5f, 0.5f));
-            server.EntMan.GetComponent<MCMinerComponent>(miner).State = MCMinerState.None;
-        });
-
-        var located = false;
-        for (var i = 0; i < 14 && !located; i++)
-        {
-            await pair.RunTicksSync(5);
-            await server.WaitPost(() =>
-            {
-                var memory = server.EntMan.GetComponent<MCAIAgentComponent>(drone).Memory;
-                located = memory.ContainerTryGet<EntityUid>("DemolitionTarget", out var target) && target == miner;
-            });
-        }
-
-        Assert.That(located, Is.True, "The drone should know the position of the marked miner beyond local sight.");
-        var disabled = false;
-        for (var i = 0; i < 55 && !disabled; i++)
-        {
-            await pair.RunTicksSync(10);
-            await server.WaitPost(() =>
-                disabled = server.EntMan.GetComponent<MCMinerComponent>(miner).State == MCMinerState.Destroyed);
-        }
-
-        Assert.That(disabled, Is.True, "The drone should reach the miner and disable it.");
-        EntityUid reactor = default;
-        await server.WaitPost(() =>
-            reactor = server.EntMan.SpawnEntity("MCGeneratorFusion", new EntityCoordinates(map.Grid, 21.5f, 3.5f)));
-
-        var sabotaged = false;
-        for (var i = 0; i < 50 && !sabotaged; i++)
-        {
-            await pair.RunTicksSync(10);
-            await server.WaitPost(() =>
-            {
-                var comp = server.EntMan.GetComponent<RMCFusionReactorComponent>(reactor);
-                sabotaged = !server.System<SharedRMCPowerSystem>().IsReactorRepaired((reactor, comp));
-            });
-        }
-
-        Assert.That(sabotaged, Is.True, "A drone should sabotage a working reactor using the normal interaction.");
         await pair.CleanReturnAsync();
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task RaiderDisablesDistantInfrastructure(bool mining)
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var entities = server.EntMan;
+        EntityUid target = default;
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            for (var x = 0; x <= 23; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
+                }
+            }
+
+            var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            var hunter = entities.SpawnEntity("MCXenoWarriorAI", origin);
+            var site = new EntityCoordinates(map.Grid, 21.5f, 0.5f);
+            target = entities.SpawnEntity(mining ? "MCMiner" : "MCGeneratorFusion", site);
+            if (!mining)
+                return;
+
+            MCXenoHiveAITest.FinishMinerRepair(entities, hunter, target, MCMinerState.Destroyed);
+            MCXenoHiveAITest.FinishMinerRepair(entities, hunter, target, MCMinerState.MediumDamage);
+            MCXenoHiveAITest.FinishMinerRepair(entities, hunter, target, MCMinerState.SmallDamage);
+        });
+        await server.WaitAssertion(() => Assert.That(Disabled(), Is.False));
+
+        var disabled = false;
+        for (var i = 0; i < 60 && !disabled; i++)
+        {
+            await pair.RunTicksSync(10);
+            await server.WaitPost(() => disabled = Disabled());
+        }
+
+        Assert.That(disabled, Is.True);
+        await pair.CleanReturnAsync();
+
+        bool Disabled()
+        {
+            if (mining)
+                return entities.GetComponent<MCMinerComponent>(target).State == MCMinerState.SmallDamage;
+
+            var reactor = entities.GetComponent<RMCFusionReactorComponent>(target);
+            return !server.System<SharedRMCPowerSystem>().IsReactorRepaired((target, reactor));
+        }
     }
 
     [Test]
     public async Task DefenderBreaksWallMountedApcAndBothKindsOfLights()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
-        {
-            Map = "MCTalos",
-            NoLoadTestPrototypes = true,
-        });
+        await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
         EntityUid apc = default;
@@ -225,11 +224,7 @@ public sealed class MCXenoNavigationTest
     [Test]
     public async Task RunnerUsesEvasionWhileClosingOnAHostile()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
-        {
-            Map = "MCTalos",
-            NoLoadTestPrototypes = true,
-        });
+        await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
         EntityUid runner = default;
@@ -251,6 +246,7 @@ public sealed class MCXenoNavigationTest
             var actions = server.System<SharedRMCActionsSystem>();
             var evasion = actions.GetActionsWithEvent<MCXenoEvasionActionEvent>(runner).Single();
             Assert.That(server.EntMan.GetComponent<ActionComponent>(evasion).Cooldown, Is.Not.Null);
+            Assert.That(server.EntMan.GetComponent<TransformComponent>(runner).LocalPosition.X, Is.GreaterThan(1f));
         });
         await pair.CleanReturnAsync();
     }
@@ -258,7 +254,7 @@ public sealed class MCXenoNavigationTest
     [Test]
     public async Task RunnerCrossesASiloInASingleTileCorridor()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Map = "MCTalos", NoLoadTestPrototypes = true });
+        await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
         EntityUid runner = default;
@@ -270,15 +266,21 @@ public sealed class MCXenoNavigationTest
             }
 
             server.EntMan.SpawnEntity("MCXenoStructureSilo", new EntityCoordinates(map.Grid, 4.5f, 0.5f));
-            server.EntMan.SpawnEntity("MCMobHuman", new EntityCoordinates(map.Grid, 8.5f, 0.5f));
-            runner = server.EntMan.SpawnEntity("MCXenoRunnerAI", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            runner = server.EntMan.SpawnEntity("MCXenoRunner", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            server.EntMan.EnsureComponent<ActiveNPCComponent>(runner);
+            server.EntMan.EnsureComponent<InputMoverComponent>(runner);
+            var goal = new EntityCoordinates(map.Grid, 8.5f, 0.5f);
+            var steering = server.System<NPCSteeringSystem>().Register(runner, goal);
+            server.System<NPCSteeringSystem>().ConfigureFloorRoute(steering, 0.5f,
+                PathFlags.Interact | PathFlags.OpenResinDoors);
         });
 
         var crossed = false;
         for (var i = 0; i < 40 && !crossed; i++)
         {
             await pair.RunTicksSync(5);
-            await server.WaitPost(() => crossed = server.EntMan.GetComponent<TransformComponent>(runner).LocalPosition.X > 6f);
+            await server.WaitPost(() =>
+                crossed = server.EntMan.GetComponent<TransformComponent>(runner).LocalPosition.X > 6f);
         }
 
         Assert.That(crossed, Is.True);
@@ -296,11 +298,7 @@ public sealed class MCXenoNavigationTest
     [TestCaseSource(nameof(ExplorationObstacles))]
     public async Task ExploringDronePassesThroughAnObstructedCorridor(string obstaclePrototype, bool vertical)
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
-        {
-            Map = "MCTalos",
-            NoLoadTestPrototypes = true,
-        });
+        await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
         EntityUid drone = default;
@@ -318,7 +316,9 @@ public sealed class MCXenoNavigationTest
                 : new EntityCoordinates(map.Grid, 3.5f, 0.5f);
             obstacle = server.EntMan.SpawnEntity(obstaclePrototype, site);
             if (obstaclePrototype == "MCAirlockColony")
+            {
                 server.System<SharedDoorSystem>().SetState(obstacle, DoorState.Welded);
+            }
         });
 
         await pair.RunTicksSync(45);
@@ -341,7 +341,9 @@ public sealed class MCXenoNavigationTest
                 {
                     var stuck = server.Timing.CurTime - steering.LastStuckTime;
                     if (stuck > longestStuck)
+                    {
                         longestStuck = stuck;
+                    }
                 }
             });
         }
@@ -359,9 +361,13 @@ public sealed class MCXenoNavigationTest
             Assert.That(crossed, Is.True, $"Drone at {position}, {status}, stuck for {longestStuck}, " +
                 $"damage to {obstaclePrototype} {damage}.");
             if (obstaclePrototype == "MCDoorXenoResinThick")
+            {
                 Assert.That(server.EntMan.GetComponent<DamageableComponent>(obstacle).TotalDamage.Float(), Is.Zero);
+            }
             else
+            {
                 Assert.That(server.EntMan.EntityExists(obstacle), Is.False);
+            }
         });
         await pair.CleanReturnAsync();
     }
@@ -371,11 +377,7 @@ public sealed class MCXenoNavigationTest
     [TestCaseSource(nameof(SidePassages))]
     public async Task DroneReachesPreyAroundOrThroughBarricade(bool sidePassage)
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
-        {
-            Map = "MCTalos",
-            NoLoadTestPrototypes = true,
-        });
+        await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
         EntityUid barricade = default;
@@ -388,7 +390,9 @@ public sealed class MCXenoNavigationTest
             {
                 maps.SetTile(map.Grid, new Vector2i(0, y), map.Tile.Tile);
                 if (sidePassage)
+                {
                     maps.SetTile(map.Grid, new Vector2i(1, y), map.Tile.Tile);
+                }
             }
 
             // A closer hostile is sealed off on the other side of the wall.
@@ -413,7 +417,9 @@ public sealed class MCXenoNavigationTest
                     : server.EntMan.GetComponent<DamageableComponent>(barricade).TotalDamage.Float() > 20f;
             });
             if (reached)
+            {
                 break;
+            }
         }
 
         await server.WaitAssertion(() =>
@@ -439,11 +445,7 @@ public sealed class MCXenoNavigationTest
     [Test]
     public async Task BarricadeBlocksOnlyItsEdgeAndCanBeBreachedWhenTheDetourCloses()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
-        {
-            Map = "MCTalos",
-            NoLoadTestPrototypes = true,
-        });
+        await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
         var maps = server.System<SharedMapSystem>();

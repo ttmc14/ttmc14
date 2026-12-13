@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Server._MC.Xeno.Hive.Planning;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Xenonids;
@@ -87,7 +87,7 @@ public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<
         var preferClear = Ai.HasFailedDestination(agent, gridUid);
         EntityCoordinates? fallback = null;
         var oldest = TimeSpan.MinValue;
-        var fire = _fire.IsProtected(agent) ? null : _fire.GetTiles(gridUid);
+        var fire = _fire.GetTiles(gridUid, agent);
 
         foreach (var dist in distances)
         {

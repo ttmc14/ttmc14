@@ -57,6 +57,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
     [Dependency] private readonly PathfindingSystem _pathfindingSystem = default!;
     [Dependency] private readonly PryingSystem _pryingSystem = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
@@ -192,6 +193,18 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     }
 
     /// <summary>
+    /// Sets the movement constraints for an NPC following a floor route.
+    /// </summary>
+    internal void ConfigureFloorRoute(NPCSteeringComponent steering, float range, PathFlags flags,
+        CollisionGroup arrivalMask = default)
+    {
+        steering.StayOnGrid = true;
+        steering.Range = range;
+        steering.Flags = flags;
+        steering.ArrivalMask = arrivalMask;
+    }
+
+    /// <summary>
     /// Attempts to register the entity. Does nothing if the coordinates already registered.
     /// </summary>
     public bool TryRegister(EntityUid uid, EntityCoordinates coordinates, NPCSteeringComponent? component = null)
@@ -287,7 +300,9 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         if (value.Equals(Vector2.Zero))
         {
             if (clear)
+            {
                 steering.CurrentPath.Clear();
+            }
 
             Array.Clear(steering.Interest);
             Array.Clear(steering.Danger);
@@ -399,9 +414,11 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         var grid = xform.GridUid;
         var floor = steering.StayOnGrid ? CompOrNull<MapGridComponent>(grid) : null;
         var lookAhead = Math.Max(agentRadius, moveSpeed * frameTime * 2f);
-        var fire = grid is { } fireGrid && floor != null && (steering.Flags & PathFlags.AvoidFire) != 0 &&
-            !_mcFire.IsProtected(uid) ? _mcFire.GetTiles(fireGrid) : null;
-        if (grid is { } origin && floor != null && fire?.Contains(_mapSystem.WorldToTile(origin, floor, worldPos)) == true)
+        var fire = grid is { } fireGrid && floor is not null && (steering.Flags & PathFlags.AvoidFire) != 0
+            ? _mcFire.GetTiles(fireGrid, uid)
+            : null;
+        if (grid is { } origin && floor is not null &&
+            fire?.Contains(_mapSystem.WorldToTile(origin, floor, worldPos)) == true)
         {
             fire = null;
         }
@@ -412,12 +429,13 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             if (adjustedValue <= desiredValue)
                 continue;
 
-            if (floor != null && grid is { } gridUid)
+            if (floor is not null && grid is { } gridUid)
             {
                 var next = worldPos + (-offsetRot).RotateVec(Directions[i]) * lookAhead;
                 var tile = _mapSystem.WorldToTile(gridUid, floor, next);
-                if (!_mapSystem.TryGetTileRef(gridUid, floor, tile, out var cell) || cell.Tile.IsEmpty ||
-                    fire?.Contains(tile) == true)
+                if (fire?.Contains(tile) == true ||
+                    (!_mapSystem.TryGetTileRef(gridUid, floor, tile, out var cell) || cell.Tile.IsEmpty) &&
+                    !HasOtherFloor(gridUid, xform.MapID, next))
                     continue;
             }
 
@@ -444,6 +462,13 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         SetDirection(uid, mover, steering, resultDirection, false);
     }
 
+    private bool HasOtherFloor(EntityUid current, MapId map, Vector2 position)
+    {
+        return _mapManager.TryFindGridAt(map, position, out var uid, out var grid) && uid != current &&
+               _mapSystem.TryGetTileRef(uid, grid, _mapSystem.WorldToTile(uid, grid, position), out var tile) &&
+               !tile.Tile.IsEmpty;
+    }
+
     private EntityCoordinates GetCoordinates(PathPoly poly)
     {
         if (!poly.IsValid())
@@ -459,7 +484,8 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     {
         // If we already have a pathfinding request then don't grab another.
         // If we're in range then just beeline them; this can avoid stutter stepping and is an easy way to look nicer.
-        if (steering.Pathfind || targetDistance < steering.RepathRange && CanApproachDirectly(uid, steering))
+        if (!_pathfinding || steering.Pathfind ||
+            targetDistance < steering.RepathRange && CanApproachDirectly(uid, steering))
             return;
 
         // Short-circuit with no path.

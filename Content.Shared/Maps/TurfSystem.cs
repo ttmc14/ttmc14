@@ -67,12 +67,14 @@ public sealed class TurfSystem : EntitySystem
     /// <param name="grid">Grid component</param>
     /// <param name="gridXform">Grid's transform</param>
     /// <param name="minIntersectionArea">Minimum area that must be covered for a tile to be considered blocked</param>
+    /// <param name="ignore">Optional predicate for entities that do not block this query.</param>
     public bool IsTileBlocked(EntityUid gridUid,
         Vector2i indices,
         CollisionGroup mask,
         MapGridComponent? grid = null,
         TransformComponent? gridXform = null,
-        float minIntersectionArea = 0.1f)
+        float minIntersectionArea = 0.1f,
+        Func<EntityUid, bool>? ignore = null)
     {
         if (!Resolve(gridUid, ref grid, ref gridXform))
             return false;
@@ -93,7 +95,7 @@ public sealed class TurfSystem : EntitySystem
         var fixtureQuery = GetEntityQuery<FixturesComponent>();
         foreach (var ent in _entityLookup.GetEntitiesIntersecting(gridUid, worldBox, LookupFlags.Dynamic | LookupFlags.Static))
         {
-            if (!fixtureQuery.TryGetComponent(ent, out var fixtures))
+            if (!fixtureQuery.TryGetComponent(ent, out var fixtures) || ignore?.Invoke(ent) == true)
                 continue;
 
             // get grid local coordinates

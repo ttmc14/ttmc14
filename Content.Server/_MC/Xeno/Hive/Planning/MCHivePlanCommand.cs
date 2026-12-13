@@ -9,6 +9,7 @@ public sealed class MCHivePlanCommand : LocalizedEntityCommands
 {
     public override string Command => "mc_hive_plan";
 
+    /// <inheritdoc/>
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
         if (args.Length != 0)

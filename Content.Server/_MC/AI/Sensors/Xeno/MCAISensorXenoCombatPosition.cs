@@ -10,7 +10,7 @@ using Robust.Shared.Map.Components;
 namespace Content.Server._MC.AI.Sensors.Xeno;
 
 /// <summary>
-/// Finds a tile for a minion to skirmish from or to catch opponents in its acid cloud.
+/// Finds a tile to keep enemies at range or catch them in an acid cloud.
 /// </summary>
 public sealed partial class MCAISensorXenoCombatPosition : MCAISensor<MCAISensorXenoCombatPosition>
 {
@@ -19,6 +19,9 @@ public sealed partial class MCAISensorXenoCombatPosition : MCAISensor<MCAISensor
 
     [DataField]
     public bool Blast;
+
+    [DataField]
+    public float MinimumDistance = 3.5f;
 
     public override TimeSpan UpdateInterval => TimeSpan.FromSeconds(0.24);
 
@@ -57,15 +60,25 @@ public sealed class MCAISensorXenoCombatPositionSystem : MCAISensorSystem<MCAISe
 
         var origin = _transform.WithEntityId(Transform(entity).Coordinates, grid);
         var contacts = _perception.Observe((entity.Owner, perception), origin);
-        if (contacts.Count == 0)
+        var nearest = float.MaxValue;
+        if (!sensor.Blast)
+        {
+            for (var i = 0; i < contacts.Count; i++)
+            {
+                nearest = Math.Min(nearest, Vector2.DistanceSquared(contacts[i].Coordinates.Position, origin.Position));
+            }
+        }
+
+        var minimum = sensor.MinimumDistance * sensor.MinimumDistance;
+        if (contacts.Count == 0 || !sensor.Blast && nearest >= minimum)
         {
             sensor.OnFilteredOut(memory);
             return false;
         }
 
         var originTile = _maps.TileIndicesFor(grid, gridComp, origin);
-        var visited = new HashSet<Vector2i>();
-        var fire = _fire.GetTiles(grid);
+        HashSet<Vector2i>? visited = sensor.Blast ? [] : null;
+        var fire = _fire.GetTiles(grid, entity);
         memory.ContainerTryGet<EntityCoordinates>(sensor.DestinationKey, out var previous);
         EntityCoordinates? best = null;
         var bestScore = float.NegativeInfinity;
@@ -88,20 +101,11 @@ public sealed class MCAISensorXenoCombatPositionSystem : MCAISensorSystem<MCAISe
         }
         else
         {
-            var nearest = float.MaxValue;
-            foreach (var contact in contacts)
+            for (var x = -4; x <= 4; x++)
             {
-                nearest = Math.Min(nearest, Vector2.DistanceSquared(contact.Coordinates.Position, origin.Position));
-            }
-
-            if (nearest < 12.25f)
-            {
-                for (var x = -4; x <= 4; x++)
+                for (var y = -4; y <= 4; y++)
                 {
-                    for (var y = -4; y <= 4; y++)
-                    {
-                        Consider(originTile + new Vector2i(x, y));
-                    }
+                    Consider(originTile + new Vector2i(x, y));
                 }
             }
         }
@@ -117,7 +121,7 @@ public sealed class MCAISensorXenoCombatPositionSystem : MCAISensorSystem<MCAISe
 
         void Consider(Vector2i tile)
         {
-            if (!visited.Add(tile) || fire?.Contains(tile) == true ||
+            if (visited?.Add(tile) == false || fire?.Contains(tile) == true ||
                 !_maps.TryGetTileRef(grid, gridComp, tile, out var cell) || cell.Tile.IsEmpty ||
                 _turf.IsTileBlocked(grid, tile, MCAISystem.ApproachMask, gridComp))
                 return;
@@ -141,11 +145,17 @@ public sealed class MCAISensorXenoCombatPositionSystem : MCAISensorSystem<MCAISe
                 }
             }
 
-            if (hit == 0 || !sensor.Blast && clearance < 12.25f)
+            if (hit == 0 || !sensor.Blast && clearance <= nearest)
                 return;
 
             var distanceToSite = Vector2.Distance(origin.Position, site.Position);
             var score = hit * 20f - distanceToSite + (previous == site ? 1f : 0f);
+            // Gain distance in stages when there is no firing position within one search.
+            if (!sensor.Blast && clearance < minimum)
+            {
+                score = clearance - minimum - distanceToSite;
+            }
+
             if (score <= bestScore)
                 return;
 

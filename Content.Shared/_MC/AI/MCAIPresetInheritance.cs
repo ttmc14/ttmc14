@@ -28,9 +28,13 @@ public sealed class MCAIPresetInheritance : ITypeInheritanceHandler<MCAIPresetMo
         foreach (var (key, inherited) in parent)
         {
             if (!result.TryGet(key, out var value))
+            {
                 result.Add(key, inherited.Copy());
+            }
             else if (value is MappingDataNode local && inherited is MappingDataNode original)
+            {
                 result[key] = Merge(original, local);
+            }
         }
 
         return result;

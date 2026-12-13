@@ -169,6 +169,7 @@
 
 - type: construction
   id: RedComfBench
+  hide: true # The target node was removed from the construction graph.
   name: construction-recipe-red-comf-bench
   graph: Seat
   startNode: start
@@ -182,6 +183,7 @@
 
 - type: construction
   id: BlueComfBench
+  hide: true # The target node was removed from the construction graph.
   name: construction-recipe-blue-comf-bench
   graph: Seat
   startNode: start
@@ -280,6 +282,7 @@
 
 - type: construction
   id: TableCarpet
+  hide: true # The target node was removed from the construction graph.
   graph: Table
   startNode: start
   targetNode: TableCarpet
@@ -330,6 +333,7 @@
 #bedroom
 - type: construction
   id: Bed
+  hide: true # The target node was removed from the construction graph.
   graph: bed
   startNode: start
   targetNode: bed
@@ -392,6 +396,7 @@
 
 - type: construction
   id: Curtains
+  hide: true # The target node was removed from the construction graph.
   name: construction-recipe-curtains-cloth
   graph: Curtains
   startNode: start

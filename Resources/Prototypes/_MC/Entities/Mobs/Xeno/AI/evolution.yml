@@ -1,38 +1,10 @@
 - type: entity
   abstract: true
-  parent: MCAIXenoTier1
+  parent: [ MCAIXenoPredator, MCAIXenoTier1 ]
   id: MCAIXenoHunterBase
-  components:
-  - type: MCAIAgent
-    presets:
-      intel: MCXenoRespondToIntel
-      patrol: MCXenoPatrol
-      combat: MCXenoCombatSenses
-    goals:
-    - desiredState:
-        EnemyDead: true
-      preconditions:
-        Enemy: true
-      priority: 30
-    actions:
-    - !type:MCAIActionMoveToTarget
-      targetKey: hostile
-      breakBarricades: true
-      preconditions:
-        Enemy: true
-        Resting: false
-      effects:
-        EnemyInRange: true
-    - !type:MCAIActionMeleeAttack
-      targetKey: hostile
-      preconditions:
-        Enemy: true
-        EnemyInRange: true
-      effects:
-        EnemyDead: true
 
 - type: entity
-  parent: [ MCXenoRafik, MCAIXenoSurvival ]
+  parent: [ MCXenoRafik, MCAIXenoTier1 ]
   id: MCXenoRafikAI
   suffix: AI
   components:
@@ -56,11 +28,12 @@
   - type: MCHiveMember
     evolutions:
       MCXenoSpitter: MCXenoSpitterAI
+      MCXenoWraith: MCXenoWraithAI
       MCXenoHivelord: MCXenoHivelordAI
       MCXenoWarrior: MCXenoWarriorAI
   - type: MCAIAgent
     presets:
-      spit: MCXenoRangedSpit
+      engagement: MCXenoSentinelEngagement
     sensors:
     - !type:MCAISensorXenoAbilityTarget
       conditionKey: EnemyIntoxicated
@@ -76,13 +49,20 @@
         SelectSpit: true
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoToxicSlash
-      targetKey: hostile
       preconditions:
         Enemy: true
         EnemyInRange: true
       effects:
-        EnemyDead: true
+        ClawsReady: true
       cost: 0.35
+    - !type:MCAIActionMeleeAttack
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        EnemyInRange: true
+        ClawsReady: true
+      effects:
+        Countered: true
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoDrainSting
       targetKey: hostile
@@ -91,7 +71,7 @@
         EnemyInRange: true
         EnemyIntoxicated: true
       effects:
-        EnemyDead: true
+        Countered: true
       cost: 0.2
 
 - type: entity
@@ -103,11 +83,61 @@
   - type: MCHiveMember
     evolutions:
       MCXenoCrusher: MCXenoCrusherAI
+      MCXenoRavager: MCXenoRavagerAI
+      MCXenoWarlock: MCXenoWarlockAI
       MCXenoPraetorian: MCXenoPraetorianAI
   - type: MCAIAgent
+    goals:
+    - desiredState:
+        Agile: true
+      preconditions:
+        Enemy: true
+        ChargeRange: false
+      priority: 32
+    - desiredState:
+        SlowDown: true
+      preconditions:
+        Enemy: true
+        ChargeRange: true
+      priority: 32
     presets:
       charge: MCXenoChargeRange
     actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAgility
+      toggled: true
+      preconditions:
+        ChargeRange: false
+      effects:
+        Agile: true
+      cost: 0.2
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAgility
+      toggled: false
+      preconditions:
+        ChargeRange: true
+      effects:
+        SlowDown: true
+      cost: 0.2
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoFling
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        EnemyInRange: true
+        IsolatedEnemy: false
+      effects:
+        EnemyDead: true
+      cost: 0.24
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoGrappleToss
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        EnemyInRange: true
+      effects:
+        EnemyDead: true
+      cost: 0.5
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoFuriousCharge
       targetKey: hostile
@@ -129,12 +159,18 @@
       cost: 0.4
 
 - type: entity
-  parent: [ MCXenoRavager, MCAIXenoHunterBase ]
-  id: MCXenoRavagerAI
-  suffix: AI
+  abstract: true
+  parent: MCAIXenoHunterBase
+  id: MCAIXenoRavagerCombat
   components:
-  - type: XenoHidden
   - type: MCAIAgent
+    goals:
+    - desiredState:
+        Survived: true
+      preconditions:
+        LowHealth: true
+        Threatened: true
+      priority: 106
     presets:
       charge: MCXenoChargeRange
     sensors:
@@ -142,6 +178,13 @@
       conditionKey: LowHealth
       threshold: 0.5
     actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoEndure
+      preconditions:
+        LowHealth: true
+      effects:
+        Survived: true
+      cost: 0.1
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoRage
       targetKey: hostile
@@ -172,7 +215,21 @@
       cost: 0.5
 
 - type: entity
-  parent: [ MCXenoHivelord, MCAIXenoDrone ]
+  parent: [ MCXenoRavager, MCAIXenoRavagerCombat ]
+  id: MCXenoRavagerAI
+  suffix: AI
+  components:
+  - type: XenoHidden
+
+- type: entity
+  parent: [ MCXenoRavagerBloodthirster, MCAIXenoRavagerCombat ]
+  id: MCXenoRavagerBloodthirsterAI
+  suffix: AI
+  components:
+  - type: XenoHidden
+
+- type: entity
+  parent: [ MCXenoHivelord, MCAIXenoSupport ]
   id: MCXenoHivelordAI
   suffix: AI
   components:
@@ -181,8 +238,72 @@
     evolutions:
       MCXenoPraetorian: MCXenoPraetorianAI
       MCXenoBoiler: MCXenoBoilerAI
+      MCXenoGorger: MCXenoGorgerAI
   - type: MCAIAgent
+    sensors:
+    - !type:MCAISensorXenoTunnel
+      conditionKey: TunnelSite
+    goals:
+    - desiredState:
+        Haste: true
+      preconditions:
+        Retreat: true
+        LowPlasma: false
+      priority: 105
+    - desiredState:
+        StopHaste: true
+      preconditions:
+        Retreat: false
+      priority: 47
+    - desiredState:
+        TunnelDug: true
+      preconditions:
+        TunnelSite: true
+        Threatened: false
+        Enemy: false
+        LowPlasma: false
+      priority: 3
+    presets:
+      engagement: MCXenoRangedSpit
     actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoResinWalker
+      toggled: true
+      preconditions:
+        Retreat: true
+      effects:
+        Haste: true
+      cost: 0.2
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoResinWalker
+      toggled: false
+      preconditions:
+        Retreat: false
+      effects:
+        StopHaste: true
+      cost: 0.2
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoDigTunnel
+      preconditions:
+        TunnelSite: true
+        Enemy: false
+      effects:
+        TunnelDug: true
+      cost: 0.4
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoToggleXenoSpitStickyResin
+      toggled: true
+      effects:
+        SelectSpit: true
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAcidMedium
+      targetKey: weaponGun
+      preconditions:
+        WeaponGun: true
+        WeaponGunInRange: true
+      effects:
+        WeaponGunHasAcid: true
+      cost: 0.4
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoHealingInfusion
       targetKey: wounded
@@ -203,8 +324,36 @@
       MCXenoPraetorian: MCXenoPraetorianAI
   - type: MCAIAgent
     presets:
-      spit: MCXenoRangedSpit
+      fireAid: MCXenoFireAid
+      engagement: MCXenoRangedSpit
     actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoSprayAcid
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        SpitRange: true
+        IsolatedEnemy: false
+      effects:
+        EnemyDead: true
+      cost: 0.18
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoScatterSpit
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        EnemyInRange: true
+      effects:
+        EnemyDead: true
+      cost: 0.19
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoSprayAcid
+      worldTargetKey: FireSupportSite
+      preconditions:
+        FireSupport: true
+      effects:
+        FireSuppressed: true
+      cost: 0.1
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoSpitSpitter
       toggled: true
@@ -220,9 +369,11 @@
   - type: MCHiveMember
     evolutions:
       MCXenoCrusher: MCXenoCrusherAI
+      MCXenoRavager: MCXenoRavagerAI
       MCXenoPraetorian: MCXenoPraetorianAI
   - type: MCAIAgent
     presets:
+      survival: MCXenoAssaultSurvivalSenses
       charge: MCXenoChargeRange
     goals:
     - desiredState:
@@ -234,7 +385,26 @@
       priority: 31
     actions:
     - !type:MCAIActionUse
+      actionPrototype: MCActionXenoHeadbuttCharge
+      preconditions:
+        Enemy: true
+        ChargeRange: true
+        IsolatedEnemy: true
+      effects:
+        ChargeStarted: true
+      cost: 0.7
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAcidCharge
+      preconditions:
+        Enemy: true
+        ChargeRange: true
+        IsolatedEnemy: false
+      effects:
+        ChargeStarted: true
+      cost: 0.3
+    - !type:MCAIActionUse
       actionPrototype: MCActionXenoGoreCharge
+      cost: 0.4
       effects:
         ChargeStarted: true
 
@@ -246,11 +416,59 @@
   - type: XenoHidden
   - type: MCAIAgent
     presets:
-      spit: MCXenoRangedSpit
+      fireAid: MCXenoFireAid
+      pheromones: MCXenoPheromones
+      engagement: MCXenoRangedSpit
     actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoDash
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        SpitRange: false
+      effects:
+        EnemyDead: true
+      cost: 0.35
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoSprayAcidPraetorian
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        EnemyInRange: true
+      effects:
+        EnemyDead: true
+      cost: 0.21
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoScatterSpitPraetorian
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        SpitRange: true
+        IsolatedEnemy: false
+      effects:
+        EnemyDead: true
+      cost: 0.19
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoSpitPraetorianToxin
+      toggled: true
+      preconditions:
+        IsolatedEnemy: false
+      effects:
+        SelectSpit: true
+      cost: 0.3
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoSprayAcidPraetorian
+      worldTargetKey: FireSupportSite
+      preconditions:
+        FireSupport: true
+      effects:
+        FireSuppressed: true
+      cost: 0.1
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoSpitPraetorianAcid
       toggled: true
+      preconditions:
+        IsolatedEnemy: true
       effects:
         SelectSpit: true
 
@@ -264,6 +482,16 @@
     presets:
       charge: MCXenoChargeRange
     actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoCrestToss
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        EnemyInRange: true
+        IsolatedEnemy: true
+      effects:
+        EnemyDead: true
+      cost: 0.26
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoCrusherForwardCharge
       targetKey: hostile
@@ -284,13 +512,49 @@
       cost: 0.4
 
 - type: entity
-  parent: [ MCXenoBoiler, MCAIXenoHunterBase ]
-  id: MCXenoBoilerAI
-  suffix: AI
+  abstract: true
+  parent: MCAIXenoHunterBase
+  id: MCAIXenoBoilerCombat
   components:
-  - type: XenoHidden
   - type: MCAIAgent
+    goals:
+    - desiredState:
+        GlobReady: true
+      preconditions:
+        GlobReady: false
+        Enemy: false
+        Threatened: false
+        Recover: false
+      priority: 18
+    - desiredState:
+        Bombarded: true
+      preconditions:
+        Enemy: true
+        SprayRange: false
+        SiegeRange: true
+      priority: 37
+    - desiredState:
+        Concealed: true
+      preconditions:
+        Retreat: true
+        Threatened: true
+      priority: 106
+    - desiredState:
+        SiegeRange: true
+      preconditions:
+        Enemy: true
+        Retreat: false
+      priority: 29
+    presets:
+      engagement: MCXenoRangedPosition
+      fireAid: MCXenoFireAid
     sensors:
+    - !type:MCAISensorXenoGlob
+      conditionKey: GlobReady
+    - !type:MCAISensorRangeToTarget
+      conditionKey: SiegeRange
+      targetKey: hostile
+      range: 14
     - !type:MCAISensorRangeToTarget
       conditionKey: SprayRange
       targetKey: hostile
@@ -298,6 +562,50 @@
         Enemy: true
       range: 7
     actions:
+    - !type:MCAIActionMoveToTarget
+      targetKey: hostile
+      range: 13
+      avoidBreaching: true
+      preconditions:
+        Enemy: true
+        Resting: false
+        Retreat: false
+      effects:
+        SiegeRange: true
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoCreateGlob
+      preconditions:
+        GlobReady: false
+      effects:
+        GlobReady: true
+      cost: 0.4
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoBombard
+      targetKey: hostile
+      selectReagent: true
+      preconditions:
+        Enemy: true
+        SiegeRange: true
+        SprayRange: false
+        GlobReady: true
+      effects:
+        Bombarded: true
+      cost: 0.15
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAcidShroud
+      preconditions:
+        Retreat: true
+      effects:
+        Concealed: true
+      cost: 0.4
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoSprayAcidBoiler
+      worldTargetKey: FireSupportSite
+      preconditions:
+        FireSupport: true
+      effects:
+        FireSuppressed: true
+      cost: 0.1
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoSprayAcidBoiler
       targetKey: hostile
@@ -307,3 +615,17 @@
       effects:
         EnemyDead: true
       cost: 0.3
+
+- type: entity
+  parent: [ MCXenoBoiler, MCAIXenoBoilerCombat ]
+  id: MCXenoBoilerAI
+  suffix: AI
+  components:
+  - type: XenoHidden
+
+- type: entity
+  parent: [ MCXenoBoilerSmoker, MCAIXenoBoilerCombat ]
+  id: MCXenoBoilerSmokerAI
+  suffix: AI
+  components:
+  - type: XenoHidden

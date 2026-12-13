@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.AI;
+using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
 
@@ -8,6 +8,7 @@ public abstract class MCAIActionSystem<T> : EntitySystem where T : MCAIAction<T>
 {
     [Dependency] protected readonly MCAISystem Ai = null!;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();

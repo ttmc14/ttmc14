@@ -1,4 +1,5 @@
 using Content.Shared._MC.Xeno.Hive.Planning;
+using Content.Shared.Roles;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
@@ -30,7 +31,7 @@ public sealed partial class MCHivePlanComponent : Component
     internal readonly Dictionary<EntityCoordinates, (EntityUid Builder, TimeSpan Expires)> Reservations = [];
 
     [ViewVariables(VVAccess.ReadWrite)]
-    internal readonly Dictionary<(EntityUid Grid, Vector2i Index, bool? Planting, string Role),
+    internal readonly Dictionary<(EntityUid Grid, Vector2i Index, bool? Planting, ProtoId<JobPrototype> Role),
         (MCHivePlanningSystem.BaseTile Tile, TimeSpan Expires)> SurveyCache = [];
 
     [ViewVariables(VVAccess.ReadWrite)]

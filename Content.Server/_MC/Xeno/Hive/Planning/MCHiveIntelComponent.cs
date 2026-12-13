@@ -23,15 +23,9 @@ public sealed partial class MCHiveIntelComponent : Component
 
     [ViewVariables(VVAccess.ReadWrite)]
     internal TimeSpan PruneAt;
-
-    [ViewVariables(VVAccess.ReadWrite)]
-    internal readonly Dictionary<EntityUid, MCHiveReconSighting> ObservedObjectives = [];
 }
 
 internal readonly record struct MCHiveMinerReservation(EntityUid Agent, TimeSpan Expires);
-
-internal readonly record struct MCHiveReconSighting(
-    EntityCoordinates Position, EntityUid? Carrier, EntityUid Reporter, TimeSpan ObservedAt);
 
 internal readonly record struct MCHiveResponseAssignment(EntityCoordinates Site, TimeSpan Expires);
 

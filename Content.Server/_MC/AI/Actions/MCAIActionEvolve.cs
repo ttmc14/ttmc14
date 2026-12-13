@@ -2,7 +2,6 @@ using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Modules;
 using Content.Shared._MC.Xeno.Evolution;
 using Content.Shared._RMC14.Xenonids.Evolution;
-using Content.Shared.DoAfter;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC;
 using Robust.Shared.Prototypes;
@@ -16,6 +15,7 @@ public sealed class MCAIActionEvolveSystem : MCAIActionSystem<MCAIActionEvolve>
     [Dependency] private readonly XenoEvolutionSystem _evolution = null!;
     [Dependency] private readonly MobStateSystem _mobs = null!;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -35,8 +35,7 @@ public sealed class MCAIActionEvolveSystem : MCAIActionSystem<MCAIActionEvolve>
         var pending = EnsureComp<MCAIEvolutionComponent>(entity);
         pending.Caste = selected;
         pending.Variant = variant;
-        _evolution.StartEvolution((entity.Owner, evolution), selected, autonomous: true);
-        if (HasComp<ActiveDoAfterComponent>(entity) || TerminatingOrDeleted(entity))
+        if (_evolution.TryStartEvolution((entity.Owner, evolution), selected, autonomous: true))
             return MCAIActionStatus.Finished;
 
         RemCompDeferred<MCAIEvolutionComponent>(entity);

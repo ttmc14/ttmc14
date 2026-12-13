@@ -11,12 +11,14 @@ public sealed class MCHiveBasePreviewOverlaySystem : EntitySystem
 {
     [Dependency] private readonly IOverlayManager _overlays = null!;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
         _overlays.AddOverlay(new MCHiveBasePreviewOverlay());
     }
 
+    /// <inheritdoc/>
     public override void Shutdown()
     {
         _overlays.RemoveOverlay<MCHiveBasePreviewOverlay>();

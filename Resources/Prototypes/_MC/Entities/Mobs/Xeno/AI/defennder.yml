@@ -1,18 +1,22 @@
 - type: entity
+  abstract: true
   parent: MCAIXenoTier1
   id: MCAIXenoDefender
   components:
   - type: MCHiveMember
     evolutions:
       MCXenoBull: MCXenoBullAI
+      MCXenoForger: MCXenoForgerAI
       MCXenoHivelord: MCXenoHivelordAI
       MCXenoWarrior: MCXenoWarriorAI
   - type: InputMover
   - type: MCAIAgent
     presets:
+      survival: MCXenoDefenderSurvivalSenses
       intel: MCXenoRespondToIntel
       patrol: MCXenoPatrol
       combat: MCXenoCombatSenses
+      rally: MCXenoDefenderRally
     # Goals
     goals:
 

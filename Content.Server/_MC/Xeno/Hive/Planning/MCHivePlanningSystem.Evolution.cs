@@ -36,10 +36,14 @@ public sealed partial class MCHivePlanningSystem
 
             EntProtoId role = xeno.Role.Id;
             if (TryComp<MCAIEvolutionComponent>(other, out var evolution) && HasComp<ActiveDoAfterComponent>(other))
+            {
                 role = evolution.Caste;
+            }
 
             if (!rosters.TryGetValue(hive.Owner, out var counts))
+            {
                 rosters[hive.Owner] = counts = [];
+            }
 
             counts[role] = counts.GetValueOrDefault(role) + 1;
         }

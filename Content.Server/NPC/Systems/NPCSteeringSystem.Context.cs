@@ -9,6 +9,7 @@ using Content.Shared.Movement.Components;
 using Content.Shared.NPC;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using ClimbingComponent = Content.Shared.Climbing.Components.ClimbingComponent;
@@ -166,7 +167,9 @@ public sealed partial class NPCSteeringSystem
         // Grab the target position, either the next path node or our end goal..
         var needsPath = steering.CurrentPath.TryPeek(out var next) && !next.IsValid();
         if (needsPath)
+        {
             steering.CurrentPath.Clear();
+        }
 
         var targetCoordinates = GetTargetCoordinates(steering);
         if (!targetCoordinates.IsValid(EntityManager))
@@ -284,7 +287,9 @@ public sealed partial class NPCSteeringSystem
                 // Gonna resume now business as usual
                 direction = targetMap.Position - ourMap.Position;
                 if (!steering.StayOnGrid)
+                {
                     ResetStuck(steering, ourCoordinates);
+                }
             }
             else
             {
@@ -349,6 +354,12 @@ public sealed partial class NPCSteeringSystem
         if ((steering.Flags & PathFlags.AvoidFire) != 0 && _mcFire.CrossesFire(uid, targetCoordinates))
         {
             steering.CurrentPath.Clear();
+            if (!_pathfinding)
+            {
+                steering.Status = SteeringStatus.NoPath;
+                return false;
+            }
+
             RequestPath(uid, steering, xform, targetDistance);
             return false;
         }
@@ -394,6 +405,29 @@ public sealed partial class NPCSteeringSystem
                    e => e == destination.EntityId);
     }
 
+    private bool HasContinuousFloor(TransformComponent transform, EntityUid grid, EntityCoordinates goal)
+    {
+        if (!TryComp<MapGridComponent>(grid, out var floor))
+            return false;
+
+        var start = _transform.GetWorldPosition(transform);
+        var end = _transform.ToMapCoordinates(goal);
+        if (end.MapId != transform.MapID)
+            return false;
+
+        var steps = (int) MathF.Ceiling(Vector2.Distance(start, end.Position) * 4f);
+        for (var i = 1; i <= steps; i++)
+        {
+            var point = Vector2.Lerp(start, end.Position, (float) i / steps);
+            var index = _mapSystem.WorldToTile(grid, floor, point);
+            if ((!_mapSystem.TryGetTileRef(grid, floor, index, out var tile) || tile.Tile.IsEmpty) &&
+                !HasOtherFloor(grid, transform.MapID, point))
+                return false;
+        }
+
+        return true;
+    }
+
     private void ResetStuck(NPCSteeringComponent component, EntityCoordinates ourCoordinates)
     {
         component.LastStuckCoordinates = ourCoordinates;
@@ -422,6 +456,16 @@ public sealed partial class NPCSteeringSystem
             {
                 needsPath = true;
             }
+        }
+
+        // Overlapping grids need no portal when there is a clear, continuous floor between them.
+        if (needsPath && steering.StayOnGrid && xform.GridUid is { } grid &&
+            Transform(steering.Coordinates.EntityId).GridUid is { } other && other != grid &&
+            targetDistance <= 16f && CanApproachDirectly(uid, steering) &&
+            HasContinuousFloor(xform, grid, steering.Coordinates))
+        {
+            steering.CurrentPath.Clear();
+            return;
         }
 
         // Request the new path.

@@ -59,7 +59,9 @@ public sealed partial class MCHivePlanningSystem
     {
         if (!HasComp<XenoConstructionComponent>(builder) ||
             !TryComp<MCHivePlanComponent>(_hives.GetHive(builder)?.Owner ?? builder, out var plan))
+        {
             yield break;
+        }
 
         var transform = Transform(builder);
         var range = _prototypes.Index(plan.Strategy).ConstructionObstructionRange;
@@ -68,7 +70,9 @@ public sealed partial class MCHivePlanningSystem
             if (site.EntityId == transform.GridUid && !TerminatingOrDeleted(obstacle) &&
                 _transform.InRange(Transform(obstacle).Coordinates, site, 0.5f) &&
                 _transform.InRange(transform.Coordinates, site, range))
+            {
                 yield return obstacle;
+            }
         }
     }
 
@@ -85,7 +89,7 @@ public sealed partial class MCHivePlanningSystem
 
             var index = _maps.TileIndicesFor(grid, gridComp, site);
             if (_maps.TryGetTileRef(grid, gridComp, index, out var tile) && !tile.Tile.IsEmpty &&
-                !_fire.IsNearFire(grid, index, 1))
+                !_fire.IsNearFire(builder, grid, index, 1))
                 return site;
         }
 
@@ -148,7 +152,7 @@ public sealed partial class MCHivePlanningSystem
     private MCHiveOrder GetGroundOrder(EntityUid builder, EntityCoordinates site, MCHiveOrder order)
     {
         if (!TryComp<MapGridComponent>(site.EntityId, out var grid) ||
-            _fire.IsNearFire(site.EntityId, _maps.TileIndicesFor(site.EntityId, grid, site), 1) ||
+            _fire.IsNearFire(builder, site.EntityId, _maps.TileIndicesFor(site.EntityId, grid, site), 1) ||
             !_construction.CanPlace(builder, site, out _, needsWeeds: false))
             return MCHiveOrder.None;
 
@@ -162,6 +166,12 @@ public sealed partial class MCHivePlanningSystem
         return CanSeed((site.EntityId, grid), index, site, GetPlantingMode(builder), weeds)
             ? MCHiveOrder.Plant : MCHiveOrder.None;
     }
+
+    private sealed record SurveyWalk(EntityUid Builder, BaseSurvey Survey, Vector2i Origin, bool? Planting);
+
+    private readonly Queue<Vector2i> _frontier = new();
+    private readonly HashSet<Vector2i> _visited = [];
+    private SurveyWalk? _walk;
 
     // Read map and component state only on the simulation thread. The worker owns the resulting snapshot.
     private Vector2i SurveyBase(EntityUid builder, EntityUid hive, EntityUid grid, Vector2 position)
@@ -218,17 +228,17 @@ public sealed partial class MCHivePlanningSystem
 
             survey = new BaseSurvey(hive, grid, center, previousDepot, strategy, [], [], [], reservations);
             _bases.Add((hive, grid), survey);
-            _cycleBases.Add((hive, grid));
         }
 
         // Nearby builders share a survey. A builder on a distant weed front contributes its own cave or field.
         if (survey.Tiles.ContainsKey(origin) && survey.SurveyCoverage.Contains(origin))
             return origin;
 
-        var queue = new Queue<Vector2i>();
+        _frontier.Clear();
+        _visited.Clear();
         if (survey.Origins.Count == 0)
         {
-            queue.Enqueue(center);
+            _frontier.Enqueue(center);
         }
 
         survey.Origins.Add(origin);
@@ -244,10 +254,29 @@ public sealed partial class MCHivePlanningSystem
                 }
             }
         }
-        queue.Enqueue(origin);
-        var visited = new HashSet<Vector2i>();
-        var semiWeedable = GetPlantingMode(builder);
-        var role = Comp<XenoComponent>(builder).Role.Id;
+        _frontier.Enqueue(origin);
+        _walk = new SurveyWalk(builder, survey, origin, GetPlantingMode(builder));
+        return origin;
+    }
+
+    private void ContinueSurvey(SurveyWalk walk)
+    {
+        var (builder, survey, origin, semiWeedable) = walk;
+        var hive = survey.Hive;
+        var grid = survey.Grid;
+        var strategy = survey.Strategy;
+        var center = survey.Center;
+        if (!TryComp<MapGridComponent>(grid, out var gridComp) || TerminatingOrDeleted(grid) ||
+            !TryComp<MCHivePlanComponent>(hive, out var plan) || TerminatingOrDeleted(hive) ||
+            !TryComp<XenoComponent>(builder, out var xeno) || !HasComp<ActiveNPCComponent>(builder) ||
+            !_mobs.IsAlive(builder) || Transform(builder).GridUid != grid ||
+            (_hives.GetHive(builder)?.Owner ?? builder) != hive)
+        {
+            _walk = null;
+            return;
+        }
+
+        var role = xeno.Role;
         var now = _timing.CurTime;
         if (plan.PruneSurveyCacheAt <= now)
         {
@@ -261,15 +290,18 @@ public sealed partial class MCHivePlanningSystem
 
             plan.PruneSurveyCacheAt = now + TimeSpan.FromSeconds(3);
         }
-        while (visited.Count < strategy.TileSurveyLimit && queue.TryDequeue(out var index))
+
+        var fire = _fire.GetTiles(grid, builder);
+        var remaining = 16;
+        while (_visited.Count < strategy.TileSurveyLimit && _frontier.TryDequeue(out var index))
         {
-            if (!visited.Add(index))
+            if (!_visited.Add(index))
                 continue;
 
             if (!survey.Tiles.TryGetValue(index, out var cell))
             {
                 var key = (grid, index, semiWeedable, role);
-                if (_fire.IsNearFire(grid, index, 1))
+                if (fire is not null && MCAIFireHazardSystem.IsNearFire(fire, index, 1))
                 {
                     cell = new BaseTile(_maps.GridTileToLocal(grid, gridComp, index), false, false, false, false,
                         false, false, MCHiveOrder.None, null);
@@ -287,16 +319,19 @@ public sealed partial class MCHivePlanningSystem
                 survey.Tiles.Add(index, cell);
             }
 
-            if (!cell.Reachable && index != origin && index != center)
-                continue;
-
-            foreach (var direction in Directions)
+            if (cell.Reachable || index == origin || index == center)
             {
-                queue.Enqueue(index + direction);
+                foreach (var direction in Directions)
+                {
+                    _frontier.Enqueue(index + direction);
+                }
             }
+
+            if (--remaining == 0)
+                return;
         }
 
-        return origin;
+        _walk = null;
 
         BaseTile ReadTile(Vector2i index)
         {
@@ -322,9 +357,13 @@ public sealed partial class MCHivePlanningSystem
                     var supportsConstruction = HasComp<XenoConstructionSupportComponent>(uid);
                     if ((!supportsConstruction || HasComp<MCAIWindowComponent>(uid) || HasComp<DoorComponent>(uid)) &&
                         _demolition.CanClearConstruction(builder, uid.Value))
+                    {
                         obstacle ??= uid.Value;
+                    }
                     else
+                    {
                         permanentlyBlocked = true;
+                    }
                 }
 
                 support |= HasComp<XenoConstructionSupportComponent>(uid);
@@ -353,6 +392,7 @@ public sealed partial class MCHivePlanningSystem
         List<Site> Jobs, Dictionary<EntityCoordinates, EntityUid> Obstructions)
     {
         public readonly Dictionary<Vector2i, Dictionary<Vector2i, int>> Distances = [];
+        public readonly Dictionary<EntityCoordinates, MCHiveOrder> Pending = [];
     }
 
     internal static BaseLayout PlanBase(BaseSurvey survey, bool buildsWells, bool makesJelly)
@@ -382,7 +422,9 @@ public sealed partial class MCHivePlanningSystem
                              index != first && index != second, (index - center).LengthSquared, index.X, index.Y)))
             {
                 if (Add(index, MCHiveOrder.BuildWell) && ++wells == 2)
+                {
                     break;
+                }
             }
         }
 
@@ -391,7 +433,9 @@ public sealed partial class MCHivePlanningSystem
             foreach (var dir in Directions)
             {
                 if (AddDepot(center + dir))
+                {
                     break;
+                }
             }
         }
 
@@ -440,7 +484,9 @@ public sealed partial class MCHivePlanningSystem
             {
                 if (tiles.GetValueOrDefault(index + dir).CanPlant &&
                     Add(index + dir, MCHiveOrder.Plant, preparesWell: well))
+                {
                     break;
+                }
             }
         }
 
@@ -468,6 +514,19 @@ public sealed partial class MCHivePlanningSystem
             {
                 Add(site, MCHiveOrder.Plant, expansion: true);
             }
+        }
+
+        foreach (var (site, order) in blueprint)
+        {
+            if (order == MCHiveOrder.StockJelly)
+            {
+                layout.Pending[site] = order;
+            }
+        }
+
+        foreach (var job in jobs)
+        {
+            layout.Pending[job.Position] = job.Order;
         }
 
         return layout;

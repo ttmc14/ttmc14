@@ -1,3 +1,5 @@
+using Robust.Shared.Map;
+
 namespace Content.Server._MC.AI.Sensors.Xeno;
 
 /// <summary>
@@ -8,7 +10,7 @@ namespace Content.Server._MC.AI.Sensors.Xeno;
 public sealed partial class MCAIXenoSharedContactsComponent : Component
 {
     [ViewVariables(VVAccess.ReadWrite)]
-    internal readonly Dictionary<(EntityUid Grid, Vector2i Sector), MCAIXenoSighting> Sightings = [];
+    internal readonly Dictionary<(MapId Map, Vector2i Sector), MCAIXenoSighting> Sightings = [];
 
     [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan NextPrune;

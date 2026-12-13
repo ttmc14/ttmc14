@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.AI;
+using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Modules;
 using Content.Server._MC.AI.Planner;
 using Content.Server.Ghost.Roles.Components;
@@ -30,10 +30,7 @@ public sealed partial class MCAISystem
             RemComp<GhostRoleComponent>(entity);
         }
 
-        // Keep the saved YAML configuration independent of the expanded runtime lists.
-        entity.Comp.Goals = [.. entity.Comp.InlineGoals];
-        entity.Comp.Sensors = [.. entity.Comp.InlineSensors];
-        entity.Comp.Actions = [.. entity.Comp.InlineActions];
+        ResetModules(entity.Comp);
         foreach (var preset in entity.Comp.Presets.Values)
         {
             // Timers and action state belong to the agent, including when two castes use the same preset.

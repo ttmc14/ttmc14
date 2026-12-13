@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
@@ -10,6 +10,7 @@ public abstract class MCAISensorSystem<T> : EntitySystem where T : MCAISensor<T>
 {
     [Dependency] protected readonly MCAISystem Ai = null!;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -36,7 +37,8 @@ public abstract class MCAISensorHasComponentSystem<T, TComp> : MCAISensorSystem<
     where T : MCAISensor<T>
     where TComp : IComponent
 {
-    protected override bool? OnSensorUpdate(Entity<MCAIAgentComponent> entity, ref MCAISensorUpdate<T> args)
+    protected override bool? OnSensorUpdate(Entity<MCAIAgentComponent> entity,
+        ref MCAISensorUpdate<T> args)
     {
         return HasComp<TComp>(entity);
     }
@@ -50,18 +52,27 @@ public abstract partial class MCAISensorNearestWithComponentSystem<T, TComp> : M
     [Dependency] private readonly EntityLookupSystem _lookup = null!;
     [Dependency] private readonly TransformSystem _transform = null!;
 
+    protected virtual bool ShouldSearch(T sensor) => true;
+
     protected virtual bool IsCandidate(EntityUid agent, EntityUid candidate, T sensor) => true;
 
     protected virtual float GetPriority(EntityUid candidate, T sensor) => 0f;
 
     protected sealed override bool? OnSensorUpdate(Entity<MCAIAgentComponent> entity, ref MCAISensorUpdate<T> args)
     {
+        if (!ShouldSearch(args.Sensor))
+        {
+            args.Memory.ContainerRemove<EntityUid>(args.Sensor.OutputTargetKey);
+            return false;
+        }
+
         EntityUid? closestTarget = null;
         var closestDistance = float.MaxValue;
         var bestPriority = float.MinValue;
 
         var position = _transform.GetWorldPosition(entity);
-        foreach (var inRangeEntity in _lookup.GetEntitiesInRange<TComp>(Transform(entity).Coordinates, args.Sensor.VisionRadius, LookupFlags.Uncontained))
+        foreach (var inRangeEntity in _lookup.GetEntitiesInRange<TComp>(Transform(entity).Coordinates,
+                     args.Sensor.VisionRadius, LookupFlags.Uncontained))
         {
             if (Ai.RecentlyUnreachable(entity, inRangeEntity.Owner))
                 continue;

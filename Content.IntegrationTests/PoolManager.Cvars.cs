@@ -68,6 +68,8 @@ public static partial class PoolManager
 
     private static void SetDefaultCVars(RobustIntegrationTest.IntegrationOptions options, PoolSettings settings)
     {
+        // Both instances must know the test map before the server validates its initial map CVar.
+        options.ExtraPrototypes = EmptyMap;
         options.CVarOverrides[CCVars.GameMap.Name] = settings.Map;
         foreach (var (cvar, value) in TestCvars)
         {

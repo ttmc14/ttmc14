@@ -1,5 +1,6 @@
 - type: entity
-  parent: MCAIXenoSurvival
+  abstract: true
+  parent: MCAIXenoSafety
   id: MCAIXenoChimeraClone
   components:
   - type: InputMover

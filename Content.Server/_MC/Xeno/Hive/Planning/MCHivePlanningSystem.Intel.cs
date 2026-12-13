@@ -1,5 +1,3 @@
-using System.Numerics;
-using Content.Shared.Mobs.Components;
 using Robust.Shared.Map;
 
 namespace Content.Server._MC.Xeno.Hive.Planning;
@@ -28,14 +26,6 @@ public sealed partial class MCHivePlanningSystem
                 }
             }
 
-            foreach (var (target, seen) in intel.ObservedObjectives)
-            {
-                if (TerminatingOrDeleted(target) || seen.ObservedAt + ContactLifetime <= now)
-                {
-                    intel.ObservedObjectives.Remove(target);
-                }
-            }
-
             foreach (var (agent, assignment) in intel.Responses)
             {
                 if (assignment.Expires <= now)
@@ -48,7 +38,6 @@ public sealed partial class MCHivePlanningSystem
         }
 
         GetOrAddSector(intel, position).VisitedAt = now;
-        ReportReconTargets(intel, reporter, position, now);
         if (contact is not { } sighting)
             return;
 
@@ -57,36 +46,6 @@ public sealed partial class MCHivePlanningSystem
         sector.Reporter = reporter;
         sector.EnemyCount = enemyCount;
         sector.ObservedAt = now;
-    }
-
-    private void ReportReconTargets(MCHiveIntelComponent intel, EntityUid reporter, EntityCoordinates position,
-        TimeSpan now)
-    {
-        GetObjectives(position.EntityId);
-        var index = Comp<MCHiveObjectiveComponent>(position.EntityId);
-        foreach (var target in index.ObservableTargets)
-        {
-            if (TerminatingOrDeleted(target) || Transform(target).GridUid != position.EntityId)
-                continue;
-
-            var coordinates = _transform.WithEntityId(Transform(target).Coordinates, position.EntityId);
-            if (Vector2.DistanceSquared(position.Position, coordinates.Position) > 196f ||
-                !_ai.InReach(reporter, target, 14f))
-                continue;
-
-            EntityUid? carrier = null;
-            for (var parent = Transform(target).ParentUid; parent.IsValid() && parent != position.EntityId;
-                 parent = Transform(parent).ParentUid)
-            {
-                if (HasComp<MobStateComponent>(parent))
-                {
-                    carrier = parent;
-                    break;
-                }
-            }
-
-            intel.ObservedObjectives[target] = new MCHiveReconSighting(coordinates, carrier, reporter, now);
-        }
     }
 
     internal void ReportHazard(EntityUid reporter, EntityCoordinates position, TimeSpan lifetime)

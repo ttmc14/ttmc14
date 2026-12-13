@@ -140,6 +140,20 @@ public sealed class MCXenoPlasmaSystem : EntitySystem
             : component.MaxPlasma;
     }
 
+    /// <summary>
+    /// Checks the plasma regeneration cap for this caste on weeds.
+    /// </summary>
+    /// <returns>The reachable plasma level, or zero if this caste cannot regenerate on weeds.</returns>
+    public float GetWeedRegenLimit(EntityUid uid)
+    {
+        if (!_query.TryComp(uid, out var plasma) || plasma.PlasmaRegenOnWeeds <= 0)
+            return 0;
+
+        return plasma.PlasmaRegenLimit < 0
+            ? plasma.MaxPlasma
+            : Math.Min(plasma.MaxPlasma, plasma.PlasmaRegenLimit);
+    }
+
     public float GetPlasmaNormalized(EntityUid uid)
     {
         if (!_query.TryComp(uid, out var component))

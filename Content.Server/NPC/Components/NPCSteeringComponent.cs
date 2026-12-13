@@ -1,6 +1,8 @@
 using System.Numerics;
 using System.Threading;
+using Content.Server.NPC.HTN.PrimitiveTasks.Operators;
 using Content.Server.NPC.Pathfinding;
+using Content.Server.NPC.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.NPC;
 using Content.Shared.Physics;
@@ -13,6 +15,8 @@ namespace Content.Server.NPC.Components;
 /// Added to NPCs that are moving.
 /// </summary>
 [RegisterComponent, AutoGenerateComponentPause]
+[Access(typeof(NPCSteeringSystem), typeof(NPCJukeSystem), typeof(NPCCombatSystem), typeof(MoveToOperator),
+    Other = AccessPermissions.ReadExecute)]
 public sealed partial class NPCSteeringComponent : Component
 {
     #region Context Steering
@@ -20,7 +24,7 @@ public sealed partial class NPCSteeringComponent : Component
     /// <summary>
     /// Used to override seeking behavior for context steering.
     /// </summary>
-    [ViewVariables]
+    [ViewVariables(VVAccess.ReadWrite)]
     public bool CanSeek = true;
 
     /// <summary>
@@ -36,6 +40,7 @@ public sealed partial class NPCSteeringComponent : Component
     public float[] Danger = new float[SharedNPCSteeringSystem.InterestDirections];
 
     // TODO: Update radius, also danger points debug only
+    [ViewVariables(VVAccess.ReadWrite)]
     public readonly List<Vector2> DangerPoints = new();
 
     #endregion
@@ -74,7 +79,7 @@ public sealed partial class NPCSteeringComponent : Component
     /// <summary>
     /// Have we currently requested a path.
     /// </summary>
-    [ViewVariables]
+    [ViewVariables(VVAccess.ReadWrite)]
     public bool Pathfind => PathfindToken != null;
 
     /// <summary>
@@ -92,27 +97,32 @@ public sealed partial class NPCSteeringComponent : Component
     [DataField("lineOfSightTimeRequired")]
     public float LineOfSightTimeRequired = 0.5f;
 
-    [ViewVariables] public CancellationTokenSource? PathfindToken = null;
+    [ViewVariables(VVAccess.ReadWrite)]
+    public CancellationTokenSource? PathfindToken = null;
 
     /// <summary>
     /// Current path we're following to our coordinates.
     /// </summary>
-    [ViewVariables] public Queue<PathPoly> CurrentPath = new();
+    [ViewVariables(VVAccess.ReadWrite)]
+    public Queue<PathPoly> CurrentPath = new();
 
     /// <summary>
     /// End target that we're trying to move to.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)] public EntityCoordinates Coordinates;
+    [ViewVariables(VVAccess.ReadWrite)]
+    public EntityCoordinates Coordinates;
 
     /// <summary>
     /// How close are we trying to get to the coordinates before being considered in range.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)] public float Range = 0.2f;
+    [ViewVariables(VVAccess.ReadWrite)]
+    public float Range = 0.2f;
 
     /// <summary>
     /// How far does the last node in the path need to be before considering re-pathfinding.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)] public float RepathRange = 1.5f;
+    [ViewVariables(VVAccess.ReadWrite)]
+    public float RepathRange = 1.5f;
 
     /// <summary>
     /// Collision layers that must be clear before stopping within range of the destination.
@@ -150,11 +160,14 @@ public sealed partial class NPCSteeringComponent : Component
     /// <summary>
     /// How many times we've failed to pathfind. Once this hits the limit we'll stop steering.
     /// </summary>
-    [ViewVariables] public int FailedPathCount;
+    [ViewVariables(VVAccess.ReadWrite)]
+    public int FailedPathCount;
 
-    [ViewVariables] public SteeringStatus Status = SteeringStatus.Moving;
+    [ViewVariables(VVAccess.ReadWrite)]
+    public SteeringStatus Status = SteeringStatus.Moving;
 
-    [ViewVariables(VVAccess.ReadWrite)] public PathFlags Flags = PathFlags.None;
+    [ViewVariables(VVAccess.ReadWrite)]
+    public PathFlags Flags = PathFlags.None;
 
     /// <summary>
     /// If the NPC is using a do_after to clear an obstacle.

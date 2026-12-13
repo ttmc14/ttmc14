@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Actions;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Damage;
 using Content.Shared.Mobs;
@@ -37,8 +37,7 @@ public abstract class MCSharedXenoRewindSystem : EntitySystem
             return;
 
         var target = args.Target;
-        var distance = (Transform(entity).Coordinates - Transform(target).Coordinates).Position.LengthSquared();
-        if (distance > entity.Comp.Range * entity.Comp.Range)
+        if (!_transform.InRange(Transform(entity).Coordinates, Transform(target).Coordinates, entity.Comp.Range))
             return;
 
         if (!HasComp<MobStateComponent>(target))

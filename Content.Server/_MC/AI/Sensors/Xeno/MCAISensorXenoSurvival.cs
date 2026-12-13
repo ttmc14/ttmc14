@@ -6,6 +6,7 @@ using Content.Shared._MC.AI.Modules;
 using Content.Shared._MC.Xeno.Heal;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._MC.Xeno.Plasma.Systems;
+using Content.Shared._MC.Xeno.Spit;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Map;
@@ -22,6 +23,15 @@ public sealed partial class MCAISensorXenoSurvival : MCAISensor<MCAISensorXenoSu
     public bool WithdrawWhenThreatened;
 
     [DataField]
+    public bool Skirmisher;
+
+    [DataField]
+    public bool EngageGroupsWhenHealthy;
+
+    [DataField]
+    public bool PreferCombatOverPlasmaRecovery;
+
+    [DataField]
     public float WithdrawHealth = 0.45f;
 
     [DataField]
@@ -35,6 +45,7 @@ public sealed partial class MCAISensorXenoSurvival : MCAISensor<MCAISensorXenoSu
 
 public sealed class MCAISensorXenoSurvivalSystem : MCAISensorSystem<MCAISensorXenoSurvival>
 {
+    private const string PlasmaSearchAfter = "PlasmaSearchAfter";
     internal const string RetreatSite = "RetreatSite";
     internal const string RecoverySite = "RecoverySite";
     internal const string RetreatSiteFound = "RetreatSiteFound";
@@ -78,22 +89,53 @@ public sealed class MCAISensorXenoSurvivalSystem : MCAISensorSystem<MCAISensorXe
             memory.StateHas("HealthRecovery") || wasRetreating ? args.Sensor.RecoveredHealth :
                 args.Sensor.SeekRecoveryHealth);
         var plasmaThreshold = memory.StateHas("PlasmaRecovery") ? 0.85f : 0.25f;
-        var depleted = !larva && _plasma.GetPlasmaNormalized(entity) < plasmaThreshold;
+        var depleted = !larva && _plasma.GetPlasmaNormalized(entity) < plasmaThreshold &&
+                       _plasma.GetPlasma(entity) < _plasma.GetWeedRegenLimit(entity);
         memory.StateSet("HealthRecovery", wounded);
         memory.StateSet("PlasmaRecovery", depleted);
 
         var previous = GetDestination(entity, wasRetreating ? RetreatSite : RecoverySite, grid);
-        var leaving = wasRetreating && previous is { } old &&
+        var engage = args.Sensor.EngageGroupsWhenHealthy && !wounded && contacts.Count > 0;
+        var leaving = !engage && wasRetreating && previous is { } old &&
                       Vector2.DistanceSquared(old.Position, location.Position) > 0.16f;
         var critical = _health.CheckHealthThreshold(entity, args.Sensor.WithdrawHealth);
-        var surrounded = threatened && Outnumbered(entity, location, contacts);
+        var surrounded = !engage && Outnumbered(entity, location, contacts);
+        var isolated = contacts.Count == 1 && !contacts[0].Stationary;
+        memory.StateSet("IsolatedEnemy", isolated);
         var retreat = threatened && (larva || args.Sensor.WithdrawWhenThreatened ||
+            args.Sensor.Skirmisher && (!isolated || wounded) ||
             wounded && (wasRetreating || critical) || surrounded);
+        if (!depleted)
+        {
+            memory.ContainerRemove<TimeSpan>(PlasmaSearchAfter);
+        }
+
+        if (depleted && threatened && !retreat && !args.Sensor.PreferCombatOverPlasmaRecovery)
+        {
+            var site = wasRetreating ? null : previous;
+            if (site is null || !_shelter.IsSafeRecoverySite(entity, site.Value, contacts, danger))
+            {
+                ClearSite(memory, false);
+                site = FindPlasmaSite(entity, location, contacts, danger);
+            }
+
+            if (site is { } destination)
+            {
+                ClearSite(memory, true);
+                SetIntent(memory, false, true, AtShelter(entity, location, destination));
+                return true;
+            }
+
+            // A ranged xeno with no affordable shot should disengage even without nearby weeds.
+            retreat = args.Sensor.Skirmisher || TryComp<MCXenoSpitComponent>(entity, out var spit) &&
+                      spit.Enabled && !_plasma.HasPlasma(entity, spit.PlasmaCost.Float());
+        }
+
         if (retreat || leaving)
         {
             ClearSite(memory, false);
             var refuge = wasRetreating ? previous : null;
-            if (retreat && ShouldFindSaferSite(memory, location, refuge, danger))
+            if (ShouldFindSaferSite(entity, memory, location, refuge, danger))
             {
                 memory.StateSet(RetreatSiteFound, false);
             }
@@ -106,9 +148,11 @@ public sealed class MCAISensorXenoSurvivalSystem : MCAISensorSystem<MCAISensorXe
         {
             ClearSite(memory, true);
             var refuge = wasRetreating ? null : previous;
-            if (ShouldFindSaferSite(memory, location, refuge, danger))
+            if (refuge is not { } site || !_shelter.IsShelter(entity, site) ||
+                ShouldFindSaferSite(entity, memory, location, refuge, danger))
             {
-                memory.StateSet(RecoverySiteFound, false);
+                ClearSite(memory, false);
+                refuge = null;
             }
 
             SetIntent(memory, false, true, AtShelter(entity, location, refuge));
@@ -123,16 +167,36 @@ public sealed class MCAISensorXenoSurvivalSystem : MCAISensorSystem<MCAISensorXe
         return threatened;
     }
 
+    private EntityCoordinates? FindPlasmaSite(Entity<MCAIAgentComponent> entity, EntityCoordinates location,
+        IReadOnlyList<MCAIXenoContact> contacts, EntityCoordinates? danger)
+    {
+        var memory = entity.Comp.Memory;
+        if (memory.ContainerTryGet<TimeSpan>(PlasmaSearchAfter, out var retry) && retry > _timing.CurTime)
+            return null;
+
+        var site = _shelter.FindSite(entity, location, contacts, danger, null, retreat: false);
+        if (site is not { } destination)
+        {
+            memory.ContainerSet(PlasmaSearchAfter, _timing.CurTime + TimeSpan.FromSeconds(2));
+            return null;
+        }
+
+        memory.ContainerRemove<TimeSpan>(PlasmaSearchAfter);
+        memory.ContainerSet(RecoverySite, destination);
+        memory.StateSet(RecoverySiteFound, true);
+        return destination;
+    }
+
     private bool AtShelter(EntityUid entity, EntityCoordinates location, EntityCoordinates? refuge)
     {
         return refuge is { } site && Vector2.DistanceSquared(site.Position, location.Position) <= 0.16f &&
                _shelter.IsShelter(entity, location);
     }
 
-    private bool ShouldFindSaferSite(MCAIMemory memory, EntityCoordinates location,
+    private bool ShouldFindSaferSite(EntityUid uid, MCAIMemory memory, EntityCoordinates location,
         EntityCoordinates? previous, EntityCoordinates? danger)
     {
-        if (previous is null || !_shelter.IsSafeForMovement(previous.Value))
+        if (previous is null || !_shelter.IsSafeForMovement(uid, previous.Value))
             return true;
 
         if (danger is not { } threat || memory.ContainerTryGet<TimeSpan>(ShelterCheckedUntil, out var until) &&
@@ -183,7 +247,9 @@ public sealed class MCAISensorXenoSurvivalSystem : MCAISensorSystem<MCAISensorXe
         foreach (var contact in contacts)
         {
             if (Vector2.DistanceSquared(location.Position, contact.Coordinates.Position) <= 49f)
+            {
                 threats++;
+            }
         }
 
         if (threats <= 2)
@@ -198,5 +264,4 @@ public sealed class MCAISensorXenoSurvivalSystem : MCAISensorSystem<MCAISensorXe
 
         return true;
     }
-
 }

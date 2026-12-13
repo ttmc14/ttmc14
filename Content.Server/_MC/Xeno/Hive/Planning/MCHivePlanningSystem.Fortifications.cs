@@ -99,7 +99,9 @@ public sealed partial class MCHivePlanningSystem
             var normal = FortificationAxes.FirstOrDefault(axis =>
                 tiles.GetValueOrDefault(index - axis).Reachable || tiles.GetValueOrDefault(index + axis).Reachable);
             if (normal != Vector2i.Zero)
+            {
                 yield return new Fortification([index], null, normal);
+            }
         }
 
         // Cover the sides of the core while keeping its four direct approaches and the well sites free.
@@ -108,7 +110,9 @@ public sealed partial class MCHivePlanningSystem
             var index = survey.Center + offset;
             if (CanFortify(tiles.GetValueOrDefault(index)) && !passages.Contains(index) &&
                 FortificationAxes.All(axis => HasThroughPassage(tiles, index, axis)))
+            {
                 yield return new Fortification([index], null, new Vector2i(0, 1));
+            }
         }
 
         bool IsColonized(Vector2i index) => tiles[index].Weeds ||

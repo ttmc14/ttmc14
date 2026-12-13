@@ -9,10 +9,81 @@
           Enemy: true
         range: 4
 
+# Override the engagement slot on ranged castes so unavailable attacks never trigger a melee chase.
 - type: mcAIPreset
-  id: MCXenoRangedSpit
+  id: MCXenoMeleeChase
+  modules:
+    actions:
+      chase: !type:MCAIActionMoveToTarget
+        targetKey: hostile
+        breakBarricades: true
+        preconditions:
+          Enemy: true
+          Resting: false
+        effects:
+          EnemyInRange: true
+
+- type: mcAIPreset
+  id: MCXenoBuilderChase
+  parent: MCXenoMeleeChase
+  modules:
+    actions:
+      chase: !type:MCAIActionMoveToTarget
+        cost: 0.5
+
+- type: mcAIPreset
+  id: MCXenoSupportApproach
   modules:
     goals:
+      approach:
+        desiredState:
+          SupportRange: true
+        preconditions:
+          Enemy: true
+          Retreat: false
+        priority: 29
+    actions:
+      approach: !type:MCAIActionMoveToTarget
+        targetKey: hostile
+        range: 5.5
+        avoidBreaching: true
+        preconditions:
+          Enemy: true
+          Resting: false
+          Retreat: false
+        effects:
+          SupportRange: true
+
+- type: mcAIPreset
+  id: MCXenoSentinelEngagement
+  parent: MCXenoRangedSpit
+  modules:
+    goals:
+      counter:
+        desiredState:
+          Countered: true
+        preconditions:
+          Enemy: true
+          EnemyInRange: true
+          Retreat: false
+          Recover: false
+        priority: 50
+    sensors:
+      position: !type:MCAISensorXenoCombatPosition
+        minimumDistance: 5.5
+
+- type: mcAIPreset
+  id: MCXenoRangedSpit
+  parent: MCXenoRangedPosition
+  modules:
+    goals:
+      approach:
+        desiredState:
+          SpitRange: true
+        preconditions:
+          Enemy: true
+          Retreat: false
+        priority: 29
       selectSpit:
         desiredState:
           SelectSpit: true
@@ -27,6 +98,19 @@
           Enemy: true
         range: 7
     actions:
+      reposition: !type:MCAIActionMoveToTarget
+        spitTargetKey: hostile
+      approach: !type:MCAIActionMoveToTarget
+        targetKey: hostile
+        spitTargetKey: hostile
+        range: 6.5
+        avoidBreaching: true
+        preconditions:
+          Enemy: true
+          Resting: false
+          Retreat: false
+        effects:
+          SpitRange: true
       spit: !type:MCAIActionSpit
         targetKey: hostile
         preconditions:
@@ -84,6 +168,17 @@
           Retreat: false
         priority: 96
         interruptsAction: true
+      clearFlames:
+        desiredState:
+          NearFire: false
+        preconditions:
+          FireExitAvailable: true
+          NearFire: true
+          OnFire: true
+          OnFireTile: false
+          FireJellyUsable: false
+        priority: 141
+        interruptsAction: true
       useJelly:
         desiredState:
           JellyApplied: true
@@ -102,6 +197,16 @@
           OnFireTile: false
           Retreat: false
         priority: 97
+      takeFloorJelly:
+        desiredState:
+          JellyApplied: true
+        preconditions:
+          FireJellyUsable: true
+          OnFireTile: false
+          Retreat: false
+          EnemyInRange: false
+          Resting: false
+        priority: 49
       extinguish:
         desiredState:
           OnFire: false
@@ -130,6 +235,7 @@
         targetKey: FireJelly
         preconditions:
           FireJellyUsable: true
+          OnFireTile: false
         effects:
           JellyApplied: true
       extinguish: !type:MCAIActionResistFire
@@ -138,6 +244,15 @@
           OnFireTile: false
         effects:
           OnFire: false
+
+# Keep builders from consuming the supplies they just put down while the hive is safe.
+- type: mcAIPreset
+  id: MCXenoStockistFireResponse
+  parent: MCXenoFireResponse
+  modules:
+    sensors:
+      fire: !type:MCAISensorXenoFire
+        reserveJelly: true
 
 - type: mcAIPreset
   id: MCXenoDemolition
@@ -263,13 +378,30 @@
         conditionKey: Threatened
 
 - type: mcAIPreset
+  id: MCXenoAssaultSurvivalSenses
+  parent: MCXenoSurvivalSenses
+  modules:
+    sensors:
+      survival: !type:MCAISensorXenoSurvival
+        conditionKey: Threatened
+        engageGroupsWhenHealthy: true
+
+- type: mcAIPreset
   id: MCXenoScoutSurvivalSenses
   parent: MCXenoSurvivalSenses
   modules:
     sensors:
       survival: !type:MCAISensorXenoSurvival
         conditionKey: Threatened
-        withdrawWhenThreatened: true
+        skirmisher: true
+
+- type: mcAIPreset
+  id: MCXenoDefenderSurvivalSenses
+  parent: MCXenoSurvivalSenses
+  modules:
+    sensors:
+      survival: !type:MCAISensorXenoSurvival
+        preferCombatOverPlasmaRecovery: true
 
 - type: mcAIPreset
   id: MCXenoPatrol
@@ -448,8 +580,7 @@
         preconditions:
           AtShelter: true
           GrenadeDanger: false
-          Enemy: false
-          Threatened: false
+          Retreat: false
           NearFire: false
         priority: 120
       getUpToFight:
@@ -458,6 +589,7 @@
         preconditions:
           Resting: true
           Enemy: true
+          Recover: false
         priority: 125
         interruptsAction: true
       wake:
@@ -485,8 +617,7 @@
         preconditions:
           AtShelter: true
           GrenadeDanger: false
-          Enemy: false
-          Threatened: false
+          Retreat: false
           NearFire: false
           Resting: false
         effects:
@@ -505,6 +636,7 @@
         preconditions:
           Enemy: true
           Resting: true
+          Recover: false
         effects:
           Resting: false
       standUpForFire: !type:MCAIActionUse
@@ -533,6 +665,7 @@
           RallyComplete: true
         preconditions:
           Rally: true
+          EnemyInRange: false
         priority: 48
     sensors:
       regroup: !type:MCAISensorXenoRally
@@ -546,6 +679,17 @@
           Rally: true
         effects:
           RallyComplete: true
+
+- type: mcAIPreset
+  id: MCXenoDefenderRally
+  parent: MCXenoRally
+  modules:
+    goals:
+      rally:
+        preconditions:
+          Rally: true
+          EnemyInRange: false
+          Enemy: false
 
 - type: mcAIPreset
   id: MCXenoRetreat
@@ -586,8 +730,9 @@
           Recovered: true
         preconditions:
           Recover: true
-          AtShelter: false
+          Resting: false
         priority: 80
+        interruptsAction: true
     actions:
       chooseShelter: !type:MCAIActionFindShelter
         preconditions:
@@ -598,6 +743,7 @@
         targetKey: RecoverySite
         range: 0.3
         holdPosition: true
+        avoidBreaching: true
         preconditions:
           Recover: true
           RecoverySiteFound: true
@@ -620,3 +766,61 @@
     actions:
       withdraw: !type:MCAIActionMoveToTarget
         spitTargetKey: hostile
+
+- type: mcAIPreset
+  id: MCXenoFireAid
+  modules:
+    goals:
+      extinguishNearby:
+        desiredState:
+          FireSuppressed: true
+        preconditions:
+          FireSupport: true
+          OnFire: false
+          OnFireTile: false
+          Retreat: false
+        priority: 98
+    sensors:
+      fireSupport: !type:MCAISensorXenoFireSupport
+        conditionKey: FireSupport
+        targetKey: FireSupportSite
+
+- type: mcAIPreset
+  id: MCXenoRangedPosition
+  modules:
+    goals:
+      space:
+        desiredState:
+          SpitPositionReached: true
+        preconditions:
+          Enemy: true
+          HasSpitPosition: true
+          Retreat: false
+        priority: 47
+    sensors:
+      position: !type:MCAISensorXenoCombatPosition
+        conditionKey: HasSpitPosition
+        destinationKey: SpitPosition
+        filter:
+          Enemy: true
+    actions:
+      reposition: !type:MCAIActionMoveToTarget
+        targetKey: SpitPosition
+        range: 0.25
+        avoidBreaching: true
+        preconditions:
+          HasSpitPosition: true
+          Resting: false
+        effects:
+          SpitPositionReached: true
+
+- type: mcAIPreset
+  id: MCXenoSupportRange
+  modules:
+    sensors:
+      abilityRange: !type:MCAISensorRangeToTarget
+        targetKey: hostile
+        conditionKey: SupportRange
+        range: 6
+        filter:
+          Enemy: true

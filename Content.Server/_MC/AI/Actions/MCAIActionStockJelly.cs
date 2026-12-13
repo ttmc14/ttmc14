@@ -3,7 +3,9 @@ using Content.Shared._MC.AI.Modules;
 using Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly.Components;
 using Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly.Events;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
+using Content.Shared._MC.Xeno.Plasma.Systems;
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
@@ -20,6 +22,7 @@ public sealed partial class MCAIActionStockJelly : MCAIAction<MCAIActionStockJel
 
 public sealed class MCAIActionStockJellySystem : MCAIActionSystem<MCAIActionStockJelly>
 {
+    [Dependency] private readonly MCXenoPlasmaSystem _plasma = null!;
     [Dependency] private readonly ActionBlockerSystem _blocker = null!;
     [Dependency] private readonly MCSharedXenoHiveSystem _hives = null!;
     [Dependency] private readonly SharedHandsSystem _hands = null!;
@@ -59,13 +62,45 @@ public sealed class MCAIActionStockJellySystem : MCAIActionSystem<MCAIActionStoc
             destination = site;
         }
 
-        if (_hands.GetActiveItem(entity.Owner) is null && GetAbility(entity.Owner) is { } ability)
-        {
-            _actions.PerformAction(entity.Owner, ability, predicted: false);
-        }
+        TryCreate(entity);
 
         return _hands.GetActiveItem(entity.Owner) is { } held && HasComp<MCXenoResinJellyComponent>(held) &&
                _hands.TryDrop(entity.Owner, held, destination) ? MCAIActionStatus.Finished : MCAIActionStatus.Failed;
+    }
+
+    internal bool CanProduceForRescue(Entity<MCAIAgentComponent> agent)
+    {
+        if (_hands.GetActiveItem(agent.Owner) is not null || _hands.GetActiveHand(agent.Owner) is null ||
+            GetAbility(agent) is not { } create)
+            return false;
+
+        // A cancelled heal temporarily clears HealReady while the agent waits to retry.
+        if (!agent.Comp.Memory.StateHas("WoundedAlly") ||
+            !TryComp<XenoActionPlasmaComponent>(create, out var cost))
+            return true;
+
+        foreach (var action in agent.Comp.Actions)
+        {
+            if (action is not MCAIActionUse use || !use.Effects.GetValueOrDefault("HealAlly"))
+                continue;
+
+            foreach (var button in _actions.GetActions(agent.Owner))
+            {
+                if (button.Comp.Cooldown is null && MetaData(button).EntityPrototype?.ID == use.ActionPrototype.Id &&
+                    TryComp<XenoActionPlasmaComponent>(button, out var heal) && _plasma.HasPlasma(agent, heal.Cost))
+                    return _plasma.HasPlasma(agent, cost.Cost + heal.Cost);
+            }
+        }
+
+        return true;
+    }
+
+    internal void TryCreate(EntityUid uid)
+    {
+        if (_hands.GetActiveItem(uid) is null && GetAbility(uid) is { } ability)
+        {
+            _actions.PerformAction(uid, ability, predicted: false);
+        }
     }
 
     private Entity<ActionComponent>? GetAbility(EntityUid uid)

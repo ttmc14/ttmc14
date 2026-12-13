@@ -5,16 +5,9 @@
   components:
   - type: MCAIAgent
     presets:
-      spit: MCXenoRangedSpit
+      engagement: MCXenoRangedSpit
       retreat: MCXenoScorpionRetreat
     goals:
-    - desiredState:
-        SpitPositionReached: true
-      preconditions:
-        Enemy: true
-        HasSpitPosition: true
-        Retreat: false
-      priority: 34
     - desiredState:
         EnemyDead: true
       preconditions:
@@ -29,6 +22,8 @@
       priority: 20
     - desiredState:
         Explore: true
+      preconditions:
+        Enemy: false
       priority: 1
     sensors:
     - !type:MCAISensorNearestHostile
@@ -37,11 +32,6 @@
     - !type:MCAISensorTargetDead
       conditionKey: EnemyDead
       targetKey: hostile
-    - !type:MCAISensorXenoCombatPosition
-      conditionKey: HasSpitPosition
-      destinationKey: SpitPosition
-      filter:
-        Enemy: true
     - !type:MCAISensorNearestGun
       conditionKey: WeaponGun
       outputTargetKey: weaponGun
@@ -62,25 +52,6 @@
       toggled: true
       effects:
         SelectSpit: true
-    - !type:MCAIActionMoveToTarget
-      targetKey: SpitPosition
-      spitTargetKey: hostile
-      range: 0.25
-      avoidBreaching: true
-      preconditions:
-        HasSpitPosition: true
-        Resting: false
-      effects:
-        SpitPositionReached: true
-    - !type:MCAIActionMoveToTarget
-      targetKey: hostile
-      spitTargetKey: hostile
-      range: 5.5
-      preconditions:
-        Enemy: true
-        Resting: false
-      effects:
-        SpitRange: true
     - !type:MCAIActionMoveToTarget
       targetKey: weaponGun
       preconditions:

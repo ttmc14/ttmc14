@@ -89,7 +89,12 @@ public sealed class MCAIPlannerTest
             var goal = new Dictionary<string, bool> { [$"done{i}"] = true };
             var expensive = new MCAIActionMeleeAttack { Cost = 0.9f, Effects = goal };
             var prepare = new MCAIActionMeleeAttack { Cost = 0.2f, Effects = { ["fact64"] = true } };
-            var finish = new MCAIActionMeleeAttack { Cost = 0.1f, Preconditions = { ["fact64"] = true }, Effects = goal };
+            var finish = new MCAIActionMeleeAttack
+            {
+                Cost = 0.1f,
+                Preconditions = { ["fact64"] = true },
+                Effects = goal,
+            };
             var actions = Enumerable.Range(0, 65).Select<int, MCAIActionInternal>(bit =>
                 new MCAIActionMeleeAttack { Effects = { [$"unused{bit}"] = true } }).ToList();
             actions.AddRange([expensive, finish, prepare]);

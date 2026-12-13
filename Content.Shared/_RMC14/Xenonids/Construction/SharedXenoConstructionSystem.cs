@@ -554,7 +554,9 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
         }
 
         if (effect != null && _net.IsServer)
+        {
             QueueDel(effect);
+        }
     }
 
     private void CancelOrderConstructionTargeting(Entity<XenoConstructionComponent> xeno)

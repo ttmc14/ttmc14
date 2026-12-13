@@ -48,7 +48,9 @@ public sealed partial class MCAISystem
     {
         _toRemove.Remove(uid);
         if (!_activeIndices.ContainsKey(uid))
+        {
             _toAdd.Add(uid);
+        }
     }
 
     private void AgentActiveListRemove(EntityUid uid)

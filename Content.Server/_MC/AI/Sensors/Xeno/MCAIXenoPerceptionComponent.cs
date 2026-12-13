@@ -35,4 +35,4 @@ public sealed partial class MCAIXenoPerceptionComponent : Component
     public EntityUid? DangerSource;
 }
 
-internal readonly record struct MCAIXenoContact(EntityUid Target, EntityCoordinates Coordinates);
+internal readonly record struct MCAIXenoContact(EntityUid Target, EntityCoordinates Coordinates, bool Stationary);

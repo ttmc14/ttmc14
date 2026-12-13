@@ -36,9 +36,13 @@ public sealed class MCAISensorHiveOrderSystem : MCAISensorSystem<MCAISensorHiveO
         {
             memory.ContainerRemove<EntityCoordinates>(sensor.DestinationKey);
             if (sensor.WorkPositionKey is { } missingWork)
+            {
                 memory.ContainerRemove<EntityCoordinates>(missingWork);
+            }
             if (sensor.InRangeKey is { } missing)
+            {
                 memory.StateSet(missing, false);
+            }
 
             return false;
         }
@@ -46,7 +50,9 @@ public sealed class MCAISensorHiveOrderSystem : MCAISensorSystem<MCAISensorHiveO
         memory.ContainerSet(sensor.DestinationKey, member.Destination);
         var work = member.WorkPosition ?? member.Destination;
         if (sensor.WorkPositionKey is { } workKey)
+        {
             memory.ContainerSet(workKey, work);
+        }
         if (sensor.InRangeKey is { } key)
         {
             memory.StateSet(key, Ai.IsOnWorkTile(entity, work));

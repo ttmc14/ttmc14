@@ -4,6 +4,10 @@ using Content.Server._MC.AI;
 using Content.Server._MC.AI.Sensors.Xeno;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Entrenching;
+using Content.Shared._RMC14.Xenonids.Construction.ResinWhisper;
+using Content.Shared._RMC14.Xenonids.Weeds;
+using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
@@ -15,7 +19,7 @@ namespace Content.Server._MC.Xeno.Hive.Planning;
 public sealed partial class MCXenoShelterSystem
 {
     private const float RetreatClearance = 18f;
-    private const float RecoveryClearance = 12f;
+    private const float RecoveryClearance = 11f;
     private const int SearchTileLimit = 768;
     private const CollisionGroup CoverMask = CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
     private static readonly Vector2i[] Neighbors = [new(1, 0), new(-1, 0), new(0, 1), new(0, -1)];
@@ -24,37 +28,26 @@ public sealed partial class MCXenoShelterSystem
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
     [Dependency] private readonly TurfSystem _turf = null!;
+    [Dependency] private readonly SharedDoorSystem _doors = null!;
     [Dependency] private readonly MCAISystem _ai = null!;
     [Dependency] private readonly MCAIFireHazardSystem _fire = null!;
     [Dependency] private readonly MCSharedXenoHiveSystem _hives = null!;
     [Dependency] private readonly MCHivePlanningSystem _planning = null!;
 
-    internal bool IsSafeForMovement(EntityCoordinates site)
+    internal bool IsSafeForMovement(EntityUid uid, EntityCoordinates site)
     {
         return TryComp<MapGridComponent>(site.EntityId, out var grid) &&
-            !_fire.IsNearFire(site.EntityId, _maps.TileIndicesFor(site.EntityId, grid, site), 0);
-    }
-
-    internal EntityCoordinates? FindRecoverySite(EntityUid uid, EntityCoordinates current,
-        IReadOnlyList<MCAIXenoContact> enemies, EntityCoordinates? danger, EntityCoordinates? previous)
-    {
-        return FindSite(uid, current, enemies, danger, previous, recovery: true);
-    }
-
-    internal EntityCoordinates? FindEscapeSite(EntityUid uid, EntityCoordinates current,
-        IReadOnlyList<MCAIXenoContact> enemies, EntityCoordinates? danger, EntityCoordinates? previous)
-    {
-        return FindSite(uid, current, enemies, danger, previous, recovery: false);
+            !_fire.IsNearFire(uid, site.EntityId, _maps.TileIndicesFor(site.EntityId, grid, site), 0);
     }
 
     internal EntityCoordinates? FindFireExit(EntityUid uid, EntityCoordinates current, bool onFireTile)
     {
-        if (_fire.GetTiles(current.EntityId) is not { } fire ||
+        if (_fire.GetTiles(current.EntityId, uid) is not { } fire ||
             !TryComp<MapGridComponent>(current.EntityId, out var grid))
             return null;
 
         var origin = _maps.TileIndicesFor(current.EntityId, grid, current);
-        foreach (var (tile, site, _) in Walk(current, grid, fire, _ => 0f, onFireTile, 96))
+        foreach (var (tile, site, _) in Walk(uid, current, grid, fire, _ => 0f, onFireTile, 96))
         {
             if (tile != origin && !MCAIFireHazardSystem.IsNearFire(fire, tile, onFireTile ? 0 : 1) &&
                 !_ai.RecentlyUnreachable(uid, site))
@@ -64,27 +57,41 @@ public sealed partial class MCXenoShelterSystem
         return null;
     }
 
-    private EntityCoordinates? FindSite(EntityUid uid, EntityCoordinates current,
-        IReadOnlyList<MCAIXenoContact> enemies, EntityCoordinates? danger, EntityCoordinates? previous, bool recovery)
+    internal bool IsSafeRecoverySite(EntityUid uid, EntityCoordinates site,
+        IReadOnlyList<MCAIXenoContact> enemies, EntityCoordinates? danger)
     {
-        if (!TryComp<MapGridComponent>(current.EntityId, out var grid))
+        return IsShelter(uid, site) && IsSafeForMovement(uid, site) &&
+               GetClearance(site.Position, enemies, danger) >= RecoveryClearance;
+    }
+
+    internal EntityCoordinates? FindSite(EntityUid uid, EntityCoordinates current,
+        IReadOnlyList<MCAIXenoContact> enemies, EntityCoordinates? danger, EntityCoordinates? previous, bool retreat)
+    {
+        if ((!retreat && Count<XenoWeedsComponent>() == 0) ||
+            !TryComp<MapGridComponent>(current.EntityId, out var grid))
             return null;
 
         var gridUid = current.EntityId;
-        var fire = _fire.IsProtected(uid) ? null : _fire.GetTiles(gridUid);
+        var fire = _fire.GetTiles(gridUid, uid);
         var threatened = enemies.Count > 0 || danger is not null;
         var hive = _hives.GetHive(uid)?.Owner ?? uid;
         var center = _planning.GetBaseCenter(hive, gridUid);
         var originClearance = Clearance(current.Position);
-        var best = recovery ? float.NegativeInfinity : Score(current, 0f);
+        var best = float.NegativeInfinity;
+        var bestEscape = retreat ? Score(current, 0f) : float.PositiveInfinity;
+        EntityCoordinates? escape = null;
         EntityCoordinates? result = null;
-        foreach (var (tile, site, cost) in Walk(current, grid, fire, ApproachPenalty, false, SearchTileLimit))
+        foreach (var (tile, site, cost) in Walk(uid, current, grid, fire, ApproachPenalty, false, SearchTileLimit))
         {
             if (_ai.RecentlyUnreachable(uid, site) || fire?.Contains(tile) == true)
                 continue;
 
-            if (recovery && (threatened && Clearance(site.Position) < RecoveryClearance || !IsShelter(uid, site)))
+            var sheltered = (!threatened || Clearance(site.Position) >= RecoveryClearance) && IsShelter(uid, site);
+            if (!retreat && !sheltered)
                 continue;
+
+            if (!retreat && cost == 0f)
+                return site;
 
             var score = Score(site, cost);
             if (fire is not null && MCAIFireHazardSystem.IsNearFire(fire, tile, 1))
@@ -92,15 +99,22 @@ public sealed partial class MCXenoShelterSystem
                 score -= 3f;
             }
 
-            if (score <= best)
+            if (score > bestEscape)
+            {
+                bestEscape = score;
+                escape = site;
+            }
+
+            if (!sheltered || score <= best)
                 continue;
 
             best = score;
             result = site;
-
-            if (recovery && !threatened && cost == 0f)
-                break;
         }
+
+        if (escape is { } clear && (result is null ||
+            Vector2.DistanceSquared(clear.Position, result.Value.Position) > 9f))
+            return clear;
 
         return result;
 
@@ -109,22 +123,11 @@ public sealed partial class MCXenoShelterSystem
             return threatened ? Math.Max(0f, Math.Min(originClearance, RecoveryClearance) - Clearance(position)) : 0f;
         }
 
-        float Clearance(Vector2 position)
-        {
-            var distance = danger is { } source
-                ? Vector2.DistanceSquared(position, source.Position)
-                : RetreatClearance * RetreatClearance;
-            foreach (var enemy in enemies)
-            {
-                distance = Math.Min(distance, Vector2.DistanceSquared(position, enemy.Coordinates.Position));
-            }
-
-            return MathF.Sqrt(distance);
-        }
+        float Clearance(Vector2 position) => GetClearance(position, enemies, danger);
 
         float Score(EntityCoordinates site, float cost)
         {
-            var score = -cost * (threatened ? 0.16f : 1f);
+            var score = -cost * (retreat && threatened ? 0.16f : 1f);
             if (center is { } baseCenter)
             {
                 score += 0.75f / (1f + Vector2.Distance(site.Position, baseCenter.Position));
@@ -135,7 +138,7 @@ public sealed partial class MCXenoShelterSystem
                 score += 1.75f;
             }
 
-            if (!threatened)
+            if (!retreat || !threatened)
                 return score;
 
             var clearance = Clearance(site.Position);
@@ -151,7 +154,22 @@ public sealed partial class MCXenoShelterSystem
         }
     }
 
+    private static float GetClearance(Vector2 position, IReadOnlyList<MCAIXenoContact> enemies,
+        EntityCoordinates? danger)
+    {
+        var distance = danger is { } source
+            ? Vector2.DistanceSquared(position, source.Position)
+            : RetreatClearance * RetreatClearance;
+        for (var i = 0; i < enemies.Count; i++)
+        {
+            distance = Math.Min(distance, Vector2.DistanceSquared(position, enemies[i].Coordinates.Position));
+        }
+
+        return MathF.Sqrt(distance);
+    }
+
     private IEnumerable<(Vector2i Index, EntityCoordinates Site, float Cost)> Walk(
+        EntityUid uid,
         EntityCoordinates origin,
         MapGridComponent grid,
         IReadOnlySet<Vector2i>? fire,
@@ -163,6 +181,7 @@ public sealed partial class MCXenoShelterSystem
         var start = _maps.TileIndicesFor(gridUid, grid, origin);
         var frontier = new PriorityQueue<Vector2i, float>();
         var costs = new Dictionary<Vector2i, float> { [start] = 0f };
+        Func<EntityUid, bool> ignore = CanOpenResinDoor;
         frontier.Enqueue(start, 0f);
 
         while (limit > 0 && frontier.TryDequeue(out var tile, out var cost))
@@ -178,7 +197,7 @@ public sealed partial class MCXenoShelterSystem
                 var burning = fire?.Contains(next) == true;
                 if (burning && (!allowFireExit || fire?.Contains(tile) != true) ||
                     !_maps.TryGetTileRef(gridUid, grid, next, out var cell) || cell.Tile.IsEmpty ||
-                    _turf.IsTileBlocked(gridUid, next, MCAISystem.ApproachMask, grid))
+                    _turf.IsTileBlocked(gridUid, next, MCAISystem.ApproachMask, grid, ignore: ignore))
                     continue;
 
                 var position = _maps.GridTileToLocal(gridUid, grid, next).Position;
@@ -189,6 +208,12 @@ public sealed partial class MCXenoShelterSystem
                 costs[next] = nextCost;
                 frontier.Enqueue(next, nextCost);
             }
+        }
+
+        bool CanOpenResinDoor(EntityUid obstacle)
+        {
+            return HasComp<ResinDoorComponent>(obstacle) && TryComp<DoorComponent>(obstacle, out var door) &&
+                   (door.BumpOpen || door.ClickOpen) && _doors.CanOpen(obstacle, door, user: uid);
         }
     }
 

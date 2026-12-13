@@ -22,13 +22,12 @@ public sealed partial class MCHivePlanningSystem
                 cached.Miners.Clear();
                 cached.Reactors.Clear();
                 cached.ReconTargets.Clear();
-                cached.ObservableTargets.Clear();
             }
 
             var miners = EntityQueryEnumerator<MCMinerComponent, TransformComponent>();
             while (miners.MoveNext(out var uid, out _, out var transform))
             {
-                if (transform.GridUid is { } minerGrid)
+                if (transform.MapUid is { } minerGrid)
                 {
                     EnsureComp<MCHiveObjectiveComponent>(minerGrid).Miners.Add(uid);
                 }
@@ -37,7 +36,7 @@ public sealed partial class MCHivePlanningSystem
             var reactors = EntityQueryEnumerator<RMCFusionReactorComponent, TransformComponent>();
             while (reactors.MoveNext(out var uid, out _, out var transform))
             {
-                if (transform.GridUid is { } reactorGrid)
+                if (transform.MapUid is { } reactorGrid)
                 {
                     EnsureComp<MCHiveObjectiveComponent>(reactorGrid).Reactors.Add(uid);
                 }
@@ -46,16 +45,14 @@ public sealed partial class MCHivePlanningSystem
             var reconTargets = EntityQueryEnumerator<MCAIReconTargetComponent, TransformComponent>();
             while (reconTargets.MoveNext(out var uid, out var target, out var transform))
             {
-                if (transform.GridUid is { } reconGrid)
+                if (!target.ObserveOnly && transform.MapUid is { } reconGrid)
                 {
-                    var index = EnsureComp<MCHiveObjectiveComponent>(reconGrid);
-                    var list = target.ObserveOnly ? index.ObservableTargets : index.ReconTargets;
-                    list.Add(uid);
+                    EnsureComp<MCHiveObjectiveComponent>(reconGrid).ReconTargets.Add(uid);
                 }
             }
         }
 
-        var objective = EnsureComp<MCHiveObjectiveComponent>(grid);
+        var objective = EnsureComp<MCHiveObjectiveComponent>(Transform(grid).MapUid ?? grid);
         return (objective.Miners, objective.Reactors, objective.ReconTargets);
     }
 
@@ -70,33 +67,52 @@ public sealed partial class MCHivePlanningSystem
         var intel = GetIntel(agent, grid);
         return intel.MinerByRaider.TryGetValue(agent, out var miner) &&
             intel.Miners.TryGetValue(miner, out var reservation) && reservation.Agent == agent &&
-            reservation.Expires > _timing.CurTime && IsRunningMiner(miner) && Transform(miner).GridUid == grid
+            reservation.Expires > _timing.CurTime && IsRunningMiner(miner) &&
+            Transform(miner).MapID == Transform(grid).MapID
             ? miner : null;
     }
 
     private bool CanReserveMiner(EntityUid agent, EntityUid grid, EntityUid miner)
     {
-        if (!IsRunningMiner(miner) || Transform(miner).GridUid != grid)
+        if (!IsRunningMiner(miner) || Transform(miner).MapID != Transform(grid).MapID)
             return false;
 
         var intel = GetIntel(agent, grid);
         var now = _timing.CurTime;
         return !intel.Miners.TryGetValue(miner, out var reservation) || reservation.Agent == agent ||
             reservation.Expires <= now || !HasComp<ActiveNPCComponent>(reservation.Agent) ||
-            Transform(reservation.Agent).GridUid != grid;
+            !_mobs.IsAlive(reservation.Agent) || Transform(reservation.Agent).MapID != Transform(grid).MapID ||
+            (_hives.GetHive(reservation.Agent)?.Owner ?? Transform(reservation.Agent).GridUid) !=
+            (_hives.GetHive(agent)?.Owner ?? grid);
+    }
+
+    private void PruneMiners(MCHiveIntelComponent intel, EntityUid owner)
+    {
+        foreach (var (target, reservation) in intel.Miners)
+        {
+            var agent = reservation.Agent;
+            if (reservation.Expires > _timing.CurTime && IsRunningMiner(target) &&
+                HasComp<ActiveNPCComponent>(agent) && _mobs.IsAlive(agent) &&
+                Transform(agent).MapID == Transform(target).MapID &&
+                (_hives.GetHive(agent)?.Owner ?? Transform(agent).GridUid) == owner)
+                continue;
+
+            intel.Miners.Remove(target);
+            intel.MinerByRaider.Remove(agent);
+        }
     }
 
     private void ReserveMiner(EntityUid agent, EntityUid grid, EntityUid miner)
     {
         var intel = GetIntel(agent, grid);
-        foreach (var (target, reservation) in intel.Miners)
+        if (intel.MinerByRaider.Remove(agent, out var former))
         {
-            if (reservation.Agent == agent && target != miner ||
-                reservation.Expires <= _timing.CurTime || !IsRunningMiner(target))
-            {
-                intel.Miners.Remove(target);
-                intel.MinerByRaider.Remove(reservation.Agent);
-            }
+            intel.Miners.Remove(former);
+        }
+
+        if (intel.Miners.Remove(miner, out var replaced))
+        {
+            intel.MinerByRaider.Remove(replaced.Agent);
         }
 
         intel.Miners[miner] = new MCHiveMinerReservation(agent, _timing.CurTime + TimeSpan.FromSeconds(5));

@@ -80,27 +80,13 @@ public sealed class MCAISensorXenoDemolitionSystem : MCAISensorSystem<MCAISensor
             foreach (var target in _hive.GetConstructionObstructions(entity))
             {
                 if (_demolition.CanClearConstruction(entity, target))
+                {
                     Consider(target, 0);
+                }
             }
         }
         else
         {
-            foreach (var target in _lookup.GetEntitiesInRange(start, 8f, LookupFlags.Uncontained))
-            {
-                if (_demolition.IsProtected(target))
-                    continue;
-
-                if (GetLocalBias(target) is { } bias)
-                    Consider(target, bias);
-            }
-
-            // Stopping active production takes precedence over local demolition.
-            var localTarget = bestTarget;
-            var localSite = bestSite;
-            var localScore = bestScore;
-            bestTarget = null;
-            bestScore = float.MaxValue;
-            var objectives = _hive.GetObjectives(grid);
             if (_hive.GetAssignedMiner(entity, grid) is { } miner)
             {
                 Consider(miner, 0);
@@ -113,27 +99,33 @@ public sealed class MCAISensorXenoDemolitionSystem : MCAISensorSystem<MCAISensor
 
             if (bestTarget is null)
             {
-                bestTarget = localTarget;
-                bestSite = localSite;
-                bestScore = localScore;
-            }
-            else
-            {
-                bestScore = float.MinValue;
-            }
+                foreach (var target in _lookup.GetEntitiesInRange(start, 8f, LookupFlags.Uncontained))
+                {
+                    if (_demolition.IsProtected(target))
+                        continue;
 
-            foreach (var reactor in objectives.Reactors)
-            {
-                if (TryComp<RMCFusionReactorComponent>(reactor, out var comp) &&
-                    _power.CanSabotageReactor((reactor, comp)) &&
-                    (reactor == previous || HasComp<XenoMapTrackedComponent>(reactor) ||
-                     _power.IsReactorRepaired((reactor, comp))))
-                    Consider(reactor, 2);
-            }
+                    if (GetLocalBias(target) is { } bias)
+                    {
+                        Consider(target, bias);
+                    }
+                }
 
-            foreach (var objective in objectives.ReconTargets)
-            {
-                Consider(objective, 14);
+                var objectives = _hive.GetObjectives(grid);
+                foreach (var reactor in objectives.Reactors)
+                {
+                    if (TryComp<RMCFusionReactorComponent>(reactor, out var comp) &&
+                        _power.CanSabotageReactor((reactor, comp)) &&
+                        (reactor == previous || HasComp<XenoMapTrackedComponent>(reactor) ||
+                         _power.IsReactorRepaired((reactor, comp))))
+                    {
+                        Consider(reactor, 2);
+                    }
+                }
+
+                foreach (var objective in objectives.ReconTargets)
+                {
+                    Consider(objective, 14);
+                }
             }
         }
 
@@ -143,7 +135,9 @@ public sealed class MCAISensorXenoDemolitionSystem : MCAISensorSystem<MCAISensor
         }
 
         if (sensor.BarricadeKey is { } barricadeKey)
+        {
             memory.StateSet(barricadeKey, HasComp<BarricadeComponent>(bestTarget));
+        }
 
         if (bestTarget is not { } selected)
         {
@@ -158,7 +152,7 @@ public sealed class MCAISensorXenoDemolitionSystem : MCAISensorSystem<MCAISensor
 
         void Consider(EntityUid target, float bias)
         {
-            if (TerminatingOrDeleted(target) || Transform(target).GridUid != grid ||
+            if (TerminatingOrDeleted(target) || Transform(target).MapID != Transform(entity).MapID ||
                 _containers.IsEntityInContainer(target) && !HasComp<MCAIReconTargetComponent>(target) ||
                 Ai.RecentlyUnreachable(entity, target))
                 return;

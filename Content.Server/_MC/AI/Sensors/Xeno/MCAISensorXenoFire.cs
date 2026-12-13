@@ -18,6 +18,9 @@ public sealed partial class MCAISensorXenoFire : MCAISensor<MCAISensorXenoFire>
 
     [DataField(required: true)]
     public string JellyUsableKey = string.Empty;
+
+    [DataField]
+    public bool ReserveJelly;
 }
 
 public sealed class MCAISensorXenoFireSystem : MCAISensorSystem<MCAISensorXenoFire>
@@ -38,46 +41,52 @@ public sealed class MCAISensorXenoFireSystem : MCAISensorSystem<MCAISensorXenoFi
         var burning = _flammable.IsOnFire(entity.Owner);
         var onFireTile = false;
         var nearFire = false;
+        EntityCoordinates? exit = null;
         var transform = Transform(entity);
-        if (!_fire.IsProtected(entity) && transform.GridUid is { } grid &&
-            TryComp<MapGridComponent>(grid, out var gridComp) && _fire.GetTiles(grid) is { } fire)
+        if (transform.GridUid is { } grid &&
+            TryComp<MapGridComponent>(grid, out var gridComp) && _fire.GetTiles(grid, entity) is { } fire)
         {
             var tile = _maps.TileIndicesFor(grid, gridComp, transform.Coordinates);
-            onFireTile = fire.Contains(tile);
+            onFireTile = _fire.IsStandingInFire(entity, fire, tile);
             nearFire = MCAIFireHazardSystem.IsNearFire(fire, tile, 1);
             if (nearFire)
             {
                 var current = _transform.WithEntityId(transform.Coordinates, grid);
                 _planning.ReportHazard(entity, current, TimeSpan.FromSeconds(3));
-                if (_shelter.FindFireExit(entity, current, onFireTile) is { } exit)
-                {
-                    memory.ContainerSet("FireExitSite", exit);
-                }
-                else
-                {
-                    memory.ContainerRemove<EntityCoordinates>("FireExitSite");
-                }
+                exit = _shelter.FindFireExit(entity, current, onFireTile);
             }
         }
 
-        var wasNearFire = memory.StateHas(MCAIFacts.NearFire);
+        memory.StateSet("FireExitAvailable", exit is not null);
         memory.StateSet(MCAIFacts.OnFireTile, onFireTile);
         memory.StateSet(MCAIFacts.NearFire, nearFire);
-        if (!nearFire && wasNearFire)
+        if (exit is { } destination)
+        {
+            memory.ContainerSet("FireExitSite", destination);
+        }
+        else
         {
             memory.ContainerRemove<EntityCoordinates>("FireExitSite");
         }
 
-        if (_jelly.FindJelly(entity) is { } item)
+        var needsJelly = burning || nearFire || memory.StateHas(MCAIFacts.Threatened);
+        if (!onFireTile && (needsJelly || !sensor.ReserveJelly))
         {
-            memory.ContainerSet(sensor.JellyTargetKey, item);
-            memory.StateSet(sensor.JellyUsableKey, true);
+            EntityUid? previous = memory.ContainerTryGet<EntityUid>(sensor.JellyTargetKey, out var uid) ? uid : null;
+            if (_jelly.FindJelly(entity, previous: previous) is { } item)
+            {
+                if (previous != item)
+                {
+                    memory.ContainerSet(sensor.JellyTargetKey, item);
+                }
+
+                memory.StateSet(sensor.JellyUsableKey, true);
+                return burning;
+            }
         }
-        else
-        {
-            memory.ContainerRemove<EntityUid>(sensor.JellyTargetKey);
-            memory.StateSet(sensor.JellyUsableKey, false);
-        }
+
+        memory.ContainerRemove<EntityUid>(sensor.JellyTargetKey);
+        memory.StateSet(sensor.JellyUsableKey, false);
 
         return burning;
     }

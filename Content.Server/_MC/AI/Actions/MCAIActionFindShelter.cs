@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Server._MC.AI.Sensors.Xeno;
 using Content.Server._MC.Xeno.Hive.Planning;
 using Content.Shared._MC.AI;
@@ -50,20 +49,12 @@ public sealed class MCAIActionFindShelterSystem : MCAIActionSystem<MCAIActionFin
         var memory = entity.Comp.Memory;
         var key = action.Retreat ? RetreatSite : RecoverySite;
         EntityCoordinates? old = memory.ContainerTryGet<EntityCoordinates>(key, out var previous) ? previous : null;
-        var recovery = _shelter.FindRecoverySite(entity, current, contacts, danger, old);
-        var destination = recovery;
+        var destination = _shelter.FindSite(entity, current, contacts, danger, old, action.Retreat);
         if (action.Retreat)
         {
-            var escape = _shelter.FindEscapeSite(entity, current, contacts, danger, old);
-            if (escape is { } clear && (recovery is null ||
-                Vector2.DistanceSquared(clear.Position, recovery.Value.Position) > 9f))
-            {
-                destination = clear;
-            }
-
             var hive = _hives.GetHive(entity.Owner)?.Owner ?? entity.Owner;
             if (destination is null && _planning.GetBaseCenter(hive, grid) is { } center &&
-                !Ai.RecentlyUnreachable(entity, center) && _shelter.IsSafeForMovement(center))
+                !Ai.RecentlyUnreachable(entity, center) && _shelter.IsSafeForMovement(entity, center))
             {
                 destination = center;
             }

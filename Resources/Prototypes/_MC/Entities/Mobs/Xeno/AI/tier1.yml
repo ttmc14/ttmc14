@@ -1,19 +1,27 @@
 - type: entity
   abstract: true
-  id: MCAIXenoSurvival
+  id: MCAIXenoSafety
   components:
   - type: MCHiveMember
   - type: MCAIXenoPerception
   - type: MCAIAgent
     presets:
       survival: MCXenoSurvivalSenses
-      evolution: MCXenoEvolution
-      rest: MCXenoRest
-      rally: MCXenoRally
       retreat: MCXenoRetreat
       recovery: MCXenoRecovery
       grenade: MCXenoAvoidGrenade
       fire: MCXenoFireResponse
+
+- type: entity
+  abstract: true
+  parent: MCAIXenoSafety
+  id: MCAIXenoSurvival
+  components:
+  - type: MCAIAgent
+    presets:
+      evolution: MCXenoEvolution
+      rest: MCXenoRest
+      rally: MCXenoRally
       demolition: MCXenoDemolition
       clearGround: MCXenoClearConstruction
 

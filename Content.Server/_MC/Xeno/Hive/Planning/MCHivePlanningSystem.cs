@@ -44,6 +44,10 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
         "mc_hive_ai_assignment_queue", "Hive assignments waiting to be applied.");
     private static readonly Histogram SurveyTime = Metrics.CreateHistogram(
         "mc_hive_ai_survey_seconds", "Time spent sampling hive terrain and agents.");
+    private static readonly Histogram PrepareTime = Metrics.CreateHistogram(
+        "mc_hive_ai_prepare_seconds", "Simulation time spent preparing hive planning jobs.");
+    private static readonly Histogram ApplyTime = Metrics.CreateHistogram(
+        "mc_hive_ai_apply_seconds", "Simulation time spent applying hive layouts and orders.");
     private static readonly Histogram PlanningTime = Metrics.CreateHistogram(
         "mc_hive_ai_planning_seconds", "Time spent planning a hive's orders.");
     private static readonly Counter RouteFailures = Metrics.CreateCounter(
@@ -52,8 +56,8 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
     private readonly Queue<EntityUid> _assignmentQueue = new();
     private readonly Dictionary<EntityUid, Assignment> _assignments = [];
     private readonly Queue<EntityUid> _surveyQueue = new();
-    private List<Unit> _units = [];
-    private Dictionary<(EntityUid Hive, EntityUid Grid), BaseSurvey> _bases = [];
+    private readonly List<Unit> _units = [];
+    private readonly Dictionary<(EntityUid Hive, EntityUid Grid), BaseSurvey> _bases = [];
     private readonly HashSet<(EntityUid Hive, EntityUid Grid)> _surveyedBases = [];
     private readonly HashSet<(EntityUid Hive, EntityUid Grid)> _cycleBases = [];
     private TimeSpan _nextSurvey;
@@ -69,21 +73,25 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
         EntProtoId? Caste = null, Vector2? WorkPosition = null, EntityUid? Miner = null,
         EntityCoordinates? Response = null);
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<MCHiveMemberComponent, MCAIDestinationFailedEvent>(OnRouteFailed);
     }
 
+    /// <inheritdoc/>
     public override void Update(float frameTime)
     {
-        if (ApplyFinishedJobs())
+        var applying = Stopwatch.GetTimestamp();
+        if (ApplyFinishedJobs(applying))
         {
             PublishSurvey();
         }
 
-        ApplyAssignments();
-        if (_surveyQueue.Count == 0)
+        ApplyAssignments(applying);
+        ApplyTime.Observe(Stopwatch.GetElapsedTime(applying).TotalSeconds);
+        if (_walk is null && _surveyQueue.Count == 0)
         {
             if (_nextSurvey > _timing.CurTime)
                 return;
@@ -92,24 +100,34 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
         }
 
         var start = Stopwatch.GetTimestamp();
-        while (_surveyQueue.TryDequeue(out var uid))
+        while (_walk is not null || _surveyQueue.Count > 0)
         {
-            Survey(uid);
+            if (_walk is { } walk)
+            {
+                ContinueSurvey(walk);
+            }
+            else
+            {
+                Survey(_surveyQueue.Dequeue());
+            }
+
             if (Stopwatch.GetElapsedTime(start) >= SurveyBudget)
+            {
                 break;
+            }
         }
 
-        SurveyTime.Observe(Stopwatch.GetElapsedTime(start).TotalSeconds);
-        SurveyQueueSize.Set(_surveyQueue.Count);
-        if (_surveyQueue.Count == 0)
+        if (_walk is null && _surveyQueue.Count == 0)
         {
             StartPlanningJobs();
         }
+
+        SurveyTime.Observe(Stopwatch.GetElapsedTime(start).TotalSeconds);
+        SurveyQueueSize.Set(_surveyQueue.Count + (_walk is null ? 0 : 1));
     }
 
     private void GatherSurveyAgents()
     {
-        _cycleBases.Clear();
         _nextSurvey = _timing.CurTime + TimeSpan.FromSeconds(1);
         var query = EntityQueryEnumerator<MCHiveMemberComponent, ActiveNPCComponent>();
         while (query.MoveNext(out var uid, out var member, out _))
@@ -122,24 +140,20 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
         }
     }
 
-    private void ApplyAssignments()
+    private void ApplyAssignments(long start)
     {
-        var start = Stopwatch.GetTimestamp();
-        while (_assignmentQueue.TryDequeue(out var uid))
+        while (Stopwatch.GetElapsedTime(start) < AssignmentBudget && _assignmentQueue.TryDequeue(out var uid))
         {
             if (_assignments.Remove(uid, out var assignment))
             {
                 Apply(assignment);
             }
-
-            if (Stopwatch.GetElapsedTime(start) >= AssignmentBudget)
-                break;
         }
 
         AssignmentQueueSize.Set(_assignments.Count);
     }
 
-    private bool ApplyFinishedJobs()
+    private bool ApplyFinishedJobs(long start)
     {
         var published = false;
         foreach (var (hive, job) in _jobs)
@@ -157,7 +171,7 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
             var (layouts, orders) = job.GetAwaiter().GetResult();
             foreach (var layout in layouts)
             {
-                ApplyLayout(layout);
+                published |= ApplyLayout(layout);
             }
 
             foreach (var assignment in orders)
@@ -170,60 +184,83 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
                 _assignments[assignment.Unit.Uid] = assignment;
             }
 
-            published = true;
+            if (Stopwatch.GetElapsedTime(start) >= AssignmentBudget)
+            {
+                break;
+            }
         }
 
         return published;
     }
 
-    private void ApplyLayout(BaseLayout layout)
+    private bool ApplyLayout(BaseLayout layout)
     {
         var survey = layout.Survey;
         if (TerminatingOrDeleted(survey.Grid) || TerminatingOrDeleted(survey.Hive) ||
             !TryComp<MCHivePlanComponent>(survey.Hive, out var plan))
-            return;
+            return false;
 
-        ClearGrid(plan.Sites, survey.Grid);
-        ClearGrid(plan.Pending, survey.Grid);
-        ClearGrid(plan.Obstructions, survey.Grid);
+        var changed = ReplaceGrid(plan.Sites, survey.Grid, layout.Blueprint);
+        changed |= ReplaceGrid(plan.Pending, survey.Grid, layout.Pending);
+        ReplaceGrid(plan.Obstructions, survey.Grid, layout.Obstructions);
+        return changed;
+    }
 
-        foreach (var (site, order) in layout.Blueprint)
+    private bool IsCurrent(Unit unit)
+    {
+        return !TerminatingOrDeleted(unit.Uid) && !TerminatingOrDeleted(unit.Grid) &&
+               !TerminatingOrDeleted(unit.Hive) && HasComp<MapGridComponent>(unit.Grid) &&
+               HasComp<ActiveNPCComponent>(unit.Uid) && HasComp<MCAIAgentComponent>(unit.Uid) &&
+               HasComp<MCHiveMemberComponent>(unit.Uid) && _mobs.IsAlive(unit.Uid) &&
+               Transform(unit.Uid).GridUid == unit.Grid && (_hives.GetHive(unit.Uid)?.Owner ?? unit.Uid) == unit.Hive;
+    }
+
+    internal void StartPlanningJobs()
+    {
+        var start = Stopwatch.GetTimestamp();
+        // Agents and their grids can disappear between survey ticks.
+        try
         {
-            plan.Sites[site] = order;
-            if (order == MCHiveOrder.StockJelly)
+            _units.RemoveAll(unit => !IsCurrent(unit));
+            _cycleBases.Clear();
+            foreach (var unit in _units)
             {
-                plan.Pending[site] = order;
+                if (unit.Builder)
+                {
+                    _cycleBases.Add((unit.Hive, unit.Grid));
+                }
             }
-        }
 
-        foreach (var site in layout.Jobs)
-        {
-            plan.Pending[site.Position] = site.Order;
+            QueuePlanningJobs();
         }
-
-        foreach (var (site, obstacle) in layout.Obstructions)
+        finally
         {
-            plan.Obstructions[site] = obstacle;
+            _units.Clear();
+            _bases.Clear();
+            PrepareTime.Observe(Stopwatch.GetElapsedTime(start).TotalSeconds);
         }
     }
 
-    private void StartPlanningJobs()
+    private void QueuePlanningJobs()
     {
         var basesChanged = _surveyedBases.RemoveWhere(key => !_cycleBases.Contains(key) &&
             !_jobs.ContainsKey(key.Hive)) > 0;
-        _surveyedBases.UnionWith(_cycleBases);
-        if (_units.Count == 0)
+        foreach (var key in _cycleBases)
         {
-            if (basesChanged)
-            {
-                PublishSurvey();
-            }
-
-            return;
+            basesChanged |= _surveyedBases.Add(key);
         }
 
+        if (basesChanged)
+        {
+            PublishSurvey();
+        }
+
+        if (_units.Count == 0)
+            return;
+
         var rosters = _units.Any(unit => unit.Choices.Length > 0) ? GetRoster() : [];
-        var surveys = _bases.Values.ToLookup(survey => survey.Hive);
+        var surveys = _bases.Values.Where(b => _cycleBases.Contains((b.Hive, b.Grid)))
+            .ToLookup(survey => survey.Hive);
         foreach (var hive in _units.GroupBy(unit => unit.Hive))
         {
             if (_jobs.ContainsKey(hive.Key))
@@ -253,8 +290,6 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
         }
 
         var idle = !_units.Any(unit => unit.Available || unit.Raider || unit.Choices.Length > 0);
-        _units.Clear();
-        _bases.Clear();
         if (_jobs.Count > 0 && idle)
         {
             // Idle plans can survey less often while no construction orders are pending.
@@ -292,15 +327,29 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
             : DefaultStrategy);
     }
 
-    private void ClearGrid<T>(Dictionary<EntityCoordinates, T> sites, EntityUid grid)
+    private bool ReplaceGrid<T>(Dictionary<EntityCoordinates, T> sites, EntityUid grid,
+        Dictionary<EntityCoordinates, T> next)
     {
+        var changed = false;
         foreach (var site in sites.Keys)
         {
-            if (site.EntityId == grid || TerminatingOrDeleted(site.EntityId))
+            if (site.EntityId == grid ? !next.ContainsKey(site) : TerminatingOrDeleted(site.EntityId))
             {
                 sites.Remove(site);
+                changed = true;
             }
         }
+
+        foreach (var (site, value) in next)
+        {
+            if (sites.TryGetValue(site, out var current) && EqualityComparer<T>.Default.Equals(value, current))
+                continue;
+
+            sites[site] = value;
+            changed = true;
+        }
+
+        return changed;
     }
 
     private void PublishSurvey()
@@ -309,7 +358,7 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
         RaiseLocalEvent(ref surveyed);
     }
 
-    private void Survey(EntityUid uid)
+    internal void Survey(EntityUid uid)
     {
         if (!TryComp<MCHiveMemberComponent>(uid, out var member) ||
             !TryComp<MCAIAgentComponent>(uid, out var agent) || !TryComp<XenoComponent>(uid, out var xeno) ||
@@ -317,11 +366,14 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
             return;
 
         var transform = Transform(uid);
-        if (transform.GridUid is not { } grid)
+        if (transform.GridUid is not { } grid || TerminatingOrDeleted(grid) || !HasComp<MapGridComponent>(grid))
             return;
 
         var builder = HasComp<XenoConstructionComponent>(uid);
         var hive = _hives.GetHive(uid)?.Owner ?? uid;
+        if (TerminatingOrDeleted(hive))
+            return;
+
         var safe = !agent.Memory.StateHas(MCAIFacts.Threatened) && !agent.Memory.StateHas(MCAIFacts.Retreat) &&
             !agent.Memory.StateHas(MCAIFacts.NearFire);
         var recovering = agent.Memory.StateHas(MCAIFacts.Recover);
@@ -385,9 +437,7 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
     private void Apply(Assignment assignment)
     {
         var unit = assignment.Unit;
-        if (!TryComp<MCHiveMemberComponent>(unit.Uid, out var member) || !HasComp<ActiveNPCComponent>(unit.Uid) ||
-            TerminatingOrDeleted(unit.Grid) || Transform(unit.Uid).GridUid != unit.Grid ||
-            (_hives.GetHive(unit.Uid)?.Owner ?? unit.Uid) != unit.Hive)
+        if (!IsCurrent(unit) || !TryComp<MCHiveMemberComponent>(unit.Uid, out var member))
             return;
 
         ApplyRaidAssignment(assignment);
@@ -410,8 +460,9 @@ public sealed partial class MCHivePlanningSystem : EntitySystem
             return;
 
         if (assignment.Order != MCHiveOrder.None && TryComp<MapGridComponent>(unit.Grid, out var grid) &&
-            (_fire.IsNearFire(unit.Grid, _maps.TileIndicesFor(unit.Grid, grid, destination), 1) ||
-             work is { } adjacent && _fire.IsNearFire(unit.Grid, _maps.TileIndicesFor(unit.Grid, grid, adjacent), 0)))
+            (_fire.IsNearFire(unit.Uid, unit.Grid, _maps.TileIndicesFor(unit.Grid, grid, destination), 1) ||
+             work is { } adjacent &&
+             _fire.IsNearFire(unit.Uid, unit.Grid, _maps.TileIndicesFor(unit.Grid, grid, adjacent), 0)))
             return;
 
         SetOrder((unit.Uid, member), assignment.Order, destination, work);
