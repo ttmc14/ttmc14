@@ -13,37 +13,25 @@
   - type: Corrodible
     isCorrodible: false
   - type: Appearance
-  - type: PlantableFlag
+  - type: MCDeploy
+    deploytime: 4
+  - type: MCFlagOrder
+    deployedRotation: 1.57
+    repeatInterval: 3
+    heldRadius: 5
+    heldMultiplier: 1
+    heldDuration: 10
+    deployedRadius: 7
+    deployedMultiplier: 2
+    deployedDuration: 15
+    giveFocus: true
+    giveMove: true
+    giveHold: true
   - type: GenericVisualizer
     visuals:
-      enum.PlantableFlagVisuals.Planted:
+      enum.MCDeployLayers.Layer:
         base:
-          True: { state: deploy }
-          False: { state: icon }
-
-- type: entity
-  parent: MCFlagBase
-  id: MCFlagSuperLightDeployable
-  name: super light flag
-  abstract: true
-  components:
-  - type: MCDeployedFlag
-    range: 6
-    strength: 1
-    applyMove: true
-    applyHold: true
-    applyFocus: true
-    delay: 3
-
-- type: entity
-  parent: MCFlagBase
-  id: MCFlagSuperLightHandled
-  name: super light flag
-  abstract: true
-  components:
-  - type: MCHeldFlag
-    range: 4
-    strength: 1
-    applyMove: true
-    applyHold: true
-    applyFocus: true
+          Item:
+            state: icon
+          Deployed:
+            state: deploy

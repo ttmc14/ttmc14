@@ -1,14 +1,5 @@
 - type: entity
-  parent: [MCFlagBase, MCFlagSuperLightDeployable]
-  id: MCFlagTerraGov
-  name: TerraGov flag
-  description: A flag bearing the symbol of TerraGov. It flutters in the breeze heroically. This one looks ready to be planted into the ground.
-  components:
-  - type: Sprite
-    sprite: _MC/Objects/Flags/tgmc.rsi
-
-- type: entity
-  parent: [MCFlagBase, MCFlagSuperLightHandled]
+  parent: MCFlagBase
   id: MCFlagTerraGov
   name: TerraGov flag
   description: A flag bearing the symbol of TerraGov. It flutters in the breeze heroically. This one looks ready to be planted into the ground.

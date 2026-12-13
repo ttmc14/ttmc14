@@ -9,7 +9,7 @@
       - icon:
           sprite: _MC/Objects/Flags/tgmc.rsi
           state: icon
-        cost: 25
+        cost: 900
         entities:
         - MCFlagTerraGov
       # Beacons
