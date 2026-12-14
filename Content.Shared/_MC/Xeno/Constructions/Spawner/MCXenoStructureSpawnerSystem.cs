@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.Xeno.Hive.Systems.Main;
+using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Coordinates;
@@ -59,7 +59,8 @@ public sealed class MCXenoStructureSpawnerSystem : EntitySystem
     private void OnEvolved(ref NewXenoEvolvedEvent args)
     {
         if (_net.IsClient || !TryComp<MCXenoStructureSpawnerTargetComponent>(args.OldXeno.Owner, out var old) ||
-            !TryComp<MCXenoStructureSpawnerComponent>(old.Origin, out var spawner) || !spawner.Entities.Remove(args.OldXeno.Owner))
+            !TryComp<MCXenoStructureSpawnerComponent>(old.Origin, out var spawner) ||
+            !spawner.Entities.Remove(args.OldXeno.Owner))
             return;
 
         EnsureComp<MCXenoStructureSpawnerTargetComponent>(args.NewXeno).Origin = old.Origin;

@@ -13,7 +13,8 @@ public sealed partial class MCAISystem
 
     internal static bool AllowsWork(MCAIMemory memory)
     {
-        return !memory.StateHas("Threatened") && !memory.StateHas("Retreat") && !memory.StateHas("Recover");
+        return !memory.StateHas(MCAIFacts.Threatened) && !memory.StateHas(MCAIFacts.Retreat) &&
+            !memory.StateHas(MCAIFacts.Recover);
     }
 
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
@@ -23,7 +24,8 @@ public sealed partial class MCAISystem
     {
         var xform = Transform(agent);
         return xform.GridUid == site.EntityId && TryComp<MapGridComponent>(site.EntityId, out var grid) &&
-            _maps.TileIndicesFor(site.EntityId, grid, xform.Coordinates) == _maps.TileIndicesFor(site.EntityId, grid, site);
+            _maps.TileIndicesFor(site.EntityId, grid, xform.Coordinates) ==
+            _maps.TileIndicesFor(site.EntityId, grid, site);
     }
 
     internal bool InReach(EntityUid agent, EntityUid target, float range)
@@ -40,6 +42,23 @@ public sealed partial class MCAISystem
     {
         return TryComp<MCAIUnreachableTargetsComponent>(agent, out var targets) &&
                targets.RetryAt.TryGetValue(target, out var retry) && retry > _timing.CurTime;
+    }
+
+    internal HashSet<EntityUid>? CopyUnreachableTargets(EntityUid agent)
+    {
+        if (!TryComp<MCAIUnreachableTargetsComponent>(agent, out var targets))
+            return null;
+
+        HashSet<EntityUid>? blocked = null;
+        foreach (var (uid, retry) in targets.RetryAt)
+        {
+            if (retry > _timing.CurTime)
+            {
+                (blocked ??= []).Add(uid);
+            }
+        }
+
+        return blocked;
     }
 
     internal bool RecentlyUnreachable(EntityUid agent, EntityCoordinates destination)
@@ -68,7 +87,9 @@ public sealed partial class MCAISystem
         foreach (var (site, retry) in targets.DestinationRetryAt)
         {
             if (retry <= _timing.CurTime || site.EntityId != destination.EntityId)
+            {
                 targets.DestinationRetryAt.Remove(site);
+            }
         }
 
         targets.DestinationRetryAt[destination] = _timing.CurTime + TimeSpan.FromSeconds(20);
@@ -80,7 +101,9 @@ public sealed partial class MCAISystem
         foreach (var (uid, retry) in targets.RetryAt)
         {
             if (retry <= _timing.CurTime || TerminatingOrDeleted(uid))
+            {
                 targets.RetryAt.Remove(uid);
+            }
         }
 
         targets.RetryAt[target] = _timing.CurTime + (delay ?? TimeSpan.FromSeconds(6));

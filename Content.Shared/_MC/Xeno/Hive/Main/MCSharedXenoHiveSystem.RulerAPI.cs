@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.Xeno.Hive.Components;
+using Content.Shared._MC.Xeno.Hive.Components;
 using Content.Shared._MC.Xeno.Hive.Events;
 
 namespace Content.Shared._MC.Xeno.Hive.Systems.Main;
@@ -23,17 +23,19 @@ public abstract partial class MCSharedXenoHiveSystem
         return true;
     }
 
+    /// <summary>
+    /// Removes a ruler from a live hive and synchronizes the updated roster.
+    /// </summary>
+    /// <returns>True if the ruler was still registered in the hive.</returns>
     public bool RemoveRuler(Entity<MCXenoHiveComponent?> entity, EntityUid rulerUid)
     {
-        if (!_mcHiveQuery.Resolve(entity, ref entity.Comp))
+        // During map shutdown the hive can disappear before its rulers.
+        if (TerminatingOrDeleted(entity.Owner) || !_mcHiveQuery.Resolve(entity, ref entity.Comp, false) ||
+            !entity.Comp.Rulers.Remove(rulerUid))
             return false;
 
-        var result = entity.Comp.Rulers.Remove(rulerUid);
         Dirty(entity);
-
-        // _rmcXenoAnnounce.AnnounceSameHive(entity.Owner, Loc.GetString("mc-xeno-hive-ruler-dead"));
-
-        return result;
+        return true;
     }
 
     public bool HasRuler(Entity<MCXenoHiveComponent?> entity)

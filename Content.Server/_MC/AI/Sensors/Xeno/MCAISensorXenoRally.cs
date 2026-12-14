@@ -36,10 +36,10 @@ public sealed class MCAISensorXenoRallySystem : MCAISensorSystem<MCAISensorXenoR
         {
             var location = _transform.WithEntityId(transform.Coordinates, grid);
             if (_perception.GetSharedContact(entity, location) is { } sighting &&
-                !location.InRange(EntityManager, Transform(sighting.Target).Coordinates, 4f))
+                !_transform.InRange(location, Transform(sighting.Target).Coordinates, 4f))
             {
                 var site = _transform.WithEntityId(Transform(sighting.Observer).Coordinates, grid);
-                if (!location.InRange(EntityManager, site, 3f) && !Ai.RecentlyUnreachable(entity, site))
+                if (!_transform.InRange(location, site, 3f) && !Ai.RecentlyUnreachable(entity, site))
                 {
                     memory.ContainerSet(key, site);
                     return true;

@@ -151,26 +151,28 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        StartEvolution(xeno, args.Choice, autonomous: false);
+        TryStartEvolution(xeno, args.Choice, autonomous: false);
     }
 
     /// <summary>
-    /// Starts the evolution delay for the chosen caste. An autonomous controller confirms its caste again on completion.
+    /// Starts the delay for the chosen caste. The controller confirms its caste again on completion.
     /// </summary>
-    public void StartEvolution(Entity<XenoEvolutionComponent> xeno, EntProtoId choiceId, bool autonomous)
+    public bool TryStartEvolution(Entity<XenoEvolutionComponent> xeno, EntProtoId choiceId, bool autonomous)
     {
         if (_net.IsClient)
-            return;
+            return false;
 
         if (!CanEvolvePopup(xeno, choiceId, !autonomous))
         {
             if (!autonomous)
+            {
                 Log.Warning($"{ToPrettyString(xeno)} sent an invalid evolution choice: {choiceId}.");
-            return;
+            }
+            return false;
         }
 
         if (!DamagedCheckPopup(xeno, false, !autonomous))
-            return;
+            return false;
 
         var time = _timing.CurTime;
         if (_prototypes.TryIndex(choiceId, out var choice) &&
@@ -190,7 +192,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
             }
 
             _popup.PopupEntity(msg, xeno, xeno, PopupType.MediumCaution);
-            return;
+            return false;
         }
 
         var ev = new XenoEvolutionDoAfterEvent(choiceId) { Autonomous = autonomous };
@@ -202,16 +204,17 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (xeno.Comp.EvolutionDelay > TimeSpan.Zero)
             _popup.PopupClient(Loc.GetString("cm-xeno-evolution-start"), xeno, xeno);
 
-        if (_doAfter.TryStartDoAfter(doAfter))
-        {
-            _jitter.DoJitter(xeno, xeno.Comp.EvolutionDelay, true, 80, 8, true);
+        if (!_doAfter.TryStartDoAfter(doAfter))
+            return false;
 
-            var popupOthers = Loc.GetString("rmc-xeno-evolution-start-others", ("xeno", xeno));
-            _popup.PopupEntity(popupOthers, xeno, Filter.PvsExcept(xeno), true, PopupType.Medium);
+        _jitter.DoJitter(xeno, xeno.Comp.EvolutionDelay, true, 80, 8, true);
 
-            var popupSelf = Loc.GetString("rmc-xeno-evolution-start-self");
-            _popup.PopupEntity(popupSelf, xeno, xeno, PopupType.Medium);
-        }
+        var popupOthers = Loc.GetString("rmc-xeno-evolution-start-others", ("xeno", xeno));
+        _popup.PopupEntity(popupOthers, xeno, Filter.PvsExcept(xeno), true, PopupType.Medium);
+
+        var popupSelf = Loc.GetString("rmc-xeno-evolution-start-self");
+        _popup.PopupEntity(popupSelf, xeno, xeno, PopupType.Medium);
+        return true;
     }
 
     private void OnXenoStrainBui(Entity<XenoEvolutionComponent> xeno, ref XenoStrainBuiMsg args)

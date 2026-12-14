@@ -21,22 +21,27 @@ public sealed class MCAIActionSpitSystem : MCAIActionSystem<MCAIActionSpit>
     [Dependency] private readonly MCXenoPlasmaSystem _plasma = null!;
     [Dependency] private readonly MCSharedXenoSpitSystem _spit = null!;
 
-    protected override bool OnCanExecute(Entity<MCAIAgentComponent> entity, MCAIActionSpit action) =>
-        TryComp<MCXenoSpitComponent>(entity, out var spit)
-        && spit.Enabled
-        && spit.NextShot <= _timing.CurTime
-        && _plasma.HasPlasma(entity, spit.PlasmaCost.Float());
+    protected override bool OnCanExecute(Entity<MCAIAgentComponent> entity, MCAIActionSpit action) => CanSpit(entity);
 
     protected override MCAIActionStatus OnActionUpdate(Entity<MCAIAgentComponent> entity,
         MCAIActionSpit action,
         float frameTime)
     {
-        if (!entity.Comp.Memory.ContainerTryGet<EntityUid>(action.TargetKey, out var target) ||
-            !Ai.InReach(entity, target, action.Range))
-            return MCAIActionStatus.Failed;
-
-        return _spit.TrySpit(entity, Transform(target).Coordinates, target)
+        return TrySpit(entity, action.TargetKey, action.Range)
             ? MCAIActionStatus.Finished
             : MCAIActionStatus.Failed;
+    }
+
+    internal bool TrySpit(Entity<MCAIAgentComponent> entity, string targetKey, float range)
+    {
+        return CanSpit(entity) && entity.Comp.Memory.ContainerTryGet<EntityUid>(targetKey, out var target) &&
+            !TerminatingOrDeleted(target) && Ai.InReach(entity, target, range) &&
+            _spit.TrySpit(entity, Transform(target).Coordinates, target);
+    }
+
+    private bool CanSpit(EntityUid uid)
+    {
+        return TryComp<MCXenoSpitComponent>(uid, out var spit) && spit.Enabled && spit.NextShot <= _timing.CurTime &&
+            _plasma.HasPlasma(uid, spit.PlasmaCost.Float());
     }
 }

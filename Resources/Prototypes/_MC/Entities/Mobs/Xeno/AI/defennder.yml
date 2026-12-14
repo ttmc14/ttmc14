@@ -1,14 +1,22 @@
 - type: entity
+  abstract: true
   parent: MCAIXenoTier1
   id: MCAIXenoDefender
   components:
-  - type: MCAIHiveMember
+  - type: MCHiveMember
     evolutions:
       MCXenoBull: MCXenoBullAI
+      MCXenoForger: MCXenoForgerAI
       MCXenoHivelord: MCXenoHivelordAI
       MCXenoWarrior: MCXenoWarriorAI
   - type: InputMover
   - type: MCAIAgent
+    presets:
+      survival: MCXenoDefenderSurvivalSenses
+      intel: MCXenoRespondToIntel
+      patrol: MCXenoPatrol
+      combat: MCXenoCombatSenses
+      rally: MCXenoDefenderRally
     # Goals
     goals:
 
@@ -74,33 +82,17 @@
         EnemyDead: true
       preconditions:
         Enemy: true
-        AtShelter: false
+        Resting: false
       priority: 10
 
-    - desiredState:
-        Explore: true
-      preconditions:
-        AtShelter: false
-      priority: 1
     # Sensors
     sensors:
-
-    - !type:MCAISensorNearestHostile
-      conditionKey: Enemy
-      outputTargetKey: hostile
-
-    - !type:MCAISensorTargetDead
-      conditionKey: EnemyDead
-      targetKey: hostile
-
-    - !type:MCAISensorRangeToTarget
-      conditionKey: EnemyInRange
-      targetKey: hostile
-      range: 1.3
 
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRangeFar
       targetKey: hostile
+      filter:
+        Enemy: true
       range: 3
 
     - !type:MCAISensorCheckHealthLevel
@@ -164,6 +156,7 @@
       targetKey: hostile
       preconditions:
         Enemy: true
+        Resting: false
       effects:
         EnemyInRange: true
 
@@ -174,15 +167,3 @@
         EnemyInRange: true
       effects:
         EnemyDead: true
-
-    - !type:MCAIActionFindExplorePoint
-      outputTargetKey: ExplorePoint
-      effects:
-        FoundExplorePoint: true
-
-    - !type:MCAIActionMoveToTarget
-      targetKey: ExplorePoint
-      preconditions:
-        FoundExplorePoint: true
-      effects:
-        Explore: true

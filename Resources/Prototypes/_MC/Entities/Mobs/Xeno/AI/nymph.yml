@@ -1,9 +1,12 @@
 - type: entity
+  abstract: true
   parent: MCAIXenoSurvival
-  id: MCAIXenoNymph
+  id: MCAIXenoBuilder
   components:
   - type: InputMover
   - type: MCAIAgent
+    presets:
+      engagement: MCXenoBuilderChase
     goals:
     - desiredState:
         WallComplete: true
@@ -23,6 +26,8 @@
 
     - desiredState:
         Explore: true
+      preconditions:
+        Enemy: false
       priority: 1
 
     - desiredState:
@@ -69,6 +74,8 @@
     - !type:MCAISensorRangeToTarget
       conditionKey: EnemyInRange
       targetKey: hostile
+      filter:
+        Enemy: true
       range: 1.3
 
     - !type:MCAISensorNearestGun
@@ -162,25 +169,6 @@
         WeaponGunInRange: true
       cost: 0.35
 
-    - !type:MCAIActionUse
-      targetKey: weaponGun
-      preconditions:
-        WeaponGun: true
-        WeaponGunInRange: true
-      effects:
-        WeaponGunHasAcid: true
-      actionPrototype: MCActionXenoAcidWeak
-      cost: 0.4
-
-    - !type:MCAIActionMoveToTarget
-      breakBarricades: true
-      targetKey: hostile
-      preconditions:
-        Enemy: true
-      effects:
-        EnemyInRange: true
-      cost: 0.5
-
     - !type:MCAIActionMeleeAttack
       targetKey: hostile
       preconditions:
@@ -203,3 +191,20 @@
       effects:
         Explore: true
       cost: 0.5
+
+- type: entity
+  abstract: true
+  parent: MCAIXenoBuilder
+  id: MCAIXenoNymph
+  components:
+  - type: MCAIAgent
+    actions:
+    - !type:MCAIActionUse
+      targetKey: weaponGun
+      preconditions:
+        WeaponGun: true
+        WeaponGunInRange: true
+      effects:
+        WeaponGunHasAcid: true
+      actionPrototype: MCActionXenoAcidWeak
+      cost: 0.4

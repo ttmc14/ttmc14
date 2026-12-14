@@ -20,7 +20,7 @@ namespace Content.IntegrationTests.Tests
     [TestOf(typeof(VendingMachineSystem))]
     public sealed class VendingMachineRestockTest : EntitySystem
     {
-        private static readonly ProtoId<DamageTypePrototype> TestDamageType = "Blunt";
+        private static readonly ProtoId<DamageTypePrototype> TestDamageType = "MCBrute";
 
         [TestPrototypes]
         private const string Prototypes = @"
@@ -54,7 +54,7 @@ namespace Content.IntegrationTests.Tests
     TestRamen: 4
 
 - type: entity
-  parent: BaseVendingMachineRestock
+  parent: BaseItem
   id: TestRestockWrong
   name: TestRestockWrong
   components:
@@ -63,7 +63,7 @@ namespace Content.IntegrationTests.Tests
     - OtherTestInventory
 
 - type: entity
-  parent: BaseVendingMachineRestock
+  parent: BaseItem
   id: TestRestockCorrect
   name: TestRestockCorrect
   components:
@@ -72,7 +72,7 @@ namespace Content.IntegrationTests.Tests
     - TestInventory
 
 - type: entity
-  parent: BaseVendingMachineRestock
+  parent: BaseItem
   id: TestRestockExplode
   name: TestRestockExplode
   components:

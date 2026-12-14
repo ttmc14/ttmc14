@@ -24,6 +24,7 @@ public sealed class MCAISensorUsableActionSystem : MCAISensorSystem<MCAISensorUs
     {
         var effect = args.Sensor.Effect;
         return entity.Comp.Actions.OfType<MCAIActionUse>().Any(action =>
-            action.Effects.TryGetValue(effect, out var applies) && applies && action.RaiseExecutable(EntityManager, entity));
+            action.Effects.TryGetValue(effect, out var applies) && applies &&
+            action.RaiseExecutable(EntityManager, entity));
     }
 }

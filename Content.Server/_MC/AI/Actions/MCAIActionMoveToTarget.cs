@@ -1,4 +1,4 @@
-﻿using Content.Server.NPC.Components;
+using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
 using Content.Server.NPC.Systems;
 using Content.Shared._MC.AI;
@@ -31,11 +31,15 @@ public sealed partial class MCAIActionMoveToTarget : MCAIAction<MCAIActionMoveTo
 
     [DataField]
     public bool AvoidBreaching;
+
+    [DataField]
+    public string? SpitTargetKey;
 }
 
 public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAIActionMoveToTarget>
 {
     [Dependency] private readonly NPCSteeringSystem _steering = null!;
+    [Dependency] private readonly MCAIActionSpitSystem _spit = null!;
 
     protected override MCAIActionStatus OnActionUpdate(Entity<MCAIAgentComponent> entity,
         MCAIActionMoveToTarget action, float frameTime)
@@ -52,20 +56,24 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
             return MCAIActionStatus.Running;
         }
 
+        if (action.SpitTargetKey is { } spitTarget)
+        {
+            _spit.TrySpit(entity, spitTarget, 7f);
+        }
+
         var steering = _steering.Register(entity, destination);
-        steering.Range = action.ArriveOnTile ? 0f : action.Range;
-        steering.StayOnGrid = true;
-        steering.ArrivalMask = MCAISystem.ApproachMask;
-        steering.Flags = PathFlags.Interact | (action.BreakBarricades ? PathFlags.BreakBarricades : PathFlags.None);
+        var flags = PathFlags.Interact | (action.BreakBarricades ? PathFlags.BreakBarricades : PathFlags.None);
         if (TryComp<XenoComponent>(entity, out var xeno))
         {
-            steering.Flags |= PathFlags.OpenResinDoors;
+            flags |= PathFlags.OpenResinDoors | PathFlags.AvoidFire;
             if (!action.AvoidBreaching && (xeno.Tier > 0 || action.BreakBarricades))
             {
-                steering.Flags |= PathFlags.BreakBarricades | PathFlags.BreakDoors | PathFlags.BreakWindows;
+                flags |= PathFlags.BreakBarricades | PathFlags.BreakDoors | PathFlags.BreakWindows;
             }
         }
 
+        _steering.ConfigureFloorRoute(steering, action.ArriveOnTile ? 0f : action.Range, flags,
+            MCAISystem.ApproachMask);
         if (steering.Status == SteeringStatus.NoPath &&
             entity.Comp.Memory.ContainerTryGet<EntityUid>(action.DeferredTargetKey ?? action.TargetKey, out var target))
         {
@@ -75,7 +83,9 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
         if (steering.Status == SteeringStatus.NoPath)
         {
             if (destination.EntityId == Transform(entity).GridUid)
+            {
                 Ai.DeferDestination(entity, destination);
+            }
 
             var ev = new MCAIDestinationFailedEvent(destination);
             RaiseLocalEvent(entity, ref ev);

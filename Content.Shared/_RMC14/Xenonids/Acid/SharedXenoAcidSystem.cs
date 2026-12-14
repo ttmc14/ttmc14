@@ -133,7 +133,8 @@ public abstract class SharedXenoAcidSystem : EntitySystem
                 target = containedEntity;
             else
             {
-                _popup.PopupClient(Loc.GetString("cm-xeno-acid-not-corrodible", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+                _popup.PopupClient(Loc.GetString("cm-xeno-acid-not-corrodible", ("target", target)),
+                    xeno, xeno, PopupType.SmallCaution);
                 return;
             }
         }
@@ -315,14 +316,19 @@ public abstract class SharedXenoAcidSystem : EntitySystem
             !corrodible.IsCorrodible)
         {
             if (popup)
-                _popup.PopupClient(Loc.GetString("cm-xeno-acid-not-corrodible", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+            {
+                _popup.PopupClient(Loc.GetString("cm-xeno-acid-not-corrodible", ("target", target)),
+                    xeno, xeno, PopupType.SmallCaution);
+            }
             return false;
         }
 
         if (_acidHole.HasActiveHole(target))
         {
             if (popup)
+            {
                 _popup.PopupClient(Loc.GetString("rmc-acid-hole-already-weakened"), xeno, xeno, PopupType.SmallCaution);
+            }
             return false;
         }
 
@@ -332,7 +338,9 @@ public abstract class SharedXenoAcidSystem : EntitySystem
             if (!CanReplaceAcid(target, newStrength))
             {
                 if (popup)
+                {
                     _popup.PopupClient(Loc.GetString("cm-xeno-acid-already-corroding", ("target", target)), xeno, xeno);
+                }
                 return false;
             }
         }
@@ -340,7 +348,9 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         if (!xeno.Comp.CanMeltStructures && corrodible.Structure)
         {
             if (popup)
+            {
                 _popup.PopupClient(Loc.GetString("rmc-xeno-acid-structure-unmeltable"), xeno, xeno);
+            }
             return false;
         }
 
@@ -348,7 +358,10 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         if (!hasRequiredAcidStrength)
         {
             if (popup)
-                _popup.PopupClient(Loc.GetString("rmc-xeno-acid-too-weak", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+            {
+                _popup.PopupClient(Loc.GetString("rmc-xeno-acid-too-weak", ("target", target)),
+                    xeno, xeno, PopupType.SmallCaution);
+            }
             return false;
         }
 

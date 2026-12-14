@@ -16,6 +16,7 @@
   abstract: true
   components:
   - type: MCAIReconTarget
+    observeOnly: true
   - type: Tag
     tags:
     - MCDiskNuke

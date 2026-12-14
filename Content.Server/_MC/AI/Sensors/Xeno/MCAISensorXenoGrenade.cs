@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._MC.Xeno.Hive.Planning;
 using Content.Shared._MC.AI;
 using Content.Shared._MC.AI.Events;
 using Content.Shared._MC.AI.Modules;
@@ -35,6 +36,7 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
     [Dependency] private readonly TagSystem _tags = null!;
     [Dependency] private readonly IGameTiming _timing = null!;
+    [Dependency] private readonly MCHivePlanningSystem _planning = null!;
 
     private GameTick? _timersCheckedAt;
     private bool _hasTimedTriggers;
@@ -68,12 +70,14 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
         foreach (var grenade in _lookup.GetEntitiesInRange<ActiveTimerTriggerComponent>(start, BlastDistance + 2f,
                      LookupFlags.Uncontained))
         {
-            if (Transform(grenade).GridUid != gridUid || _tags.HasTag(grenade.Owner, TrainingGrenade) ||
+            if (Transform(grenade).MapID != transform.MapID || _tags.HasTag(grenade.Owner, TrainingGrenade) ||
                 !(_tags.HasTag(grenade.Owner, Grenade) || HasComp<MCExplosiveComponent>(grenade) ||
                   HasComp<ExplosiveComponent>(grenade)))
                 continue;
 
-            grenades.Add(_transform.WithEntityId(Transform(grenade).Coordinates, gridUid));
+            var site = _transform.WithEntityId(Transform(grenade).Coordinates, gridUid);
+            grenades.Add(site);
+            _planning.ReportHazard(entity, site, TimeSpan.FromSeconds(3));
         }
 
         if (grenades.Count == 0)
@@ -94,7 +98,9 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
         {
             if (memory.ContainerTryGet<EntityCoordinates>(key, out var previous) && previous.EntityId == gridUid &&
                 !Ai.RecentlyUnreachable(entity, previous) && Ai.InReach(entity, previous, 0f))
+            {
                 Consider(previous, 0.2f);
+            }
 
             var nearest = Vector2.Zero;
             var distance = float.MaxValue;
@@ -120,10 +126,14 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
                     var index = _maps.TileIndicesFor(gridUid, grid, sample);
                     var site = _maps.GridTileToLocal(gridUid, grid, index);
                     if (_maps.GetTileRef(gridUid, grid, index).Tile.IsEmpty || !Ai.InReach(entity, site, 0f))
+                    {
                         break;
+                    }
 
                     if (!Ai.RecentlyUnreachable(entity, site))
+                    {
                         Consider(site);
+                    }
                 }
             }
         }
@@ -152,7 +162,9 @@ public sealed class MCAISensorXenoGrenadeSystem : MCAISensorSystem<MCAISensorXen
                     _interaction.InRangeUnobstructed(_transform.ToMapCoordinates(grenade), point, 0f,
                         CollisionGroup.Impassable | CollisionGroup.InteractImpassable,
                         uid => HasComp<BarricadeComponent>(uid)))
+                {
                     safety = Math.Min(safety, distance);
+                }
             }
 
             return safety;

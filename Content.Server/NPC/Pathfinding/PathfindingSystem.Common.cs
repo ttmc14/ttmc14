@@ -45,6 +45,14 @@ public sealed partial class PathfindingSystem
     private float GetTileCost(PathRequest request, PathPoly start, PathPoly end)
     {
         var modifier = 1f;
+        if (request.FireTiles is { } fire && end.GraphUid == request.FireGrid &&
+            fire.Contains(end.Box.Center.Floored()))
+        {
+            if (start.GraphUid != request.FireGrid || !fire.Contains(start.Box.Center.Floored()))
+                return 0f;
+
+            modifier += 20f;
+        }
 
         // TODO
         if ((end.Data.Flags & PathfindingBreadcrumbFlag.Space) != 0x0)

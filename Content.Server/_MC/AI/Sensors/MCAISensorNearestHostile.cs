@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Server._MC.AI.Sensors.Xeno;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
@@ -27,6 +27,7 @@ public sealed partial class MCAISensorNearestHostile : MCAISensor<MCAISensorNear
 
 public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MCAISensorNearestHostile>
 {
+    [Dependency] private readonly IMapManager _mapManager = null!;
     [Dependency] private readonly SharedMapSystem _maps = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
@@ -36,6 +37,7 @@ public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MC
 
     private EntityQuery<TransformComponent> _transformQuery;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -43,7 +45,8 @@ public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MC
         _transformQuery = GetEntityQuery<TransformComponent>();
     }
 
-    protected override bool? OnSensorUpdate(Entity<MCAIAgentComponent> entity, ref MCAISensorUpdate<MCAISensorNearestHostile> args)
+    protected override bool? OnSensorUpdate(Entity<MCAIAgentComponent> entity,
+        ref MCAISensorUpdate<MCAISensorNearestHostile> args)
     {
         var xform = Transform(entity);
         if (xform.GridUid is { } activeGrid && TryComp<MCAIXenoPerceptionComponent>(entity, out var perception))
@@ -82,9 +85,11 @@ public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MC
                 continue;
 
             // A visible opponent across a hole may be closer in a straight line but require a long detour.
-            if (xform.GridUid is { } gridUid && grid != null &&
-                (targetXform.GridUid != gridUid || !HasFloorBetween(gridUid, grid, position, targetWorldPos)))
+            if (xform.GridUid is { } gridUid && grid is not null &&
+                !HasFloorBetween(gridUid, grid, position, targetWorldPos))
+            {
                 score += args.Sensor.VisionRadius;
+            }
 
             if (score >= closestDistance)
                 continue;
@@ -119,16 +124,24 @@ public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MC
             var contact = contacts[i];
             var distance = Vector2.DistanceSquared(location.Position, contact.Coordinates.Position);
             if (distance > radiusSquared || TerminatingOrDeleted(contact.Target) || _mobState.IsDead(contact.Target) ||
+                !_perception.IsActiveContact(contact.Target) || Transform(contact.Target).MapID != transform.MapID ||
                 Ai.RecentlyUnreachable(entity, contact.Target))
                 continue;
 
             var score = MathF.Sqrt(distance) * (contact.Target == current ? 0.65f : 1f);
+            if (contact.Stationary && HasComp<XenoConstructionComponent>(entity))
+            {
+                score += sensor.VisionRadius;
+            }
+
             if (score >= best)
                 continue;
 
             if (grid is not null && !HasFloorBetween(location.EntityId, grid,
                     worldPosition, _transform.ToMapCoordinates(contact.Coordinates).Position))
+            {
                 score += sensor.VisionRadius;
+            }
 
             if (score >= best)
                 continue;
@@ -140,8 +153,10 @@ public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MC
         if (target is null && !HasComp<XenoConstructionComponent>(entity) &&
             _perception.GetSharedContact(entity, location) is { } sighting &&
             !Ai.RecentlyUnreachable(entity, sighting.Target) &&
-            Transform(sighting.Target).Coordinates.InRange(EntityManager, location, sensor.VisionRadius + 6f))
+            _transform.InRange(Transform(sighting.Target).Coordinates, location, sensor.VisionRadius + 6f))
+        {
             target = sighting.Target;
+        }
 
         if (target is { } seen)
         {
@@ -158,7 +173,13 @@ public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MC
         var line = new GridLineEnumerator(_maps.WorldToTile(uid, grid, from), _maps.WorldToTile(uid, grid, to));
         while (line.MoveNext())
         {
-            if (!_maps.TryGetTileRef(uid, grid, line.Current, out var tile) || tile.Tile.IsEmpty)
+            if (_maps.TryGetTileRef(uid, grid, line.Current, out var tile) && !tile.Tile.IsEmpty)
+                continue;
+
+            var point = _transform.ToMapCoordinates(_maps.GridTileToLocal(uid, grid, line.Current));
+            if (!_mapManager.TryFindGridAt(point, out var other, out var floor) || other == uid ||
+                !_maps.TryGetTileRef(other, floor, _maps.WorldToTile(other, floor, point.Position), out tile) ||
+                tile.Tile.IsEmpty)
                 return false;
         }
 

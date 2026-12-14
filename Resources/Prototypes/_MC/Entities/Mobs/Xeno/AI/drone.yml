@@ -1,21 +1,38 @@
 - type: entity
+  abstract: true
   parent:
-  - MCAIXenoNymph
+  - MCAIXenoBuilder
   - MCAIXenoTier1
-  id: MCAIXenoDrone
+  id: MCAIXenoSupport
   components:
-  - type: MCAIHiveMember
-    evolutions:
-      MCXenoHivelord: MCXenoHivelordAI
-      MCXenoWarrior: MCXenoWarriorAI
   - type: MCAIAgent
     presets:
+      demolition: MCXenoDroneDemolition
+      fire: MCXenoStockistFireResponse
+      patrol: MCXenoPatrol
       pheromones: MCXenoPheromones
     goals:
     - desiredState:
+        Recycled: true
+      preconditions:
+        DeadMinion: true
+        Enemy: false
+        Threatened: false
+        Recover: false
+      priority: 6
+    - desiredState:
+        AllyProtected: true
+      preconditions:
+        BurningAlly: true
+        OnFire: false
+        NearFire: false
+        Retreat: false
+      priority: 85
+      interruptsAction: true
+    - desiredState:
         JellyStocked: true
       preconditions:
-        StockJelly: true
+        JellyReady: true
       priority: 44.3
     - desiredState:
         BuildWellComplete: true
@@ -28,7 +45,6 @@
         HealReady: true
         WoundedAlly: true
         Enemy: false
-        LowPlasma: false
       priority: 46
       interruptsAction: true
 
@@ -37,7 +53,6 @@
       preconditions:
         HealReady: true
         WoundedAllyInRange: true
-        LowPlasma: false
       priority: 46
       interruptsAction: true
 
@@ -50,9 +65,26 @@
       priority: 41
 
     sensors:
-    - !type:MCAISensorHiveOrder
-      conditionKey: StockJelly
-      order: StockJelly
+    - !type:MCAISensorXenoAlly
+      conditionKey: DeadMinion
+      outputTargetKey: remains
+      visionRadius: 4
+      recycle: true
+    - !type:MCAISensorRangeToTarget
+      conditionKey: RemainsInRange
+      targetKey: remains
+      range: 1.3
+    - !type:MCAISensorXenoAlly
+      conditionKey: BurningAlly
+      outputTargetKey: burningAlly
+      visionRadius: 6
+      burning: true
+    - !type:MCAISensorRangeToTarget
+      conditionKey: AllyInReach
+      targetKey: burningAlly
+      range: 1.4
+    - !type:MCAISensorJellyDepot
+      conditionKey: JellyReady
       destinationKey: JellySite
       inRangeKey: JellyInRange
     - !type:MCAISensorHiveOrder
@@ -87,17 +119,53 @@
 
     actions:
     - !type:MCAIActionMoveToTarget
+      targetKey: remains
+      avoidBreaching: true
+      preconditions:
+        DeadMinion: true
+        Resting: false
+      effects:
+        RemainsInRange: true
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoRecycle
+      targetKey: remains
+      preconditions:
+        DeadMinion: true
+        RemainsInRange: true
+      effects:
+        Recycled: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: burningAlly
+      avoidBreaching: true
+      range: 1.1
+      preconditions:
+        BurningAlly: true
+        Enemy: false
+        Resting: false
+      effects:
+        AllyInReach: true
+    - !type:MCAIActionUseJelly
+      targetKey: burningAlly
+      aidAlly: true
+      preconditions:
+        AllyInReach: true
+        BurningAlly: true
+      effects:
+        AllyProtected: true
+    - !type:MCAIActionMoveToTarget
       targetKey: JellySite
       arriveOnTile: true
+      avoidBreaching: true
       preconditions:
-        StockJelly: true
+        JellyReady: true
+        JellyInRange: false
       effects:
         JellyInRange: true
 
     - !type:MCAIActionStockJelly
       destinationKey: JellySite
       preconditions:
-        StockJelly: true
+        JellyReady: true
         JellyInRange: true
       effects:
         JellyStocked: true
@@ -136,14 +204,6 @@
         DrainedAllyInRange: true
 
     - !type:MCAIActionUse
-      actionPrototype: MCActionXenoAcidicSalve
-      targetKey: wounded
-      preconditions:
-        WoundedAllyInRange: true
-      effects:
-        HealAlly: true
-
-    - !type:MCAIActionUse
       actionPrototype: MCActionXenoTransferPlasma
       targetKey: drained
       preconditions:
@@ -151,6 +211,33 @@
       effects:
         SupplyAlly: true
 
+- type: entity
+  abstract: true
+  parent: MCAIXenoSupport
+  id: MCAIXenoDrone
+  components:
+  - type: MCHiveMember
+    evolutions:
+      MCXenoHivelord: MCXenoHivelordAI
+      MCXenoWarrior: MCXenoWarriorAI
+  - type: MCAIAgent
+    actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAcidWeak
+      targetKey: weaponGun
+      preconditions:
+        WeaponGun: true
+        WeaponGunInRange: true
+      effects:
+        WeaponGunHasAcid: true
+      cost: 0.4
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAcidicSalve
+      targetKey: wounded
+      preconditions:
+        WoundedAllyInRange: true
+      effects:
+        HealAlly: true
     - !type:MCAIActionUse
       actionPrototype: MCActionXenoOzelomelynSting
       targetKey: hostile

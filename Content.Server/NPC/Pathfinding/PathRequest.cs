@@ -36,6 +36,9 @@ public abstract class PathRequest
     public readonly int CollisionLayer;
     public readonly int CollisionMask;
 
+    internal IReadOnlySet<Vector2i>? FireTiles;
+    internal EntityUid FireGrid;
+
     #endregion
 
     public PathRequest(EntityCoordinates start, PathFlags flags, int layer, int mask, CancellationToken cancelToken)

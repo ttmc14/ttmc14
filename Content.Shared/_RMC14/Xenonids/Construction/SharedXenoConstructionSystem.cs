@@ -540,7 +540,6 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
         }
 
         var ev = new XenoSecreteStructureDoAfterEvent(coordinates, choice, GetNetEntity(effect));
-        args.Handled = true;
         var doAfter = new DoAfterArgs(EntityManager, xeno, finalBuildTime, ev, xeno)
         {
             BreakOnMove = true,
@@ -548,10 +547,15 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
             CancelDuplicate = false
         };
 
-        if (!_doAfter.TryStartDoAfter(doAfter))
+        if (_doAfter.TryStartDoAfter(doAfter))
         {
-            if (effect != null && _net.IsServer)
-                QueueDel(effect);
+            args.Handled = true;
+            return;
+        }
+
+        if (effect != null && _net.IsServer)
+        {
+            QueueDel(effect);
         }
     }
 

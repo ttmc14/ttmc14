@@ -2,20 +2,23 @@ using Content.Server._MC.AI.Sensors.Xeno;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
-namespace Content.Server._MC.AI.Hive;
+namespace Content.Server._MC.Xeno.Hive.Planning;
 
 /// <summary>
 /// Stores a hive-controlled NPC's current assignment and the castes it can continue to control after evolution.
 /// </summary>
 [RegisterComponent]
-[Access(typeof(MCAIHiveSystem), typeof(MCAISensorHiveEvolutionSystem))]
-public sealed partial class MCAIHiveMemberComponent : Component
+[Access(typeof(MCHivePlanningSystem), typeof(MCAISensorHiveEvolutionSystem))]
+public sealed partial class MCHiveMemberComponent : Component
 {
     [DataField]
     public Dictionary<EntProtoId, EntProtoId> Evolutions = [];
 
+    [DataField]
+    public bool CanRaid = true;
+
     [ViewVariables(VVAccess.ReadWrite)]
-    public MCAIHiveOrder Order;
+    public MCHiveOrder Order;
 
     [ViewVariables(VVAccess.ReadWrite)]
     public EntProtoId? SuggestedCaste;
@@ -29,11 +32,19 @@ public sealed partial class MCAIHiveMemberComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public EntityCoordinates? WorkPosition;
 
+    [DataField]
+    public TimeSpan RouteRetryDelay = TimeSpan.FromSeconds(8);
+
+    [DataField]
+    public TimeSpan MaxRouteRetryDelay = TimeSpan.FromSeconds(64);
+
     [ViewVariables(VVAccess.ReadWrite)]
-    public Dictionary<EntityCoordinates, TimeSpan> FailedDestinations = [];
+    internal readonly Dictionary<EntityCoordinates, MCHiveRouteFailure> FailedDestinations = [];
 }
 
-public enum MCAIHiveOrder : byte
+internal readonly record struct MCHiveRouteFailure(int Attempts, TimeSpan RetryAt, TimeSpan ForgetAt);
+
+public enum MCHiveOrder : byte
 {
     None,
     Plant,

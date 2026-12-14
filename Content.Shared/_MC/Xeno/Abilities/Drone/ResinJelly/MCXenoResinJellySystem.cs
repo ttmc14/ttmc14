@@ -65,7 +65,7 @@ public sealed class MCXenoResinJellySystem : MCXenoAbilitySystem
         if (_net.IsClient)
             return;
 
-        var instance = Spawn(entity.Comp.ProtoId);
+        var instance = Spawn(entity.Comp.ProtoId, Transform(entity).Coordinates);
         _mcXenoHive.SetSameHive(entity.Owner, instance);
         _hands.TryPickup(entity, instance, handId, false, false);
     }
@@ -78,12 +78,12 @@ public sealed class MCXenoResinJellySystem : MCXenoAbilitySystem
         if (!HasComp<MobStateComponent>(target))
             return;
 
-        TryConsume(entity, args.User, target);
+        TryApply(entity, args.User, target);
     }
 
     private void OnPickupAttempt(Entity<MCXenoResinJellyComponent> entity, ref ActivateInWorldEvent args)
     {
-        TryConsume(entity, args.User, args.User);
+        TryApply(entity, args.User, args.User);
     }
 
     private void OnAfterInteractDoAfter(Entity<MCXenoResinJellyComponent> entity, ref MCXenoResinJellyConsumeDoAfterEvent args)
@@ -125,21 +125,22 @@ public sealed class MCXenoResinJellySystem : MCXenoAbilitySystem
         args.Ignite = false;
     }
 
-    private bool TryConsume(Entity<MCXenoResinJellyComponent> entity, EntityUid user, EntityUid target)
+    /// <summary>
+    /// Checks whether the user and recipient are eligible to apply and receive this jelly.
+    /// </summary>
+    public bool CanApply(Entity<MCXenoResinJellyComponent> entity, EntityUid user, EntityUid target)
     {
-        if (!HasComp<XenoComponent>(user))
-            return false;
+        return HasComp<XenoComponent>(user) && HasComp<XenoComponent>(target) &&
+            !HasComp<MCXenoResinJellyFireproofComponent>(target) && _mcXenoHive.FromSameHive(entity.Owner, user) &&
+            _mcXenoHive.FromSameHive(user, target);
+    }
 
-        if (!HasComp<XenoComponent>(target))
-            return false;
-
-        if (HasComp<MCXenoResinJellyFireproofComponent>(target))
-            return false;
-
-        if (!_mcXenoHive.FromSameHive(entity.Owner, user))
-            return false;
-
-        if (!_mcXenoHive.FromSameHive(user, target))
+    /// <summary>
+    /// Starts applying jelly that the user can already reach.
+    /// </summary>
+    public bool TryApply(Entity<MCXenoResinJellyComponent> entity, EntityUid user, EntityUid target)
+    {
+        if (!CanApply(entity, user, target))
             return false;
 
         var applyDuration = user == target ? entity.Comp.DelaySelf : entity.Comp.DelayOther;

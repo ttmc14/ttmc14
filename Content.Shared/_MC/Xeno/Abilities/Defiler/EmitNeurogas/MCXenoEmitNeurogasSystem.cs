@@ -62,7 +62,7 @@ public sealed class MCXenoEmitNeurogasSystem : MCXenoAbilitySystem
 
             var spreader = EnsureComp<MCEdgeSpreaderComponent>(smokeUid);
             spreader.Range = component.Range + rangeModifier;
-            Dirty(uid, spreader);
+            Dirty(smokeUid, spreader);
         }
     }
 

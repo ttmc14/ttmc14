@@ -1,10 +1,14 @@
-﻿using Content.Shared._MC.AI.Modules;
+using Content.Shared._MC.AI.Modules;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._MC.AI;
 
+/// <summary>
+/// Keeps the agent's configured modules and local planning state.
+/// </summary>
 [RegisterComponent, NetworkedComponent]
+[Access(typeof(MCSharedAISystem), Other = AccessPermissions.ReadExecute)]
 public sealed partial class MCAIAgentComponent : Component
 {
     [ViewVariables(VVAccess.ReadWrite)]
@@ -12,9 +16,6 @@ public sealed partial class MCAIAgentComponent : Component
 
     [ViewVariables(VVAccess.ReadWrite)]
     public MCAIMemory Memory = new();
-
-    [ViewVariables(VVAccess.ReadWrite)]
-    public int PreviousMemoryRevision = -1;
 
     [DataField(serverOnly: true), AlwaysPushInheritance]
     public Dictionary<string, ProtoId<MCAIPresetPrototype>> Presets = [];

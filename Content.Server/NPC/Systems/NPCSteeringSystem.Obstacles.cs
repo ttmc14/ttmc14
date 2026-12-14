@@ -89,46 +89,17 @@ public sealed partial class NPCSteeringSystem
             var isAccessRequired = (poly.Data.Flags & PathfindingBreadcrumbFlag.Access) != 0x0;
             var isClimbable = (poly.Data.Flags & PathfindingBreadcrumbFlag.Climb) != 0x0;
 
-            if (isDoor && (component.Flags & PathFlags.OpenResinDoors) != 0)
+            if (isDoor && (component.Flags & PathFlags.Interact) != 0)
             {
                 foreach (var ent in obstacleEnts)
                 {
-                    if (!TryComp<DoorComponent>(ent, out var door))
+                    if (isAccessRequired && ((component.Flags & PathFlags.OpenResinDoors) == 0 ||
+                        !HasComp<ResinDoorComponent>(ent)))
                         continue;
 
-                    if (door.State is DoorState.Open or DoorState.Opening)
-                        return SteeringObstacleStatus.Continuing;
-
-                    if (door.BumpOpen && _actionBlocker.CanInteract(uid, ent) &&
-                        _interaction.InRangeUnobstructed(uid, ent) && _doors.TryOpen(ent, door, uid, quiet: true))
-                        return SteeringObstacleStatus.Continuing;
-
-                    if (door.ClickOpen && _interaction.InteractionActivate(uid, ent) &&
-                        door.State is DoorState.Open or DoorState.Opening)
+                    if (TryOpenPathDoor(uid, ent))
                         return SteeringObstacleStatus.Continuing;
                 }
-            }
-            else if (isDoor && !isAccessRequired)
-            {
-                var doorQuery = GetEntityQuery<DoorComponent>();
-
-                // ... At least if it's not a bump open.
-                foreach (var ent in obstacleEnts)
-                {
-                    if (!doorQuery.TryGetComponent(ent, out var door))
-                        continue;
-
-                    if (!door.BumpOpen && (component.Flags & PathFlags.Interact) != 0x0)
-                    {
-                        if (door.State != DoorState.Opening)
-                        {
-                            _interaction.InteractionActivate(uid, ent);
-                            return SteeringObstacleStatus.Continuing;
-                        }
-                    }
-                }
-
-                // If we get to here then didn't succeed for reasons.
             }
 
             if ((component.Flags & PathFlags.Prying) != 0x0 && isDoor)
@@ -224,7 +195,8 @@ public sealed partial class NPCSteeringSystem
     private bool TryBreachStuckRoute(EntityUid uid, NPCSteeringComponent steering,
         EntityCoordinates coordinates, MapCoordinates position)
     {
-        const PathFlags flags = PathFlags.BreakBarricades | PathFlags.BreakDoors | PathFlags.BreakWindows;
+        const PathFlags flags = PathFlags.BreakBarricades | PathFlags.BreakDoors | PathFlags.BreakWindows |
+            PathFlags.OpenResinDoors;
         if ((steering.Flags & flags) == 0)
             return false;
 
@@ -238,10 +210,15 @@ public sealed partial class NPCSteeringSystem
             SharedInteractionSystem.InteractionRange, LookupFlags.Static);
         foreach (var obstacle in obstacles)
         {
-            if (!(HasComp<BarricadeComponent>(obstacle) && (steering.Flags & PathFlags.BreakBarricades) != 0 ||
-                  HasComp<DoorComponent>(obstacle) && (steering.Flags & PathFlags.BreakDoors) != 0 ||
-                  HasComp<MCAIWindowComponent>(obstacle) && (steering.Flags & PathFlags.BreakWindows) != 0) ||
-                _demolition.IsProtected(obstacle) || !_demolition.TryGetBreakDamage(obstacle, out var remaining) ||
+            var isDoor = HasComp<DoorComponent>(obstacle);
+            var canOpen = isDoor && (steering.Flags & PathFlags.Interact) != 0 &&
+                ((steering.Flags & PathFlags.BreakDoors) != 0 ||
+                 (steering.Flags & PathFlags.OpenResinDoors) != 0 && HasComp<ResinDoorComponent>(obstacle));
+            var canBreach = (steering.Flags & PathFlags.BreakBarricades) != 0 &&
+                HasComp<BarricadeComponent>(obstacle) ||
+                isDoor && (steering.Flags & PathFlags.BreakDoors) != 0 ||
+                HasComp<MCAIWindowComponent>(obstacle) && (steering.Flags & PathFlags.BreakWindows) != 0;
+            if ((!canOpen && !canBreach) ||
                 !_physicsQuery.TryComp(obstacle, out var body) || !body.CanCollide || !body.Hard ||
                 !HasBlockingFixture(obstacle, layer, mask))
                 continue;
@@ -250,16 +227,28 @@ public sealed partial class NPCSteeringSystem
             if (Vector2.Dot(course, offset) <= 0 || !_interaction.InRangeUnobstructed(uid, obstacle))
                 continue;
 
-            if (TryComp<DoorComponent>(obstacle, out var door) &&
-                (door.State is DoorState.Opening or DoorState.Open ||
-                 _actionBlocker.CanInteract(uid, obstacle) && _doors.TryOpen(obstacle, door, uid, quiet: true)))
+            if (canOpen && TryOpenPathDoor(uid, obstacle))
                 return true;
 
-            if (TryAttackObstacle(uid, steering, obstacle, remaining))
+            if (canBreach && !_demolition.IsProtected(obstacle) &&
+                _demolition.TryGetBreakDamage(obstacle, out var remaining) &&
+                TryAttackObstacle(uid, steering, obstacle, remaining))
                 return true;
         }
 
         return false;
+    }
+
+    private bool TryOpenPathDoor(EntityUid user, EntityUid target)
+    {
+        if (!TryComp<DoorComponent>(target, out var door))
+            return false;
+
+        if (door.State is DoorState.Open or DoorState.Opening or DoorState.Closing or DoorState.Emagging)
+            return true;
+
+        return (door.BumpOpen || door.ClickOpen) && _actionBlocker.CanInteract(user, target) &&
+            _interaction.InRangeUnobstructed(user, target) && _doors.TryOpen(target, door, user, quiet: true);
     }
 
     private bool TryAttackObstacle(EntityUid uid, NPCSteeringComponent steering, EntityUid obstacle, float remaining)

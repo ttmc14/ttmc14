@@ -1,15 +1,14 @@
-using System.Numerics;
 using Content.Server._MC.AI.Planner.Objects;
 
 namespace Content.Server._MC.AI.Planner;
 
 public sealed partial class MCAIPlanner
 {
-    private void Enqueue(BigInteger state, int action, int parent, float cost)
+    private void Enqueue(MCAIState state, int action, int parent, float cost, float estimate)
     {
         var index = _nodes.Count;
         _nodes.Add(new Node(state, parent, action, cost));
-        _open.Enqueue(index, (cost, index));
+        _open.Enqueue(index, (cost + estimate, index));
         _bestCost[state] = cost;
     }
 

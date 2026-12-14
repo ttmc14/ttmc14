@@ -1,16 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server._MC.AI.Actions;
-using Content.Server._MC.AI.Hive;
+using Content.Server._MC.Xeno.Hive.Planning;
 using Content.Server._MC.AI;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.NPC.Components;
+using Content.Server.NPC.Pathfinding;
+using Content.Server.NPC.Systems;
+using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Damage;
 using Content.Shared._MC.AI;
+using Content.Shared._MC.Engineering.Miners.Components;
+using Content.Shared._MC.Engineering.Miners.Events;
 using Content.Shared._MC.Xeno.Abilities.Drone.AcidicSalve;
 using Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly.Components;
 using Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly.Events;
@@ -18,6 +24,7 @@ using Content.Shared._MC.Xeno.Constructions.AcidWell;
 using Content.Shared._MC.Xeno.Evolution;
 using Content.Shared._MC.Xeno.Heal;
 using Content.Shared._MC.Xeno.Hive.Components;
+using Content.Shared._MC.Xeno.Hive.Planning;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._MC.Xeno.Plasma.Systems;
 using Content.Shared._MC.Xeno.Spit;
@@ -29,24 +36,104 @@ using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared._RMC14.Xenonids.Weeds;
+using Content.Shared.CCVar;
 using Content.Shared.DoAfter;
+using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared.NPC;
+using Content.Shared.Physics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests;
 
 [TestFixture]
 public sealed class MCXenoHiveAITest
 {
-    private static PoolSettings Settings => new() { Map = "MCTalos", NoLoadTestPrototypes = true };
+    private static PoolSettings Settings => new() { Map = "MCTalos", Dirty = true };
+
+    [Test]
+    public async Task XenoSensorFiltersReferToFactsProducedByTheirProfiles()
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            foreach (var prototype in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (!prototype.TryGetComponent(out MCAIAgentComponent agent, server.EntMan.ComponentFactory))
+                    continue;
+
+                var sensors = agent.InlineSensors.Concat(agent.Presets.Values.SelectMany(id =>
+                    server.ProtoMan.Index(id).Modules.Sensors.Values)).ToList();
+                var outputs = sensors.Select(sensor => sensor.ConditionKey).ToHashSet();
+                // The survival sensor publishes additional facts before it returns Threatened.
+                if (outputs.Contains(MCAIFacts.Threatened))
+                {
+                    outputs.Add(MCAIFacts.Retreat);
+                    outputs.Add(MCAIFacts.Recover);
+                }
+
+                Assert.That(MCAISystem.TryOrderSensors(sensors), Is.True, prototype.ID);
+                foreach (var key in sensors.SelectMany(sensor => sensor.Filter.Keys))
+                {
+                    Assert.That(outputs, Does.Contain(key), prototype.ID);
+                }
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FireAvoidingPathTakesAnOpenDetour()
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var start = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+        var goal = new EntityCoordinates(map.Grid, 8.5f, 0.5f);
+        var hazard = new Vector2i(4, 0);
+        EntityUid xeno = default;
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            for (var x = 0; x <= 8; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
+                }
+            }
+
+            xeno = server.EntMan.SpawnEntity("MCXenoDefender", start);
+            server.EntMan.SpawnEntity("RMCTileFire", new EntityCoordinates(map.Grid, 4.5f, 0.5f));
+        });
+
+        await pair.RunTicksSync(12);
+        Task<PathResultEvent> path = null!;
+        await server.WaitPost(() => path = server.System<PathfindingSystem>().GetPath(
+            xeno, start, goal, 0f, CancellationToken.None, PathFlags.AvoidFire));
+        for (var i = 0; i < 20 && !path.IsCompleted; i++)
+        {
+            await pair.RunTicksSync(3);
+        }
+
+        Assert.That(path.IsCompleted, Is.True);
+        var result = await path;
+        Assert.That(result.Result, Is.EqualTo(PathResult.Path));
+        Assert.That(result.Path.Any(poly => poly.Box.Center.Floored() == hazard), Is.False);
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task DeadXenoDropsItsPlanAndStopsUpdatingUntilRevived()
@@ -114,13 +201,198 @@ public sealed class MCXenoHiveAITest
     }
 
     [Test]
+    public async Task RunnerReportsEnemyGroupAndWithdraws()
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var entities = server.EntMan;
+        EntityUid hive = default;
+        EntityUid runner = default;
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            for (var x = -12; x <= 12; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
+                }
+            }
+
+            var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            hive = entities.SpawnEntity("MCXenoHive", origin);
+            runner = entities.SpawnEntity("MCXenoRunnerAI", origin);
+            server.System<MCSharedXenoHiveSystem>().SetHive(runner, hive);
+            entities.SpawnEntity("MCMobHuman", new EntityCoordinates(map.Grid, 6.5f, 0.5f));
+            entities.SpawnEntity("MCMobHuman", new EntityCoordinates(map.Grid, 8.5f, 0.5f));
+        });
+
+        var reported = false;
+        var withdrew = false;
+        for (var i = 0; i < 40 && !(reported && withdrew); i++)
+        {
+            await pair.RunTicksSync(5);
+            await server.WaitPost(() =>
+            {
+                if (entities.TryGetComponent<MCHiveIntelComponent>(hive, out var intel))
+                {
+                    reported |= intel.Sectors.Values.Any(sector => sector.Reporter == runner && sector.EnemyCount >= 2);
+                }
+
+                var memory = entities.GetComponent<MCAIAgentComponent>(runner).Memory;
+                withdrew |= memory.StateHas(MCAIFacts.Retreat) &&
+                    entities.GetComponent<TransformComponent>(runner).LocalPosition.X < -1.5f;
+            });
+        }
+
+        Assert.That(reported, Is.True);
+        Assert.That(withdrew, Is.True);
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TwoHuntersReceiveDifferentRunningMiners()
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var entities = server.EntMan;
+        EntityUid first = default;
+        EntityUid second = default;
+        EntityUid west = default;
+        EntityUid east = default;
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            for (var x = -12; x <= 12; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
+                }
+            }
+
+            var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            var hive = entities.SpawnEntity("MCXenoHive", origin);
+            var hives = server.System<MCSharedXenoHiveSystem>();
+            first = entities.SpawnEntity("MCXenoWarriorAI", origin);
+            second = entities.SpawnEntity("MCXenoWarriorAI", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            hives.SetHive(first, hive);
+            hives.SetHive(second, hive);
+            west = SpawnRunningMiner(-10.5f);
+            east = SpawnRunningMiner(10.5f);
+        });
+
+        EntityUid? firstTarget = null;
+        EntityUid? secondTarget = null;
+        for (var i = 0; i < 25 && (firstTarget is null || secondTarget is null); i++)
+        {
+            await pair.RunTicksSync(6);
+            await server.WaitPost(() =>
+            {
+                firstTarget = ReadTarget(first);
+                secondTarget = ReadTarget(second);
+            });
+        }
+
+        Assert.That(new[] { firstTarget, secondTarget }, Is.EquivalentTo(new EntityUid?[] { west, east }));
+        await pair.CleanReturnAsync();
+
+        EntityUid? ReadTarget(EntityUid uid)
+        {
+            var memory = entities.GetComponent<MCAIAgentComponent>(uid).Memory;
+            return memory.ContainerTryGet<EntityUid>("DemolitionTarget", out var target) ? target : null;
+        }
+
+        EntityUid SpawnRunningMiner(float x)
+        {
+            var miner = entities.SpawnEntity("MCMiner", new EntityCoordinates(map.Grid, x, 0.5f));
+            foreach (var state in new[] { MCMinerState.Destroyed, MCMinerState.MediumDamage, MCMinerState.SmallDamage })
+            {
+                FinishMinerRepair(entities, first, miner, state);
+            }
+
+            return miner;
+        }
+    }
+
+    [Test]
+    public async Task HunterStopsRunningMinerAndReturnsAfterRepair()
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var entities = server.EntMan;
+        EntityUid damaged = default;
+        EntityUid running = default;
+        EntityUid hunter = default;
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            for (var x = 0; x <= 12; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
+                }
+            }
+
+            var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            hunter = entities.SpawnEntity("MCXenoWarriorAI", origin);
+            damaged = entities.SpawnEntity("MCMiner", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
+            running = entities.SpawnEntity("MCMiner", new EntityCoordinates(map.Grid, 9.5f, 0.5f));
+            FinishMinerRepair(entities, hunter, damaged, MCMinerState.Destroyed);
+            FinishMinerRepair(entities, hunter, damaged, MCMinerState.MediumDamage);
+            FinishMinerRepair(entities, hunter, running, MCMinerState.Destroyed);
+            FinishMinerRepair(entities, hunter, running, MCMinerState.MediumDamage);
+            FinishMinerRepair(entities, hunter, running, MCMinerState.SmallDamage);
+        });
+
+        await WaitForShutdown();
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(State(damaged), Is.EqualTo(MCMinerState.SmallDamage));
+            Assert.That(State(running), Is.EqualTo(MCMinerState.SmallDamage));
+        });
+
+        // Let the old order time out before completing the repair.
+        await pair.RunTicksSync(70);
+        await server.WaitPost(() => FinishMinerRepair(entities, hunter, running, MCMinerState.SmallDamage));
+        await WaitForShutdown();
+        await pair.CleanReturnAsync();
+
+        MCMinerState State(EntityUid uid) => entities.GetComponent<MCMinerComponent>(uid).State;
+
+        async Task WaitForShutdown()
+        {
+            var stopped = false;
+            for (var i = 0; i < 45 && !stopped; i++)
+            {
+                await pair.RunTicksSync(10);
+                await server.WaitPost(() => stopped = State(running) != MCMinerState.Running);
+            }
+
+            Assert.That(stopped, Is.True);
+        }
+    }
+
+    internal static void FinishMinerRepair(IEntityManager entities, EntityUid user, EntityUid miner, MCMinerState state)
+    {
+        var ev = new MCMinerRepairDoAfterEvent(state);
+        var args = new DoAfterArgs(entities, user, TimeSpan.Zero, ev, miner, miner);
+        ev.DoAfter = new(0, args, TimeSpan.Zero);
+        entities.EventBus.RaiseLocalEvent(miner, ev);
+    }
+
+    [Test]
     public async Task AutonomousXenoCannotBeTakenOverAndHasAShortExamineLabel()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
             Connected = true,
             Map = "MCTalos",
-            NoLoadTestPrototypes = true,
+            Dirty = true,
         });
         var server = pair.Server;
         var map = await pair.CreateTestMap(tile: "CMFloorPlating");
@@ -224,7 +496,8 @@ public sealed class MCXenoHiveAITest
         await pair.CleanReturnAsync();
 
         bool HasFired(EntityUid uid) =>
-            server.EntMan.TryGetComponent<MCXenoSpitComponent>(uid, out var spit) && spit.NextShot > TimeSpan.Zero;
+            server.EntMan.TryGetComponent<MCXenoSpitComponent>(uid, out var spit) &&
+            spit.NextShot > TimeSpan.Zero;
     }
 
     [Test]
@@ -324,7 +597,7 @@ public sealed class MCXenoHiveAITest
             await server.WaitPost(() =>
             {
                 var memory = server.EntMan.GetComponent<MCAIAgentComponent>(builder).Memory;
-                found = server.System<MCAIHiveSystem>().GetConstructionObstructions(builder).Contains(window) &&
+                found = server.System<MCHivePlanningSystem>().GetConstructionObstructions(builder).Contains(window) &&
                         memory.ContainerTryGet<EntityUid>("ConstructionObstruction", out var target) &&
                         target == window;
             });
@@ -346,8 +619,8 @@ public sealed class MCXenoHiveAITest
             var site = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
             var uid = entities.SpawnEntity("MCXenoDroneAI", new EntityCoordinates(map.Grid, 0.08f, 0.85f));
             var agent = entities.GetComponent<MCAIAgentComponent>(uid);
-            var member = entities.GetComponent<MCAIHiveMemberComponent>(uid);
-            server.System<MCAIHiveSystem>().SetOrder((uid, member), MCAIHiveOrder.Plant, site);
+            var member = entities.GetComponent<MCHiveMemberComponent>(uid);
+            server.System<MCHivePlanningSystem>().SetOrder((uid, member), MCHiveOrder.Plant, site);
             var move = agent.Actions.OfType<MCAIActionMoveToTarget>().Single(action => action.TargetKey == "PlantSite");
             var plant = agent.Actions.OfType<MCAIActionUse>().Single(action => action.AtTargetKey == "PlantSite");
             agent.Memory.ContainerSet("PlantSite", new EntityCoordinates(map.Grid, -0.5f, 0.5f));
@@ -374,26 +647,27 @@ public sealed class MCXenoHiveAITest
             var site = new EntityCoordinates(map.Grid, 1.5f, 0.5f);
             server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
             var drone = entities.SpawnEntity("MCXenoDroneAI", approach);
-            var member = entities.GetComponent<MCAIHiveMemberComponent>(drone);
+            var member = entities.GetComponent<MCHiveMemberComponent>(drone);
             var agent = entities.GetComponent<MCAIAgentComponent>(drone);
-            var wall = agent.Actions.OfType<MCAIActionUse>().Single(action => action.HiveOrder == MCAIHiveOrder.BuildWall);
+            var wall = agent.Actions.OfType<MCAIActionUse>()
+                .Single(action => action.HiveOrder == MCHiveOrder.BuildWall);
             var node = entities.SpawnEntity("MCXenoWeedsNode", site);
-            var planner = server.System<MCAIHiveSystem>();
-            planner.SetOrder((drone, member), MCAIHiveOrder.BuildWall, site, approach);
-            Assert.That(member.Order, Is.EqualTo(MCAIHiveOrder.None));
+            var planner = server.System<MCHivePlanningSystem>();
+            planner.SetOrder((drone, member), MCHiveOrder.BuildWall, site, approach);
+            Assert.That(member.Order, Is.EqualTo(MCHiveOrder.None));
             Assert.That(server.System<SharedXenoWeedsSystem>().GetWeedsOnFloor(site, sourceOnly: true),
                 Is.EqualTo(node));
             entities.DeleteEntity(node);
 
             var weeds = entities.SpawnEntity("MCXenoWeeds", site);
-            planner.SetOrder((drone, member), MCAIHiveOrder.BuildWall, site, approach);
-            Assert.That(member.Order, Is.EqualTo(MCAIHiveOrder.BuildWall));
+            planner.SetOrder((drone, member), MCHiveOrder.BuildWall, site, approach);
+            Assert.That(member.Order, Is.EqualTo(MCHiveOrder.BuildWall));
             agent.Memory.ContainerSet("WallSite", site);
             agent.Memory.ContainerSet("WallApproach", approach);
             entities.DeleteEntity(weeds);
 
             Assert.That(wall.RaiseUpdate(entities, (drone, agent), 0f), Is.EqualTo(MCAIActionStatus.Failed));
-            Assert.That(member.Order, Is.EqualTo(MCAIHiveOrder.None));
+            Assert.That(member.Order, Is.EqualTo(MCHiveOrder.None));
             Assert.That(member.Destination, Is.EqualTo(site));
             Assert.That(member.WorkPosition, Is.Null);
             Assert.That(member.FailedDestinations, Is.Empty);
@@ -401,9 +675,9 @@ public sealed class MCXenoHiveAITest
             weeds = entities.SpawnEntity("MCXenoWeeds", site);
             var foreignHive = entities.SpawnEntity("MCXenoHive", site);
             server.System<MCSharedXenoHiveSystem>().SetHive(weeds, foreignHive);
-            planner.SetOrder((drone, member), MCAIHiveOrder.BuildWall, site, approach);
+            planner.SetOrder((drone, member), MCHiveOrder.BuildWall, site, approach);
             Assert.That(wall.RaiseUpdate(entities, (drone, agent), 0f), Is.EqualTo(MCAIActionStatus.Failed));
-            Assert.That(member.Order, Is.EqualTo(MCAIHiveOrder.None));
+            Assert.That(member.Order, Is.EqualTo(MCHiveOrder.None));
         });
         await pair.CleanReturnAsync();
     }
@@ -447,13 +721,13 @@ public sealed class MCXenoHiveAITest
             await pair.RunTicksSync(1);
             await server.WaitPost(() =>
             {
-                var member = server.EntMan.GetComponent<MCAIHiveMemberComponent>(nymph);
-                if (member.Order == MCAIHiveOrder.None)
+                var member = server.EntMan.GetComponent<MCHiveMemberComponent>(nymph);
+                if (member.Order == MCHiveOrder.None)
                     return;
 
-                var pending = server.EntMan.GetComponent<MCAIHivePlanComponent>(hive).Pending;
-                Assert.That(pending[door], Is.EqualTo(MCAIHiveOrder.BuildDoor));
-                Assert.That(member.Order, Is.EqualTo(MCAIHiveOrder.BuildWall));
+                var pending = server.EntMan.GetComponent<MCHivePlanComponent>(hive).Pending;
+                Assert.That(pending[door], Is.EqualTo(MCHiveOrder.BuildDoor));
+                Assert.That(member.Order, Is.EqualTo(MCHiveOrder.BuildWall));
                 Assert.That(member.Destination, Is.EqualTo(wall));
                 Assert.That(member.WorkPosition, Is.EqualTo(approach));
                 assigned = true;
@@ -491,9 +765,9 @@ public sealed class MCXenoHiveAITest
             hives.SetHive(builder, hive);
             weeds = server.EntMan.SpawnEntity("MCXenoWeedsProto", center);
             hives.SetHive(weeds, hive);
-            var member = server.EntMan.GetComponent<MCAIHiveMemberComponent>(builder);
-            server.System<MCAIHiveSystem>().SetOrder((builder, member), MCAIHiveOrder.Plant, center);
-            Assert.That(member.Order, Is.EqualTo(MCAIHiveOrder.None));
+            var member = server.EntMan.GetComponent<MCHiveMemberComponent>(builder);
+            server.System<MCHivePlanningSystem>().SetOrder((builder, member), MCHiveOrder.Plant, center);
+            Assert.That(member.Order, Is.EqualTo(MCHiveOrder.None));
         });
 
         var surveyed = false;
@@ -502,7 +776,7 @@ public sealed class MCXenoHiveAITest
             await pair.RunTicksSync(2);
             await server.WaitPost(() =>
             {
-                if (!server.EntMan.TryGetComponent<MCAIHivePlanComponent>(hive, out var plan) || plan.Sites.Count == 0)
+                if (!server.EntMan.TryGetComponent<MCHivePlanComponent>(hive, out var plan) || plan.Sites.Count == 0)
                     return;
 
                 Assert.That(plan.Pending.Keys, Does.Not.Contain(center));
@@ -516,15 +790,17 @@ public sealed class MCXenoHiveAITest
                     }
                 }
 
-                Assert.That(plan.Sites[new EntityCoordinates(map.Grid, -0.5f, 1.5f)], Is.EqualTo(MCAIHiveOrder.BuildWall));
-                Assert.That(plan.Sites[new EntityCoordinates(map.Grid, 1.5f, -0.5f)], Is.EqualTo(MCAIHiveOrder.BuildWall));
+                Assert.That(plan.Sites[new EntityCoordinates(map.Grid, -0.5f, 1.5f)],
+                    Is.EqualTo(MCHiveOrder.BuildWall));
+                Assert.That(plan.Sites[new EntityCoordinates(map.Grid, 1.5f, -0.5f)],
+                    Is.EqualTo(MCHiveOrder.BuildWall));
                 surveyed = true;
 
                 void AssertSegment(int x, int y)
                 {
                     var site = new EntityCoordinates(map.Grid, x + 0.5f, y + 0.5f);
                     Assert.That(plan.Sites.GetValueOrDefault(site),
-                        Is.AnyOf(MCAIHiveOrder.BuildWall, MCAIHiveOrder.BuildDoor), $"Gap at {x}, {y}.");
+                        Is.AnyOf(MCHiveOrder.BuildWall, MCHiveOrder.BuildDoor), $"Gap at {x}, {y}.");
                 }
             });
         }
@@ -568,25 +844,90 @@ public sealed class MCXenoHiveAITest
             await pair.RunTicksSync(2);
             await server.WaitPost(() =>
             {
-                if (!server.EntMan.TryGetComponent<MCAIHivePlanComponent>(hive, out var plan) || plan.Sites.Count == 0)
+                if (!server.EntMan.TryGetComponent<MCHivePlanComponent>(hive, out var plan) || plan.Sites.Count == 0)
                     return;
 
                 var weeded = new EntityCoordinates(map.Grid, 4.5f, 0.5f);
                 var bare = new EntityCoordinates(map.Grid, 4.5f, 2.5f);
                 var door = new EntityCoordinates(map.Grid, 4.5f, 1.5f);
-                Assert.That(plan.Pending[weeded], Is.EqualTo(MCAIHiveOrder.BuildWall));
-                Assert.That(plan.Sites[door], Is.EqualTo(MCAIHiveOrder.BuildDoor));
+                Assert.That(plan.Pending[weeded], Is.EqualTo(MCHiveOrder.BuildWall));
+                Assert.That(plan.Sites[door], Is.EqualTo(MCHiveOrder.BuildDoor));
                 Assert.That(plan.Sites.GetValueOrDefault(new EntityCoordinates(map.Grid, 3.5f, 1.5f)),
-                    Is.Not.EqualTo(MCAIHiveOrder.BuildWall));
-                Assert.That(plan.Sites[bare], Is.EqualTo(MCAIHiveOrder.BuildWall));
+                    Is.Not.EqualTo(MCHiveOrder.BuildWall));
+                Assert.That(plan.Sites[bare], Is.EqualTo(MCHiveOrder.BuildWall));
                 Assert.That(plan.Pending.Keys, Does.Not.Contain(bare));
-                Assert.That(plan.Pending.Any(site => site.Value == MCAIHiveOrder.Plant &&
-                    site.Key.InRange(server.EntMan, bare, 1.01f)), Is.True);
+                Assert.That(plan.Pending.Any(site => site.Value == MCHiveOrder.Plant &&
+                    server.System<SharedTransformSystem>().InRange(site.Key, bare, 1.01f)), Is.True);
                 surveyed = true;
             });
         }
 
         Assert.That(surveyed, Is.True);
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task XenoOpensResinDoorAndWaitsForPassage(bool usePathfinding)
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        EntityUid xeno = default;
+        EntityUid door = default;
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(CCVars.NPCPathfinding, usePathfinding);
+            var maps = server.System<SharedMapSystem>();
+            for (var x = 0; x <= 5; x++)
+            {
+                maps.SetTile(map.Grid, new Vector2i(x, 0), map.Tile.Tile);
+            }
+
+            var entities = server.EntMan;
+            xeno = entities.SpawnEntity("MCXenoDefender", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            door = entities.SpawnEntity("MCDoorXenoResinThick", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            var doorComponent = entities.GetComponent<DoorComponent>(door);
+            doorComponent.BumpOpen = false;
+            doorComponent.OpenTimeOne = TimeSpan.FromSeconds(1.4);
+            Assert.That(server.System<SharedDoorSystem>().HasAccess(door, xeno), Is.True);
+
+            entities.EnsureComponent<ActiveNPCComponent>(xeno);
+            entities.EnsureComponent<InputMoverComponent>(xeno);
+            var destination = new EntityCoordinates(map.Grid, 4.5f, 0.5f);
+            var steering = server.System<NPCSteeringSystem>().Register(xeno, destination);
+            server.System<NPCSteeringSystem>().ConfigureFloorRoute(steering, 0.5f,
+                PathFlags.Interact | PathFlags.OpenResinDoors,
+                CollisionGroup.Impassable | CollisionGroup.InteractImpassable);
+        });
+
+        TimeSpan? openingDeadline = null;
+        var crossed = false;
+        for (var i = 0; i < 75 && !crossed; i++)
+        {
+            await pair.RunTicksSync(6);
+            await server.WaitAssertion(() =>
+            {
+                var component = server.EntMan.GetComponent<DoorComponent>(door);
+                if (component.State == DoorState.Opening && !component.Partial)
+                {
+                    openingDeadline ??= component.NextStateChange;
+                    Assert.That(component.NextStateChange, Is.EqualTo(openingDeadline));
+                }
+
+                crossed = server.EntMan.GetComponent<NPCSteeringComponent>(xeno).Status == SteeringStatus.InRange;
+            });
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            var position = server.EntMan.GetComponent<TransformComponent>(xeno).Coordinates;
+            var state = server.EntMan.GetComponent<DoorComponent>(door).State;
+            var status = server.EntMan.GetComponent<NPCSteeringComponent>(xeno).Status;
+            var details = $"Xeno at {position}, door {state}, steering {status}";
+            Assert.That(openingDeadline, Is.Not.Null, $"Steering should initiate opening. {details}");
+            Assert.That(crossed, Is.True, $"The xeno should continue through the door once passable. {details}");
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -625,12 +966,12 @@ public sealed class MCXenoHiveAITest
             await pair.RunTicksSync(20);
             await server.WaitPost(() =>
             {
-                if (!server.EntMan.TryGetComponent<MCAIHivePlanComponent>(hive, out var plan))
+                if (!server.EntMan.TryGetComponent<MCHivePlanComponent>(hive, out var plan))
                     return;
 
-                Assert.That(plan.Sites.Values, Does.Not.Contain(MCAIHiveOrder.BuildWall));
-                Assert.That(plan.Sites.Values, Does.Not.Contain(MCAIHiveOrder.BuildWell));
-                Assert.That(plan.Sites.Values, Does.Not.Contain(MCAIHiveOrder.StockJelly));
+                Assert.That(plan.Sites.Values, Does.Not.Contain(MCHiveOrder.BuildWall));
+                Assert.That(plan.Sites.Values, Does.Not.Contain(MCHiveOrder.BuildWell));
+                Assert.That(plan.Sites.Values, Does.Not.Contain(MCHiveOrder.StockJelly));
                 var query = server.EntMan.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
                 while (query.MoveNext(out var meta, out var xform))
                 {
@@ -698,7 +1039,9 @@ public sealed class MCXenoHiveAITest
                 }
             });
             if (walls.Count > 4 && doors.Count > 2 && doors.Any(site => site.X >= 8))
+            {
                 break;
+            }
         }
 
         Assert.That(walls.Count, Is.GreaterThan(4));
@@ -714,7 +1057,7 @@ public sealed class MCXenoHiveAITest
         {
             Connected = true,
             Map = "MCTalos",
-            NoLoadTestPrototypes = true,
+            Dirty = true,
         });
         var server = pair.Server;
         var client = pair.Client;
@@ -750,7 +1093,7 @@ public sealed class MCXenoHiveAITest
             await pair.RunTicksSync(20);
             await client.WaitPost(() =>
             {
-                visible = client.EntMan.TryGetComponent<MCAIBasePreviewComponent>(client.EntMan.GetEntity(observer),
+                visible = client.EntMan.TryGetComponent<MCHiveBasePreviewComponent>(client.EntMan.GetEntity(observer),
                     out var preview) && preview.FullLayout &&
                     preview.Sites.Values.Any(proto => proto.Id == "MCDoorXenoResinThick") &&
                     preview.Sites.Values.Any(proto => proto.Id == "MCWallXenoResinThick");
@@ -761,7 +1104,8 @@ public sealed class MCXenoHiveAITest
         await pair.WaitClientCommand("mc_hive_plan");
         await pair.RunTicksSync(10);
         await client.WaitAssertion(() =>
-            Assert.That(client.EntMan.HasComponent<MCAIBasePreviewComponent>(client.EntMan.GetEntity(observer)), Is.False));
+            Assert.That(client.EntMan.HasComponent<MCHiveBasePreviewComponent>(client.EntMan.GetEntity(observer)),
+                Is.False));
         await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(session, previous));
         await pair.CleanReturnAsync();
     }
@@ -812,28 +1156,30 @@ public sealed class MCXenoHiveAITest
             await server.WaitPost(() =>
             {
                 var hives = server.System<MCSharedXenoHiveSystem>();
-                var members = server.EntMan.AllEntityQueryEnumerator<MCAIHiveMemberComponent, MetaDataComponent>();
+                var members = server.EntMan.AllEntityQueryEnumerator<MCHiveMemberComponent, MetaDataComponent>();
                 while (members.MoveNext(out var uid, out _, out var meta))
                 {
                     if (hives.IsMember(uid, hive) && meta.EntityPrototype is { } proto)
                     {
                         selected.Add(proto.ID);
                         if (proto.ID == "MCXenoDroneAI")
+                        {
                             builder = uid;
+                        }
                     }
                 }
 
-                if (server.EntMan.TryGetComponent<MCAIHivePlanComponent>(hive, out var plan))
+                if (server.EntMan.TryGetComponent<MCHivePlanComponent>(hive, out var plan))
                 {
                     marked.UnionWith(plan.Sites.Keys);
                     foreach (var (site, kind) in plan.Sites)
                     {
-                        if (kind == MCAIHiveOrder.BuildDoor)
+                        if (kind == MCHiveOrder.BuildDoor)
                         {
                             doorSites.Add(site);
                         }
 
-                        if (kind == MCAIHiveOrder.StockJelly)
+                        if (kind == MCHiveOrder.StockJelly)
                         {
                             jellySites.Add(site);
                         }
@@ -846,7 +1192,9 @@ public sealed class MCXenoHiveAITest
                     if (transform.GridUid == map.Grid.Owner &&
                         meta.EntityPrototype?.ID == "MCWallXenoResinThick" &&
                         marked.Contains(transform.Coordinates))
+                    {
                         wallBuilt = true;
+                    }
                     if (meta.EntityPrototype?.ID == "MCDoorXenoResinThick" && doorSites.Contains(transform.Coordinates))
                     {
                         doorBuilt = true;
@@ -857,14 +1205,18 @@ public sealed class MCXenoHiveAITest
                 while (jelly.MoveNext(out var item, out _, out var transform))
                 {
                     jellyStocked |= transform.ParentUid == map.Grid.Owner && hives.IsMember(item, hive) &&
-                        jellySites.Any(site => site.InRange(server.EntMan, transform.Coordinates, 0.3f));
+                        jellySites.Any(site => server.System<SharedTransformSystem>()
+                            .InRange(site, transform.Coordinates, 0.3f));
                 }
 
                 var wells = server.EntMan.AllEntityQueryEnumerator<MCXenoAcidWellComponent, TransformComponent>();
                 while (wells.MoveNext(out _, out _, out var transform))
                 {
-                    if (marked.Any(site => site.TryDistance(server.EntMan, transform.Coordinates, out var distance) && distance < 0.5f))
+                    if (marked.Any(site => site.TryDistance(server.EntMan, transform.Coordinates, out var distance) &&
+                        distance < 0.5f))
+                    {
                         built = true;
+                    }
                 }
             });
         }
@@ -888,11 +1240,14 @@ public sealed class MCXenoHiveAITest
             await pair.RunTicksSync(10);
             await server.WaitPost(() =>
             {
-                var members = server.EntMan.AllEntityQueryEnumerator<MCAIHiveMemberComponent, MetaDataComponent>();
+                var members = server.EntMan.AllEntityQueryEnumerator<MCHiveMemberComponent, MetaDataComponent>();
                 while (members.MoveNext(out var uid, out _, out var meta))
                 {
-                    if (meta.EntityPrototype?.ID == "MCXenoHivelordAI" && server.System<MCSharedXenoHiveSystem>().IsMember(uid, hive))
+                    if (meta.EntityPrototype?.ID == "MCXenoHivelordAI" &&
+                        server.System<MCSharedXenoHiveSystem>().IsMember(uid, hive))
+                    {
                         promoted = true;
+                    }
                 }
             });
         }
@@ -903,7 +1258,7 @@ public sealed class MCXenoHiveAITest
                 return;
 
             var evo = server.EntMan.GetComponent<XenoEvolutionComponent>(builder);
-            var member = server.EntMan.GetComponent<MCAIHiveMemberComponent>(builder);
+            var member = server.EntMan.GetComponent<MCHiveMemberComponent>(builder);
             var agent = server.EntMan.GetComponent<MCAIAgentComponent>(builder);
             var available = server.System<MCXenoEvolutionSystem>().GetAvailable((builder, evo));
             var action = agent.Plan.Has ? agent.Plan.CurrentAction.GetType().Name : "none";
@@ -943,13 +1298,28 @@ public sealed class MCXenoHiveAITest
             hives.SetHive(server.EntMan.SpawnEntity("MCXenoWeedsNode", origin), hive);
             ability = server.System<SharedRMCActionsSystem>()
                 .GetActionsWithEvent<MCXenoCreateResinJellyActionEvent>(drone).Single();
+            server.System<SharedActionsSystem>().SetEnabled(ability, false);
         });
+
+        var ticksPerSecond = server.Timing.TickRate;
+        var depotReady = false;
+        for (var second = 0; second < 20 && !depotReady; second++)
+        {
+            await pair.RunTicksSync(ticksPerSecond);
+            await server.WaitPost(() =>
+            {
+                depotReady = server.EntMan.TryGetComponent<MCHivePlanComponent>(hive, out var plan) &&
+                    plan.Sites.Values.Contains(MCHiveOrder.StockJelly);
+            });
+        }
+
+        Assert.That(depotReady, Is.True);
+        await server.WaitPost(() => server.System<SharedActionsSystem>().SetEnabled(ability, true));
 
         var jelly = new Dictionary<EntityUid, Vector2i>();
         ActionCooldown? firstCooldown = null;
         ActionCooldown? secondCooldown = null;
         var details = string.Empty;
-        var ticksPerSecond = server.Timing.TickRate;
         for (var second = 0; second < 120 && jelly.Count < 2; second++)
         {
             await pair.RunTicksSync(ticksPerSecond);
@@ -970,35 +1340,141 @@ public sealed class MCXenoHiveAITest
                 var cooldown = server.EntMan.GetComponent<ActionComponent>(ability).Cooldown;
                 if (jelly.Count == 1)
                 {
+                    if (firstCooldown is null)
+                    {
+                        details = $"First drop at {jelly.Values.First()}, {DescribeDepot()}";
+                    }
+
                     firstCooldown ??= cooldown;
                 }
 
                 if (jelly.Count == 2)
                 {
                     secondCooldown = cooldown;
+                    details = $"{details}. Both drops at {string.Join(", ", jelly.Values)}, {DescribeDepot()}";
                 }
 
                 if (second >= 110)
                 {
                     var agent = server.EntMan.GetComponent<MCAIAgentComponent>(drone);
-                    var member = server.EntMan.GetComponent<MCAIHiveMemberComponent>(drone);
+                    var member = server.EntMan.GetComponent<MCHiveMemberComponent>(drone);
                     var position = server.EntMan.GetComponent<TransformComponent>(drone).Coordinates;
                     var plasma = server.System<MCXenoPlasmaSystem>().GetPlasmaNormalized(drone);
-                    var plan = server.EntMan.GetComponent<MCAIHivePlanComponent>(hive);
-                    var sites = string.Join(", ", plan.Sites.Where(site => site.Value == MCAIHiveOrder.StockJelly));
+                    var plan = server.EntMan.GetComponent<MCHivePlanComponent>(hive);
+                    var sites = string.Join(", ", plan.Sites.Where(site => site.Value == MCHiveOrder.StockJelly));
                     var action = agent.Plan.Has ? agent.Plan.CurrentAction.GetType().Name : "none";
                     details = $"{server.Timing.CurTime}, cooldown {cooldown}, plasma {plasma}, depot {sites}, " +
                               $"drone {position}, order {member.Order} to {member.Destination}, action {action}";
+                }
+
+                string DescribeDepot()
+                {
+                    var plan = server.EntMan.GetComponent<MCHivePlanComponent>(hive);
+                    var sites = string.Join(", ", plan.Sites.Where(site => site.Value == MCHiveOrder.StockJelly));
+                    var agent = server.EntMan.GetComponent<MCAIAgentComponent>(drone);
+                    var action = agent.Plan.Has ? agent.Plan.CurrentAction.GetType().Name : "none";
+                    return $"depot {sites}, action {action}, ready {agent.Memory.StateHas("JellyReady")}, " +
+                        $"at depot {agent.Memory.StateHas("JellyInRange")}";
                 }
             });
         }
 
         Assert.That(jelly, Has.Count.EqualTo(2), details);
-        var depot = jelly.Values.Distinct().Single();
-        Assert.That(depot.LengthSquared, Is.EqualTo(1), "Both jellies should be placed beside the center of the base.");
+        Assert.That(jelly.Values.Distinct().Count(), Is.EqualTo(1), details);
+        Assert.That(jelly.Values.First().LengthSquared, Is.EqualTo(1), "The depot should be beside the base center.");
         Assert.That(firstCooldown, Is.Not.Null);
         Assert.That(secondCooldown, Is.Not.Null);
         Assert.That(secondCooldown!.Value.Start, Is.GreaterThanOrEqualTo(firstCooldown!.Value.End));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DroneDropsJellyNearbyWithoutAPlannedDepot()
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+        EntityUid hive = default;
+        EntityUid drone = default;
+        await server.WaitPost(() =>
+        {
+            var hives = server.System<MCSharedXenoHiveSystem>();
+            hive = server.EntMan.SpawnEntity("MCXenoHive", origin);
+            drone = server.EntMan.SpawnEntity("MCXenoDroneAI", origin);
+            hives.SetHive(drone, hive);
+        });
+
+        var stocked = false;
+        for (var i = 0; i < 40 && !stocked; i++)
+        {
+            await pair.RunTicksSync(10);
+            await server.WaitPost(() =>
+            {
+                var items = server.EntMan.AllEntityQueryEnumerator<MCXenoResinJellyComponent, TransformComponent>();
+                while (items.MoveNext(out var jelly, out _, out var transform))
+                {
+                    if (transform.ParentUid == map.Grid.Owner &&
+                        server.System<MCSharedXenoHiveSystem>().IsMember(jelly, hive))
+                    {
+                        var position = server.EntMan.GetComponent<TransformComponent>(drone).Coordinates;
+                        stocked = transform.Coordinates.TryDistance(server.EntMan, position, out var distance) &&
+                            distance < 1f;
+                        break;
+                    }
+                }
+            });
+        }
+
+        Assert.That(stocked, Is.True);
+        await server.WaitAssertion(() =>
+        {
+            if (server.EntMan.TryGetComponent<MCHivePlanComponent>(hive, out var plan))
+            {
+                Assert.That(plan.Sites.Values, Does.Not.Contain(MCHiveOrder.StockJelly));
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task BurningXenoUsesFriendlyJellyOrResistsFire(bool friendlyJelly)
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+        EntityUid xeno = default;
+        EntityUid jelly = default;
+        await server.WaitPost(() =>
+        {
+            var entities = server.EntMan;
+            var hives = server.System<MCSharedXenoHiveSystem>();
+            var hive = entities.SpawnEntity("MCXenoHive", origin);
+            var jellyHive = friendlyJelly ? hive : entities.SpawnEntity("MCXenoHive", origin);
+            xeno = entities.SpawnEntity("MCXenoDefenderAI", origin);
+            jelly = entities.SpawnEntity("MCXenoResinJelly", origin);
+            hives.SetHive(xeno, hive);
+            hives.SetHive(jelly, jellyHive);
+            Assert.That(server.System<SharedRMCFlammableSystem>().Ignite(xeno, 1, 30, 30, igniteDamage: false),
+                Is.True);
+        });
+
+        var burning = true;
+        for (var i = 0; i < 40 && burning; i++)
+        {
+            await pair.RunTicksSync(10);
+            await server.WaitPost(() => burning = server.System<SharedRMCFlammableSystem>().IsOnFire(xeno));
+        }
+
+        Assert.That(burning, Is.False);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.EntMan.EntityExists(jelly), Is.EqualTo(!friendlyJelly));
+            Assert.That(server.EntMan.HasComponent<MCXenoResinJellyFireproofComponent>(xeno),
+                Is.EqualTo(friendlyJelly));
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -1069,7 +1545,9 @@ public sealed class MCXenoHiveAITest
                 while (weeds.MoveNext(out var uid, out var node, out var transform))
                 {
                     if (node.IsSource && transform.GridUid == map.Grid.Owner && hives.IsMember(uid, hive))
+                    {
                         furthest = Math.Max(furthest, transform.LocalPosition.X);
+                    }
                 }
             });
             expanded = furthest >= 7;
@@ -1078,10 +1556,10 @@ public sealed class MCXenoHiveAITest
         Assert.That(well, Is.True);
         await server.WaitAssertion(() =>
         {
-            var member = server.EntMan.GetComponent<MCAIHiveMemberComponent>(drone);
+            var member = server.EntMan.GetComponent<MCHiveMemberComponent>(drone);
             var agent = server.EntMan.GetComponent<MCAIAgentComponent>(drone);
             var pos = server.EntMan.GetComponent<TransformComponent>(drone).LocalPosition;
-            var plan = server.EntMan.GetComponent<MCAIHivePlanComponent>(hive);
+            var plan = server.EntMan.GetComponent<MCHivePlanComponent>(hive);
             var sites = string.Join(", ", plan.Sites.Select(site => $"{site.Value}@{site.Key.Position}"));
             var action = agent.Plan.Has ? agent.Plan.CurrentAction.GetType().Name : "none";
             Assert.That(expanded, Is.True, $"Last node {furthest}, drone {pos}, {member.Order} to " +
@@ -1191,8 +1669,64 @@ public sealed class MCXenoHiveAITest
         await pair.CleanReturnAsync();
     }
 
+    private static readonly string[] RangedRecoveryCastes = ["MCXenoSentinelAI", "MCXenoSpitterAI"];
+
+    [TestCaseSource(nameof(RangedRecoveryCastes))]
+    public async Task DepletedRangedXenoRecoversOnWeedsBeyondResinDoor(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var plasma = server.System<MCXenoPlasmaSystem>();
+        EntityUid xeno = default;
+        EntityUid door = default;
+
+        EntityCoordinates At(int x) => new(map.Grid, x + 0.5f, 0.5f);
+
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            for (var x = -16; x <= 8; x++)
+            {
+                maps.SetTile(map.Grid, new Vector2i(x, 0), map.Tile.Tile);
+            }
+
+            var hive = entities.SpawnEntity("MCXenoHive", At(-13));
+            xeno = entities.SpawnEntity(prototype, At(0));
+            door = entities.SpawnEntity("MCDoorXenoResinThick", At(-4));
+            var weeds = entities.SpawnEntity("MCXenoWeedsNode", At(-13));
+            var hives = server.System<MCSharedXenoHiveSystem>();
+            hives.SetHive(xeno, hive);
+            hives.SetHive(door, hive);
+            hives.SetHive(weeds, hive);
+            entities.SpawnEntity("MCMobHuman", At(5));
+            plasma.RemovePlasma(xeno, plasma.GetMaxPlasma(xeno));
+        });
+
+        var replenished = false;
+        for (var i = 0; i < 90 && !replenished; i++)
+        {
+            await pair.RunTicksSync(10);
+            await server.WaitPost(() =>
+            {
+                var memory = entities.GetComponent<MCAIAgentComponent>(xeno).Memory;
+                replenished = memory.StateHas(MCAIFacts.Recover) &&
+                              memory.StateHas(MCAIFacts.AtShelter) &&
+                              entities.HasComponent<XenoRestingComponent>(xeno) &&
+                              entities.GetComponent<TransformComponent>(xeno).Coordinates.X < -4f &&
+                              plasma.GetPlasmaNormalized(xeno) >= 0.2f;
+            });
+        }
+
+        Assert.That(replenished, Is.True, "The xeno must cross the resin door and rest on weeds to replenish plasma.");
+        await server.WaitAssertion(() =>
+            Assert.That(entities.GetComponent<DamageableComponent>(door).TotalDamage.Float(), Is.Zero));
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
-    public async Task DefenderKeepsFightingAtHalfHealthEvenWithLowPlasma()
+    public async Task DefenderKeepsFightingTwoMarinesAtHalfHealthEvenWithLowPlasma()
     {
         await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
@@ -1209,6 +1743,13 @@ public sealed class MCXenoHiveAITest
 
             defender = server.EntMan.SpawnEntity("MCXenoDefenderAI", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hostile = server.EntMan.SpawnEntity("MCMobHuman", new EntityCoordinates(map.Grid, 6.5f, 0.5f));
+            server.EntMan.SpawnEntity("MCMobHuman", new EntityCoordinates(map.Grid, 8.5f, 0.5f));
+            var site = new EntityCoordinates(map.Grid, -12.5f, 0.5f);
+            var hive = server.EntMan.SpawnEntity("MCXenoHive", site);
+            var weeds = server.EntMan.SpawnEntity("MCXenoWeedsNode", site);
+            var hives = server.System<MCSharedXenoHiveSystem>();
+            hives.SetHive(defender, hive);
+            hives.SetHive(weeds, hive);
             server.System<MCXenoPlasmaSystem>().RemovePlasma(defender, 200);
             var hit = server.System<MCXenoHealSystem>().GetHealthAlive(defender) * 0.5f;
             server.System<DamageableSystem>().TryChangeDamage(defender,
@@ -1221,8 +1762,9 @@ public sealed class MCXenoHiveAITest
             await server.WaitAssertion(() =>
             {
                 var memory = server.EntMan.GetComponent<MCAIAgentComponent>(defender).Memory;
-                Assert.That(memory.StateHas("Retreat"), Is.False);
-                Assert.That(memory.StateHas("Recover"), Is.False);
+                Assert.That(memory.StateHas(MCAIFacts.Retreat), Is.False);
+                Assert.That(memory.StateHas(MCAIFacts.Recover), Is.False,
+                    $"Tick batch {i}, enemy detected: {memory.StateHas(MCAIFacts.Enemy)}.");
             });
         }
 
@@ -1263,7 +1805,8 @@ public sealed class MCXenoHiveAITest
         for (var i = 0; i < 60 && !attacked; i++)
         {
             await pair.RunTicksSync(5);
-            await server.WaitPost(() => attacked = server.EntMan.GetComponent<DamageableComponent>(barricade).TotalDamage > 0);
+            await server.WaitPost(() =>
+                attacked = server.EntMan.GetComponent<DamageableComponent>(barricade).TotalDamage > 0);
         }
 
         await server.WaitAssertion(() =>
@@ -1271,7 +1814,8 @@ public sealed class MCXenoHiveAITest
             var agent = server.EntMan.GetComponent<MCAIAgentComponent>(defender);
             var position = server.EntMan.GetComponent<TransformComponent>(defender).LocalPosition;
             var action = agent.Plan.Has ? agent.Plan.CurrentAction.GetType().Name : "none";
-            Assert.That(attacked, Is.True, $"Defender at {position}, action {action}, enemy {agent.Memory.StateHas("Enemy")}.");
+            Assert.That(attacked, Is.True,
+                $"Defender at {position}, action {action}, enemy {agent.Memory.StateHas("Enemy")}.");
         });
         await server.WaitPost(() =>
         {
@@ -1419,7 +1963,7 @@ public sealed class MCXenoHiveAITest
                 .GetActionsWithEvent<MCXenoAcidicSlaveActionEvent>(drone).Single();
         });
 
-        Content.Shared.DoAfter.DoAfter? construction = null;
+        Content.Shared.DoAfter.DoAfter construction = null;
         for (var i = 0; i < 120 && construction is null; i++)
         {
             await pair.RunTicksSync(10);
@@ -1446,7 +1990,8 @@ public sealed class MCXenoHiveAITest
         for (var i = 0; i < 30 && !treated; i++)
         {
             await pair.RunTicksSync(10);
-            await server.WaitPost(() => treated = server.EntMan.GetComponent<ActionComponent>(salve).Cooldown is not null);
+            await server.WaitPost(() =>
+                treated = server.EntMan.GetComponent<ActionComponent>(salve).Cooldown is not null);
         }
 
         await server.WaitAssertion(() => Assert.That(construction!.Cancelled, Is.True));
@@ -1486,20 +2031,39 @@ public sealed class MCXenoHiveAITest
         await server.WaitPost(() => server.EntMan.DeleteEntity(ally));
         await WaitForPheromones(null);
 
+        EntityUid marine = default;
         await server.WaitPost(() =>
-            server.EntMan.SpawnEntity("MCMobHuman", new EntityCoordinates(map.Grid, 5.5f, 0.5f)));
+        {
+            marine = server.EntMan.SpawnEntity("MCMobHuman", new EntityCoordinates(map.Grid, 5.5f, 0.5f));
+            ally = server.EntMan.SpawnEntity("MCXenoDrone", server.EntMan.GetComponent<TransformComponent>(drone)
+                .Coordinates);
+            var hives = server.System<MCSharedXenoHiveSystem>();
+            hives.SetHive(ally, hives.GetHive(drone)!.Value.Owner);
+            Injure(ally, 220);
+        });
+        await WaitForPheromones(XenoPheromones.Warding);
+        await server.WaitPost(() =>
+        {
+            server.EntMan.DeleteEntity(ally);
+            Injure(drone, 175, marine);
+        });
         await WaitForPheromones(XenoPheromones.Frenzy);
-        await server.WaitPost(() => Injure(drone));
+        await server.WaitAssertion(() =>
+            Assert.That(server.EntMan.GetComponent<MCAIAgentComponent>(drone).Memory.StateHas("Retreat"), Is.True));
+        await server.WaitPost(() => Injure(drone, 45, marine));
         await WaitForPheromones(XenoPheromones.Warding);
 
+        await server.WaitPost(() => server.EntMan.DeleteEntity(marine));
+        await WaitForPheromones(XenoPheromones.Recovery);
         await server.WaitPost(() => server.System<MCXenoPlasmaSystem>().RemovePlasma(drone, 1000));
         await WaitForPheromones(null);
         await pair.CleanReturnAsync();
 
-        void Injure(EntityUid uid)
+        void Injure(EntityUid uid, int amount = 130, EntityUid? source = null)
         {
             server.System<DamageableSystem>().TryChangeDamage(uid,
-                new DamageSpecifier { DamageDict = { ["MCBrute"] = 130 } }, ignoreResistances: true);
+                new DamageSpecifier { DamageDict = { ["MCBrute"] = amount } },
+                ignoreResistances: true, origin: source);
         }
 
         async Task WaitForPheromones(XenoPheromones? expected)
@@ -1520,8 +2084,9 @@ public sealed class MCXenoHiveAITest
         }
     }
 
-    [Test]
-    public async Task DroneApproachesAndTreatsAnInjuredHiveMemberWhileAnotherBurns()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task DroneApproachesAndTreatsAnInjuredHiveMemberWhileAnotherBurns(bool cancelFirstHeal)
     {
         await using var pair = await PoolManager.GetServerClient(Settings);
         var server = pair.Server;
@@ -1546,6 +2111,8 @@ public sealed class MCXenoHiveAITest
             hives.SetHive(patient, hive);
             hives.SetHive(burning, hive);
             hives.SetHive(doctor, hive);
+            var plasma = server.System<MCXenoPlasmaSystem>();
+            plasma.RemovePlasma(doctor, plasma.GetPlasma(doctor) - 200f);
             var damage = server.System<DamageableSystem>();
             damage.TryChangeDamage(patient,
                 new DamageSpecifier { DamageDict = { ["MCBrute"] = 120 } }, ignoreResistances: true);
@@ -1553,19 +2120,55 @@ public sealed class MCXenoHiveAITest
                 new DamageSpecifier { DamageDict = { ["MCBrute"] = 160 } }, ignoreResistances: true);
             var flammable = server.System<SharedRMCFlammableSystem>();
             Assert.That(flammable.Ignite(burning, 1, 20, 20, igniteDamage: false), Is.True);
-            salve = server.System<SharedRMCActionsSystem>().GetActionsWithEvent<MCXenoAcidicSlaveActionEvent>(doctor).Single();
+            salve = server.System<SharedRMCActionsSystem>()
+                .GetActionsWithEvent<MCXenoAcidicSlaveActionEvent>(doctor).Single();
         });
 
-        var treated = false;
-        for (var i = 0; i < 25 && !treated; i++)
+        if (cancelFirstHeal)
         {
-            await pair.RunTicksSync(10);
-            await server.WaitPost(() => treated = server.EntMan.GetComponent<ActionComponent>(salve).Cooldown != null);
+            var cancelled = false;
+            for (var i = 0; i < 75 && !cancelled; i++)
+            {
+                await pair.RunTicksSync(2);
+                await server.WaitPost(() =>
+                {
+                    var doAfter = server.System<SharedDoAfterSystem>();
+                    if (doAfter.GetRunningDoAfter(doctor) is not { Args.Event: MCXenoAcidicSlaveDoAfterEvent } heal)
+                        return;
+
+                    doAfter.Cancel(doctor, heal.Index);
+                    cancelled = true;
+                });
+            }
+
+            Assert.That(cancelled, Is.True, "The first attempt should start a timed heal.");
+            await pair.RunTicksSync(server.Timing.TickRate);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(server.System<SharedDoAfterSystem>().GetRunningDoAfter(doctor)?.Args.Event,
+                    Is.Not.InstanceOf<MCXenoAcidicSlaveDoAfterEvent>());
+                Assert.That(server.EntMan.GetComponent<ActionComponent>(salve).Cooldown, Is.Null);
+            });
         }
 
-        Assert.That(treated, Is.True);
+        var treated = false;
+        for (var i = 0; i < 35 && !treated; i++)
+        {
+            await pair.RunTicksSync(10);
+            await server.WaitPost(() =>
+                treated = server.EntMan.GetComponent<ActionComponent>(salve).Cooldown is not null);
+        }
+
         await server.WaitAssertion(() =>
-            Assert.That(server.EntMan.GetComponent<DamageableComponent>(patient).TotalDamage.Float(), Is.LessThanOrEqualTo(75f)));
+        {
+            var plasma = server.System<MCXenoPlasmaSystem>().GetPlasma(doctor);
+            var memory = server.EntMan.GetComponent<MCAIAgentComponent>(doctor).Memory;
+            Assert.That(treated, Is.True,
+                $"Doctor plasma: {plasma}, heal ready: {memory.StateHas("HealReady")}, " +
+                $"wounded ally: {memory.StateHas("WoundedAlly")}, recovering: {memory.StateHas("Recover")}");
+            Assert.That(server.EntMan.GetComponent<DamageableComponent>(patient).TotalDamage.Float(),
+                Is.LessThanOrEqualTo(75f));
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -1663,12 +2266,15 @@ public sealed class MCXenoHiveAITest
             await pair.RunTicksSync(5);
             await server.WaitPost(() =>
             {
-                fired |= server.EntMan.TryGetComponent<MCXenoSpitComponent>(first, out var spit) && spit.NextShot > TimeSpan.Zero;
+                fired |= server.EntMan.TryGetComponent<MCXenoSpitComponent>(first, out var spit) &&
+                    spit.NextShot > TimeSpan.Zero;
                 retreated |= server.EntMan.GetComponent<MCAIAgentComponent>(larva).Memory.StateHas("Retreat");
                 var firstMemory = server.EntMan.GetComponent<MCAIAgentComponent>(first).Memory;
                 var secondMemory = server.EntMan.GetComponent<MCAIAgentComponent>(second).Memory;
-                shared |= firstMemory.ContainerTryGet<EntityUid>("hostile", out var firstTarget) && firstTarget == human &&
-                          secondMemory.ContainerTryGet<EntityUid>("hostile", out var secondTarget) && secondTarget == human;
+                shared |= firstMemory.ContainerTryGet<EntityUid>("hostile", out var firstTarget) &&
+                          firstTarget == human &&
+                          secondMemory.ContainerTryGet<EntityUid>("hostile", out var secondTarget) &&
+                          secondTarget == human;
                 moved |= retreated && server.EntMan.GetComponent<TransformComponent>(larva).LocalPosition.X < -0.5f;
             });
         }
