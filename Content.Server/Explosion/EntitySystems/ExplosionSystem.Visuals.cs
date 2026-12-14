@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Server._MC.Explosion;
+using Content.Shared._MC.Explosion;
 using Content.Shared.Explosion;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Explosion.EntitySystems;
@@ -37,19 +39,29 @@ public sealed partial class ExplosionSystem
     /// <summary>
     ///     Constructor for the shared <see cref="ExplosionEvent"/> using the server-exclusive explosion classes.
     /// </summary>
-    private EntityUid CreateExplosionVisualEntity(MapCoordinates epicenter, string prototype, Matrix3x2 spaceMatrix, ExplosionSpaceTileFlood? spaceData, IEnumerable<ExplosionGridTileFlood> gridData, List<float> iterationIntensity)
+    private EntityUid CreateExplosionVisualEntity(
+        MapCoordinates epicenter,
+        ExplosionPrototype prototype,
+        Matrix3x2 spaceMatrix,
+        ExplosionSpaceTileFlood? spaceData,
+        IEnumerable<ExplosionGridTileFlood> gridData,
+        List<float> iterationIntensity,
+        MCExplosionDirectionalVisual? directional)
     {
         var explosionEntity = Spawn(null, MapCoordinates.Nullspace);
         var comp = AddComp<ExplosionVisualsComponent>(explosionEntity);
-
-        foreach (var grid in gridData)
+        if (!prototype.ParticleProfile.HasValue)
         {
-            comp.Tiles.Add(grid.Grid.Owner, grid.TileLists);
+            foreach (var grid in gridData)
+            {
+                comp.Tiles.Add(grid.Grid.Owner, grid.TileLists);
+            }
+
+            comp.SpaceTiles = spaceData?.TileLists;
         }
 
-        comp.SpaceTiles = spaceData?.TileLists;
         comp.Epicenter = epicenter;
-        comp.ExplosionType = prototype;
+        comp.ExplosionType = prototype.ID;
         comp.Intensity = iterationIntensity;
         comp.SpaceMatrix = spaceMatrix;
         comp.SpaceTileSize = spaceData?.TileSize ?? DefaultTileSize;
@@ -61,6 +73,13 @@ public sealed partial class ExplosionSystem
 
         var appearance = AddComp<AppearanceComponent>(explosionEntity);
         _appearance.SetData(explosionEntity, ExplosionAppearanceData.Progress, 1, appearance);
+
+        if (prototype.ParticleProfile is { } profile)
+        {
+            var visualEvent = new MCExplosionCreatedEvent(epicenter, profile, iterationIntensity.Count, gridData,
+                directional);
+            RaiseLocalEvent(ref visualEvent);
+        }
 
         return explosionEntity;
     }

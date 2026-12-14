@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._MC.Audio;
 using Content.Shared._MC.Marine.Equipment.BackpackTank;
+using Content.Shared._MC.Weapon.Events;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -329,6 +330,12 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
 
         if (_net.IsClient)
             return;
+
+        var origin = _transform.ToMapCoordinates(fromCoordinates);
+        var target = _transform.ToMapCoordinates(toCoordinates);
+        var direction = (target.Position - origin.Position).ToWorldAngle();
+        var discharged = new MCWeaponDischargedEvent(origin, direction);
+        RaiseLocalEvent(flamer, ref discharged);
 
         var chain = Spawn();
         var chainComp = EnsureComp<RMCFlamerChainComponent>(chain);

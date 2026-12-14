@@ -6,6 +6,8 @@
   abstract: true
   categories: [ MCContent ]
   components:
+  - type: MCParticleOnMuzzle
+    effect: MCParticleMuzzle
   - type: Item
     size: Large
   - type: MCWeaponZLevelsShoot

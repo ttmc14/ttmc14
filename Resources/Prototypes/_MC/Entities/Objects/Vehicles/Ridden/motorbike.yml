@@ -19,6 +19,13 @@
       tags:
       - MCReagentContainerJerrycan
   - type: MCIntegrityDestructible
+  - type: MCParticleVehicleDamage
+    maximumDamage: 200
+    lightSmoke: MCParticleVehicleSmoke
+    heavySmoke: MCParticleVehicleSmokeHeavy
+  - type: MCParticleSurface
+    impact: MCParticleImpactMetal
+    destruction: MCParticleDebris
   - type: MCIntegrity
     thresholds:
       Destruction: 200

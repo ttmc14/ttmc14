@@ -8,5 +8,6 @@
         <tabs:MCQoLTab Name="MCQol" />
         <tabs:MCZLevelsTab Name="MCZLevels" />
         <tabs:MCAudioTab Name="MCAudio" />
+        <tabs:MCGraphicsTab Name="MCGraphics" />
     </TabContainer>
 </DefaultWindow>

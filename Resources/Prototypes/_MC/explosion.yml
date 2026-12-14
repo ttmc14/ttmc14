@@ -1,5 +1,6 @@
 ﻿- type: explosion
   id: MC
+  particleProfile: MCExplosionParticles
   damagePerIntensity:
     types:
       MCBrute: 1

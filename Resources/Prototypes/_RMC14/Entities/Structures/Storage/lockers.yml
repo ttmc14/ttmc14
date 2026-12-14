@@ -5,6 +5,9 @@
   name: secure locker
   description: It's an immobile card-locked storage unit.
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactMetal
+    destruction: MCParticleDebris
   - type: Sprite
     sprite: _RMC14/Structures/Storage/Lockers/standard.rsi
     layers:

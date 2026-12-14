@@ -16,6 +16,10 @@
     beepInterval: 10
     doPopup: false
   - type: IgnorePredictionHide
+  - type: MCParticleOnImpact
+    effect: MCParticleImpactSoft
+    playOnLand: true
+    trail: MCParticleGrenadeTrail
   - type: Item
     size: Small
   - type: ChangeItemSizeOnTimerTrigger

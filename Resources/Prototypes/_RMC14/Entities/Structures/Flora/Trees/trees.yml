@@ -3,6 +3,10 @@
   description: Yep, it's a tree.
   abstract: true
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactLeaf
+    tint: "#8f7850"
+    destruction: MCParticleDebris
   - type: SpriteFade
   - type: Clickable
   - type: Sprite

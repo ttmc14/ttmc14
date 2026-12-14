@@ -1,4 +1,5 @@
 using Content.Shared._MC.Audio;
+using Content.Shared._MC.Weapon.Events;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Camera;
 using Content.Shared._RMC14.CameraShake;
@@ -291,6 +292,8 @@ public abstract class SharedMortarSystem : EntitySystem
         };
 
         AddComp(shellId, active, true);
+        var scheduled = new MCOrdnanceScheduledEvent(shellId, active.Coordinates, active.LandAt);
+        RaiseLocalEvent(shellId, ref scheduled);
 
         var selfMsg = Loc.GetString("rmc-mortar-shell-load-finish-self", ("mortar", mortar), ("shell", shellId));
         var othersMsg = Loc.GetString("rmc-mortar-shell-load-finish-others", ("user", user), ("mortar", mortar), ("shell", shellId));
@@ -306,6 +309,8 @@ public abstract class SharedMortarSystem : EntitySystem
         RaiseNetworkEvent(ev, filter);
 
         var mapPos = _transform.ToMapCoordinates(mortar.Owner.ToCoordinates());
+        var discharged = new MCWeaponDischargedEvent(mapPos);
+        RaiseLocalEvent(mortar, ref discharged);
         var shakeFilter = Filter.Empty().AddInRange(mapPos, 7);
         foreach (var recipient in shakeFilter.Recipients)
         {
@@ -554,7 +559,7 @@ public abstract class SharedMortarSystem : EntitySystem
 
     private void OnMortarExplosionOnSpawn(Entity<ActivateMortarShellOnSpawnComponent> explosion, ref MapInitEvent args)
     {
-        if (!TryComp(explosion, out MortarShellComponent? shell))
+        if (_net.IsClient || !TryComp(explosion, out MortarShellComponent? shell))
             return;
 
         var coords = _transform.GetMapCoordinates(explosion);
@@ -572,6 +577,8 @@ public abstract class SharedMortarSystem : EntitySystem
         };
 
         AddComp(explosion, active, true);
+        var scheduled = new MCOrdnanceScheduledEvent(explosion, active.Coordinates, active.LandAt);
+        RaiseLocalEvent(explosion, ref scheduled);
     }
 
     public override void Update(float frameTime)

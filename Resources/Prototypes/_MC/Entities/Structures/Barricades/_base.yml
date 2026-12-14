@@ -4,6 +4,9 @@
   abstract: true
   categories: [ MCContent ]
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactMetal
+    destruction: MCParticleDebris
   - type: Corrodible
     structure: false
   - type: Rotatable

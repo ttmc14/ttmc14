@@ -3,6 +3,7 @@
 - type: tile
   parent: CMPlanetBase
   id: RMCPlanetIce0
+  explosionSurface: Snow
   name: ice
   sprite: /Textures/_RMC14/Tiles/planet/auto_ice/ice_0.png
   variants: 8
@@ -29,6 +30,7 @@
 - type: tile
   parent: CMPlanetBase
   id: RMCPlanetIceComposite
+  explosionSurface: Snow
   name: ice
   sprite: /Textures/_RMC14/Tiles/planet/auto_ice/ice_0_composite1.png
   variants: 8
@@ -79,6 +81,7 @@
 - type: tile
   parent: CMPlanetBase
   id: RMCPlanetSnow0
+  explosionSurface: Snow
   sprite: /Textures/_RMC14/Tiles/planet/snow2/snow_b_0.png
   variants: 8
   placementVariants:
@@ -94,6 +97,7 @@
 - type: tile
   parent: CMPlanetBase
   id: RMCPlanetSnow1
+  explosionSurface: Snow
   name: snow
   sprite: /Textures/_RMC14/Tiles/planet/snow2/snow_1.png
   variants: 8

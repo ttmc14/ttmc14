@@ -2002,6 +2002,7 @@
 # Ice
 - type: tile
   id: FloorAstroIce
+  explosionSurface: Snow
   name: tiles-astro-ice
   sprite: /Textures/Tiles/Planet/Snow/ice.png
   baseTurf: Plating

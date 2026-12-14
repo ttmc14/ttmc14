@@ -61,6 +61,9 @@
   name: ice columns
   description: An absolutely massive collection of columns made of ice. The longer you stare, the deeper the ice seems to go.
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactIce
+    destruction: MCParticleDebris
   - type: Sprite
     sprite: _RMC14/Structures/Walls/strata_ice.rsi
     state: strata_ice
@@ -97,6 +100,10 @@
   name: rock wall
   description: A rough wall of hardened rock.
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactRock
+    tint: "#89878e"
+    destruction: MCParticleDebris
   - type: Sprite
     sprite: _RMC14/Structures/Walls/strata_rock.rsi
     state: strata_rock

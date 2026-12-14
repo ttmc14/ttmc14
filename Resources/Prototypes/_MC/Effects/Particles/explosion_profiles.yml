@@ -1,0 +1,34 @@
+- type: mcExplosionParticleProfile
+  id: MCExplosionParticles
+  surfaces:
+    Dust:
+      wave: MCParticleBlastWave
+      effects:
+      - effect: MCParticleBlastFlash
+        minRadius: 6
+      - effect: MCParticleBlastSmallSmoke
+        maxRadius: 5
+      - effect: MCParticleBlastSmoke
+        minRadius: 6
+      - effect: MCParticleBlastDust
+        useTileTint: true
+      - effect: MCParticleBlastTallDust
+        minRadius: 6
+        useTileTint: true
+    Snow:
+      wave: MCParticleBlastWave
+      effects:
+      - effect: MCParticleBlastFlash
+        minRadius: 6
+      - effect: MCParticleBlastSmallSmoke
+        maxRadius: 5
+      - effect: MCParticleBlastSmoke
+        minRadius: 6
+      - effect: MCParticleBlastSnow
+    Water:
+      wave: MCParticleBlastWaterWave
+      effects:
+      - effect: MCParticleBlastTallWater
+        maxRadius: 5
+      - effect: MCParticleBlastWater
+        minRadius: 6

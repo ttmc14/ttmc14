@@ -4,6 +4,9 @@
   name: underbarrel flamethrower
   description: A weapon-mounted refillable flamethrower attachment. It has a secondary setting for a more intense flame with far less propulsion ability and heavy fuel usage.
   components:
+  - type: MCParticleOnDischarge
+    effect: MCParticleFlamerMuzzle
+    forwardOffset: 0.53
   - type: Sprite
     sprite: _MC/Objects/Weapons/Guns/Attachments/flamer.rsi
     state: flamethrower

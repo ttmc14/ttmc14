@@ -48,6 +48,11 @@ public sealed class MCLaserProjectileSystem : EntitySystem
         var hit = Trace((beam, projectile), origin.MapId, ray, length, target, shooterSession);
         var impact = new MapCoordinates(hit?.HitPos ?? origin.Position + ray.Direction * length, origin.MapId);
         _line.SpawnEffect(beam.Comp.EffectId, prototype.ID, origin, impact, predictingSession);
+        if (_net.IsServer)
+        {
+            var fired = new MCLaserFiredEvent(origin, impact, ray.Direction, hit.HasValue);
+            RaiseLocalEvent(beam, ref fired);
+        }
 
         if (_net.IsClient || hit is not { } contact)
         {

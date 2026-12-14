@@ -43,7 +43,7 @@ public sealed class ExplosionOverlay : Overlay
 
         while (query.MoveNext(out var uid, out var visuals, out var textures))
         {
-            if (visuals.Epicenter.MapId != args.MapId)
+            if (visuals.Epicenter.MapId != args.MapId || textures.FireFrames.Count == 0)
                 continue;
 
             if (!_appearance.TryGetData(uid, ExplosionAppearanceData.Progress, out int index))

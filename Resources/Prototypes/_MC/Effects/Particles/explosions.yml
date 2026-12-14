@@ -1,0 +1,537 @@
+- type: mcParticleEffect
+  id: MCParticleBlastFlash
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/Particles/explosion_flash.rsi
+      state: explosion
+    lifetime: 1.32
+    speed: 0
+    size: 2.95, 2.95
+    scaleWithIntensity: true
+    unshaded: true
+    endColor: White
+
+- type: mcParticleEffect
+  id: MCParticleBlastSmallSmoke
+  layers:
+  - count: 28
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_64.rsi
+      state: smoke
+    lifetime: 1.49
+    lifetimeVariation: 0.36
+    radius: 0.19
+    speed: 4.8
+    speedVariation: 2.4
+    drag: 5.8
+    acceleration: 0, 2.9
+    size: 0.59, 0.59
+    sizeVariation: 0.32
+    endScale: 2.35
+    rotationVariation: 180
+    spin: 93
+    color: "#989795da"
+    endColor: "#777673ae"
+    opacityOverLife: [0.85, 1, 0.83, 0.42, 0]
+
+- type: mcParticleEffect
+  id: MCParticleBlastSmoke
+  layers:
+  - count: 36
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_64.rsi
+      state: smoke
+    lifetime: 1.96
+    lifetimeVariation: 0.44
+    radius: 0.28
+    speed: 8.1
+    speedVariation: 4
+    drag: 7.1
+    acceleration: 0.7, 5.2
+    size: 0.91, 0.91
+    sizeVariation: 0.35
+    endScale: 2.5
+    rotationVariation: 180
+    spin: 112
+    color: "#9b9b9bdf"
+    endColor: "#777773a8"
+    opacityOverLife: [0.83, 1, 0.83, 0.41, 0]
+
+- type: mcParticleEffect
+  id: MCParticleBlastWave
+  layers:
+  - count: 2
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke3
+    lifetime: 1.49
+    lifetimeVariation: 0.23
+    radius: 0.34
+    spread: 44
+    speed: 4.8
+    speedVariation: 1.5
+    drag: 3.25
+    acceleration: 0, 0.46
+    size: 0.65, 0.65
+    sizeVariation: 0.41
+    endScale: 2.95
+    rotationVariation: 48
+    spin: 41
+    belowEntities: true
+    color: "#96928cc0"
+    endColor: "#7977729e"
+    opacityOverLife: [0.71, 1, 0.71, 0.32, 0]
+
+- type: mcParticleEffect
+  id: MCParticleBlastWaterWave
+  layers:
+  - count: 2
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke5
+    lifetime: 1.42
+    lifetimeVariation: 0.28
+    radius: 0.37
+    spread: 50
+    speed: 4.5
+    speedVariation: 1.8
+    drag: 3
+    size: 0.79, 0.79
+    sizeVariation: 0.4
+    endScale: 2.78
+    rotationVariation: 55
+    belowEntities: true
+    color: "#bde2edb3"
+    endColor: "#9fc7e087"
+    opacityOverLife: [0.62, 1, 0.68, 0.31, 0]
+
+- type: mcParticleEffect
+  id: MCParticleBlastDust
+  layers:
+  - count: 0
+    rate: 56
+    duration: 0.64
+    sprites:
+    - sprite: _MC/Effects/Particles/plume.rsi
+      state: dirt
+    emissionAngle: 180
+    spread: 10
+    lifetime: 1.42
+    lifetimeVariation: 0.27
+    radius: 0.53
+    speed: 3.45
+    speedVariation: 1.07
+    drag: 1.57
+    acceleration: 0, -3.45
+    size: 0.54, 0.88
+    sizeVariation: 0.25
+    endScale: 1.75
+    rotationVariation: 23
+    color: "#f6eee0be"
+    endColor: "#e3d8c8a8"
+    opacityOverLife: [0.91, 1, 0.74, 0.32, 0]
+  - count: 24
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact_2
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact_3
+    emissionAngle: 180
+    spread: 124
+    lifetime: 1.44
+    lifetimeVariation: 0.41
+    radius: 0.4
+    speed: 6.45
+    speedVariation: 2.8
+    acceleration: 0, -8.3
+    drag: 0.93
+    size: 0.115, 0.115
+    sizeVariation: 0.53
+    endScale: 0.49
+    rotationVariation: 180
+    spin: 179
+    color: "#8d7e6d"
+    endColor: "#665b4f00"
+
+- type: mcParticleEffect
+  id: MCParticleBlastTallDust
+  layers:
+  - count: 0
+    rate: 39
+    duration: 0.48
+    sprites:
+    - sprite: _MC/Effects/Particles/plume_tall.rsi
+      state: dirt
+    emissionAngle: 180
+    spread: 13
+    lifetime: 1.92
+    lifetimeVariation: 0.21
+    radius: 1.55
+    speed: 6.05
+    speedVariation: 1.61
+    drag: 1.73
+    acceleration: 0, -4.95
+    size: 1.47, 4.75
+    sizeVariation: 0.29
+    endScale: 1.53
+    rotationVariation: 19
+    color: "#f0e9ddc8"
+    endColor: "#e3d8c79c"
+    opacityOverLife: [0.63, 1, 0.73, 0.29, 0]
+
+- type: mcParticleEffect
+  id: MCParticleBlastSnow
+  layers:
+  - count: 30
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: snow
+    emissionAngle: 180
+    spread: 164
+    lifetime: 0.91
+    lifetimeVariation: 0.37
+    radius: 0.5
+    speed: 5.1
+    speedVariation: 2.6
+    acceleration: 0, -4.1
+    drag: 2.1
+    size: 1.27, 1.27
+    sizeVariation: 0.61
+    endScale: 0.57
+    rotationVariation: 180
+    spin: 130
+    color: "#f1faff"
+    endColor: "#c8e3f100"
+  - count: 19
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke4
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke5
+    lifetime: 1.49
+    lifetimeVariation: 0.34
+    radius: 0.52
+    speed: 4.4
+    speedVariation: 2.2
+    drag: 3.8
+    acceleration: 0, 1.2
+    size: 0.68, 0.68
+    sizeVariation: 0.4
+    endScale: 2.3
+    rotationVariation: 180
+    color: "#f4fbffe5"
+    endColor: "#c6d8e3ab"
+    opacityOverLife: [0.7, 1, 0.75, 0.37, 0]
+
+- type: mcParticleEffect
+  id: MCParticleBlastWater
+  layers:
+  - count: 0
+    rate: 55
+    duration: 0.64
+    sprites:
+    - sprite: _MC/Effects/Particles/plume.rsi
+      state: water
+    emissionAngle: 180
+    spread: 17
+    lifetime: 1.44
+    lifetimeVariation: 0.25
+    radius: 0.65
+    speed: 3.8
+    speedVariation: 1.4
+    drag: 1.65
+    acceleration: 0, -3.8
+    size: 0.65, 1.06
+    sizeVariation: 0.29
+    endScale: 1.65
+    rotationVariation: 22
+    color: "#b6ddedcf"
+    endColor: "#c4e6f2a2"
+    opacityOverLife: [0.76, 1, 0.72, 0.35, 0]
+  - count: 30
+    emissionAngle: 180
+    spread: 130
+    lifetime: 1.28
+    lifetimeVariation: 0.44
+    speed: 6.8
+    speedVariation: 2.9
+    drag: 1.38
+    acceleration: 0, -7
+    radius: 0.23
+    size: 0.06, 0.11
+    sizeVariation: 0.57
+    endScale: 0.49
+    faceTravel: true
+    color: "#a7daf0e8"
+    endColor: "#d4f3ff00"
+  - count: 23
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke4
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke5
+    lifetime: 1.71
+    lifetimeVariation: 0.35
+    radius: 0.38
+    speed: 4
+    speedVariation: 1.85
+    drag: 3.8
+    size: 0.68, 0.66
+    sizeVariation: 0.35
+    endScale: 2.4
+    rotationVariation: 180
+    color: "#a9cadad1"
+    endColor: "#b3ccd59c"
+    opacityOverLife: [0.65, 1, 0.73, 0.31, 0]
+
+- type: mcParticleEffect
+  id: MCParticleBlastTallWater
+  layers:
+  - count: 0
+    rate: 41
+    duration: 0.48
+    sprites:
+    - sprite: _MC/Effects/Particles/plume_tall.rsi
+      state: water
+    emissionAngle: 180
+    spread: 16
+    lifetime: 1.89
+    lifetimeVariation: 0.19
+    radius: 1.5
+    speed: 6.1
+    speedVariation: 1.45
+    drag: 1.8
+    acceleration: 0, -5.1
+    size: 1.45, 4.7
+    sizeVariation: 0.32
+    endScale: 1.4
+    rotationVariation: 22
+    color: "#c8eef8d6"
+    endColor: "#93c3dbab"
+    opacityOverLife: [0.64, 1, 0.71, 0.35, 0]
+
+- type: mcParticleEffect
+  id: MCParticleBreach
+  layers:
+  - count: 4
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_64.rsi
+      state: smoke
+    offset: 0, 0.4
+    emissionAngle: 180
+    spread: 120
+    lifetime: 0.81
+    lifetimeVariation: 0.16
+    speed: 2.7
+    speedVariation: 1.15
+    drag: 3.9
+    size: 0.54, 0.54
+    endScale: 1.85
+    rotationVariation: 180
+    color: "#b8b1a5bf"
+    endColor: "#8b847950"
+    opacityOverLife: [0.7, 1, 0.65, 0.34, 0]
+  - count: 10
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    offset: 0, -0.43
+    spread: 53
+    lifetime: 0.18
+    lifetimeVariation: 0.055
+    speed: 7.4
+    speedVariation: 2.8
+    drag: 5.9
+    size: 0.34, 0.4
+    endScale: 1.78
+    sizeVariation: 0.36
+    unshaded: true
+    color: "#fff3c1"
+    endColor: "#e9792d00"
+  - count: 14
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: spark
+    offset: 0, -0.43
+    radius: 0.15
+    spread: 95
+    lifetime: 0.23
+    lifetimeVariation: 0.064
+    speed: 14.9
+    speedVariation: 5.1
+    drag: 4.2
+    size: 1.15, 1.54
+    sizeVariation: 0.4
+    endScale: 0.48
+    unshaded: true
+    color: "#ffdf91"
+    endColor: "#f1913900"
+  - count: 17
+    delay: 0.022
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke5
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke4
+    offset: 0, -0.47
+    radius: 0.21
+    spread: 70
+    lifetime: 1.42
+    lifetimeVariation: 0.27
+    speed: 8.2
+    speedVariation: 3
+    drag: 4.7
+    acceleration: 0, 0.36
+    size: 0.63, 0.58
+    sizeVariation: 0.33
+    endScale: 2.65
+    rotationVariation: 180
+    color: "#a4a19ad1"
+    endColor: "#7e7b7591"
+    opacityOverLife: [0.72, 1, 0.74, 0.35, 0]
+  - count: 14
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact_2
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact_3
+    offset: 0, -0.48
+    radius: 0.26
+    spread: 95
+    lifetime: 0.95
+    lifetimeVariation: 0.27
+    speed: 7.2
+    speedVariation: 2.3
+    drag: 0.73
+    acceleration: 0, -8.7
+    size: 0.15, 0.15
+    sizeVariation: 0.46
+    endScale: 0.43
+    rotationVariation: 180
+    spin: 214
+    color: "#958779"
+    endColor: "#6f655800"
+
+- type: mcParticleEffect
+  id: MCParticleStrafeImpact
+  layers:
+  - count: 2
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact_2
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact_3
+    lifetime: 0.135
+    radius: 0.14
+    speed: 0
+    size: 0.66, 0.66
+    sizeVariation: 0.39
+    rotationVariation: 180
+    unshaded: true
+    color: "#fff4c8"
+    endColor: "#e5a34f00"
+  - count: 3
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke5
+    lifetime: 0.62
+    lifetimeVariation: 0.12
+    radius: 0.23
+    speed: 2.45
+    speedVariation: 1.14
+    drag: 4.1
+    acceleration: 0, 0.46
+    size: 0.73, 0.73
+    sizeVariation: 0.33
+    endScale: 2.3
+    rotationVariation: 180
+    color: "#bbb5a9b8"
+    endColor: "#8a847c78"
+    opacityOverLife: [0.81, 1, 0.73, 0.34, 0]
+
+- type: mcParticleEffect
+  id: MCParticleStrafeDust
+  layers:
+  - count: 2
+    sprites:
+    - sprite: _MC/Effects/Particles/plume.rsi
+      state: dirt
+    lifetime: 0.46
+    lifetimeVariation: 0.09
+    emissionAngle: 180
+    spread: 38
+    radius: 0.17
+    speed: 3.2
+    acceleration: 0, -3.9
+    drag: 2.95
+    size: 0.88, 1.44
+    sizeVariation: 0.26
+    endScale: 1.45
+    rotationVariation: 22
+    endColor: "#e2ded100"
+  - count: 7
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact_2
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: impact_3
+    lifetime: 0.91
+    lifetimeVariation: 0.22
+    emissionAngle: 180
+    spread: 109
+    speed: 4.7
+    speedVariation: 1.85
+    drag: 0.54
+    acceleration: 0, -8.35
+    size: 0.19, 0.19
+    sizeVariation: 0.44
+    endScale: 0.45
+    rotationVariation: 180
+    spin: 167
+    color: "#c1b8a8"
+    endColor: "#8c827500"
+
+- type: mcParticleEffect
+  id: MCParticleStrafeWater
+  layers:
+  - count: 2
+    sprites:
+    - sprite: _MC/Effects/Particles/plume.rsi
+      state: water
+    lifetime: 0.46
+    lifetimeVariation: 0.09
+    emissionAngle: 180
+    spread: 39
+    radius: 0.17
+    speed: 3.1
+    acceleration: 0, -4
+    drag: 2.85
+    size: 0.91, 1.5
+    sizeVariation: 0.26
+    endScale: 1.42
+    rotationVariation: 22
+    color: "#bce3f1ed"
+    endColor: "#b4d7e500"
+  - count: 7
+    lifetime: 0.92
+    lifetimeVariation: 0.21
+    emissionAngle: 180
+    spread: 115
+    speed: 4.55
+    speedVariation: 1.83
+    drag: 0.61
+    acceleration: 0, -8.2
+    size: 0.053, 0.095
+    sizeVariation: 0.51
+    endScale: 0.45
+    faceTravel: true
+    color: "#bae4f1ed"
+    endColor: "#b0d6eb00"

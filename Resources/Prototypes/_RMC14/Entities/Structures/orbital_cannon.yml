@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   id: RMCOrbitalCannonDerelict
   name: derelict orbital cannon
   description: "The UNMC Orbital Cannon System. Used for shooting large targets on the planet that is orbited. This one appears inoperable."
@@ -76,6 +76,9 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: MCParticleOnApproach
+    effect: MCParticleOrbitalDescent
+    leadTime: 0.36
   - type: Transform
     anchored: true
   - type: Physics

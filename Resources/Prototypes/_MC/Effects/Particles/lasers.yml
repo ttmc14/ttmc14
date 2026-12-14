@@ -1,0 +1,138 @@
+- type: mcParticleEffect
+  id: MCParticleLaserMuzzle
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    spread: 0
+    lifetime: 0.115
+    speed: 0
+    size: 0.53, 0.91
+    endScale: 1.42
+    unshaded: true
+    endColor: "#ffffff00"
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: haze
+    spread: 0
+    lifetime: 0.055
+    speed: 0
+    size: 0.21, 0.52
+    endScale: 0.63
+    applyTint: false
+    unshaded: true
+  - count: 5
+    lifetime: 0.18
+    lifetimeVariation: 0.065
+    radius: 0.06
+    spread: 37
+    speed: 5.9
+    speedVariation: 2.25
+    drag: 5.6
+    size: 0.027, 0.17
+    sizeVariation: 0.43
+    endScale: 0.38
+    faceTravel: true
+    unshaded: true
+
+- type: mcParticleEffect
+  id: MCParticleLaserImpact
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    lifetime: 0.14
+    speed: 0
+    size: 0.83, 0.83
+    endScale: 1.22
+    rotationVariation: 49
+    unshaded: true
+  - count: 9
+    lifetime: 0.29
+    lifetimeVariation: 0.11
+    radius: 0.075
+    spread: 151
+    speed: 4.65
+    speedVariation: 2.5
+    drag: 4.7
+    acceleration: 0, -0.95
+    size: 0.037, 0.16
+    sizeVariation: 0.53
+    endScale: 0.36
+    faceTravel: true
+    unshaded: true
+    color: "#ffffffef"
+    endColor: "#ffffff00"
+  - count: 3
+    delay: 0.037
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: haze
+    lifetime: 0.39
+    lifetimeVariation: 0.12
+    radius: 0.11
+    spread: 136
+    speed: 1.35
+    speedVariation: 0.56
+    drag: 2.8
+    size: 0.46, 0.45
+    sizeVariation: 0.29
+    endScale: 2.25
+    unshaded: true
+    color: "#ffffff82"
+    endColor: "#ffffff00"
+
+- type: mcParticleEffect
+  id: MCParticleDropshipLaserImpact
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    lifetime: 0.22
+    speed: 0
+    size: 2.4, 2.4
+    endScale: 1.39
+    unshaded: true
+    color: "#ff7846"
+    endColor: "#ff4e2100"
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: haze
+    lifetime: 0.115
+    speed: 0
+    size: 1.23, 1.23
+    endScale: 0.78
+    unshaded: true
+    color: "#fff3cd"
+    endColor: "#ffb96d00"
+  - count: 21
+    lifetime: 0.37
+    lifetimeVariation: 0.145
+    radius: 0.22
+    speed: 7.3
+    speedVariation: 3.6
+    drag: 4.9
+    size: 0.048, 0.23
+    sizeVariation: 0.56
+    endScale: 0.38
+    faceTravel: true
+    unshaded: true
+    color: "#ffd693"
+    endColor: "#f4461500"
+  - count: 6
+    delay: 0.04
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    lifetime: 0.86
+    lifetimeVariation: 0.19
+    radius: 0.23
+    speed: 2.9
+    speedVariation: 1.2
+    drag: 2.75
+    size: 0.53, 0.53
+    sizeVariation: 0.39
+    endScale: 2.7
+    rotationVariation: 180
+    color: "#a48b778c"
+    endColor: "#7f746d00"

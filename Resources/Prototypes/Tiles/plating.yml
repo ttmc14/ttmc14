@@ -49,6 +49,7 @@
 
 - type: tile
   id: PlatingSnow
+  explosionSurface: Snow
   name: tiles-snow-plating
   sprite: /Textures/Tiles/snow_plating.png #Not in the snow planet RSI because it doesn't have any metadata. Should probably be moved to its own folder later.
   baseTurf: Lattice

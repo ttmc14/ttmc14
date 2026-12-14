@@ -41,6 +41,7 @@
   parent: MCItem
   id: MCCartridgeNoVisuals
   name: cartridge
+  categories: [ HideSpawnMenu ]
   abstract: true
   components:
   - type: Tag

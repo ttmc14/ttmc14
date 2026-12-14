@@ -31,6 +31,10 @@
     impactEffect: XenoProjectileImpactEffect
     damage: {}
   - type: XenoProjectile
+  - type: MCParticleOnImpact
+    effect: MCParticleAcidSplash
+  - type: MCParticleEmitter
+    effect: MCParticleAcidTrail
   - type: ProjectileMaxRange
     max: 7
   - type: RMCProjectileAccuracy

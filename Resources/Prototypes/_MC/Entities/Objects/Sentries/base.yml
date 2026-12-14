@@ -52,6 +52,11 @@
     availableModes:
     - FullAuto
     soundGunshot: /Audio/Weapons/Guns/Gunshots/gun_sentry.ogg
+  - type: MCParticleOnMuzzle
+    effect: MCParticleAutocannonMuzzle
+  - type: MCParticleSurface
+    impact: MCParticleImpactMetal
+    destruction: MCParticleDebris
   - type: MagazineAmmoProvider
   - type: ContainerContainer
     containers:

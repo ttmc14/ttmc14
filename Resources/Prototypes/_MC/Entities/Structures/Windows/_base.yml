@@ -3,6 +3,10 @@
   id: MCWindowIndestructible
   abstract: true
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactGlass
+    tint: "#a4d7e3"
+    destruction: MCParticleDebris
   - type: Tag
     tags: [ MCXenoIgnoreBanish ]
   - type: Transform

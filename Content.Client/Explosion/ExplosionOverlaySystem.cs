@@ -1,3 +1,4 @@
+using Content.Client.Light.Components;
 using Content.Shared.Explosion;
 using Content.Shared.Explosion.Components;
 using Robust.Client.Graphics;
@@ -67,6 +68,7 @@ public sealed class ExplosionOverlaySystem : EntitySystem
             return;
         }
 
+        var useParticles = type.ParticleProfile.HasValue;
         // Map may have been deleted.
         if (_mapSystem.MapExists(component.Epicenter.MapId))
         {
@@ -77,9 +79,16 @@ public sealed class ExplosionOverlaySystem : EntitySystem
             _lights.SetRadius(lightEntity, component.Intensity.Count, light);
             _lights.SetEnergy(lightEntity, component.Intensity.Count, light);
             _lights.SetColor(lightEntity, type.LightColor, light);
+            if (useParticles)
+            {
+                var duration = Math.Clamp(0.22f + component.Intensity.Count * 0.035f, 0.22f, 0.85f);
+                AddComp(lightEntity, new LightFadeComponent { Duration = duration });
+            }
+
             textures.LightEntity = lightEntity;
         }
-
+        if (useParticles)
+            return;
 
         textures.FireColor = type.FireColor;
         textures.IntensityPerState = type.IntensityPerState;

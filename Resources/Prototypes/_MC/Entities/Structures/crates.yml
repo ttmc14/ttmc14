@@ -4,6 +4,9 @@
   name: crate
   description: A rectangular metal crate.
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactMetal
+    destruction: MCParticleDebris
   - type: Transform
     noRot: true
   - type: Sprite

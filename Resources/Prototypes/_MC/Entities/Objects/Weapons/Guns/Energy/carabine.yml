@@ -124,6 +124,8 @@
   parent: MCLaser
   id: MCLaserCarabineImpact
   components:
+  - type: MCParticleOnLaser
+    tint: "#ff7557"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/overcharge.rsi
@@ -151,6 +153,8 @@
   parent: MCLaserCarabineAuto
   id: MCLaserCarabineSpread
   components:
+  - type: MCParticleOnLaser
+    tint: "#a272ff"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/blast.rsi

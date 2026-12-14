@@ -16,4 +16,19 @@ mc-ui-options-zlevels-physics-frame-rate = Частота обновления �
 mc-ui-options-tab-audio = Звук
 mc-ui-options-audio-gunshot-volume = Громкость выстрелов
 
+mc-ui-options-tab-graphics = Графика
+mc-ui-options-graphics-particle-quality = Качество частиц
+mc-ui-options-graphics-particles-off = Выключено
+mc-ui-options-graphics-particles-low = Низкое
+mc-ui-options-graphics-particles-medium = Среднее
+mc-ui-options-graphics-particles-high = Высокое
+mc-ui-options-graphics-particles-custom = Пользовательское
+mc-ui-options-graphics-particle-density = Плотность частиц
+mc-ui-options-graphics-particle-density-tip = Меняет количество частиц в эффектах и частоту их появления. 100% соответствует высокому качеству.
+mc-ui-options-graphics-particle-limit = Общий лимит частиц
+mc-ui-options-graphics-particle-limit-tip = Максимальное число частиц на экране и за его пределами. Снизьте лимит, если в бою падает FPS.
+mc-ui-options-graphics-particle-emitter-share = Доля лимита для эмиттеров
+mc-ui-options-graphics-particle-emitter-share-tip = Ограничивает огонь, дым и следы. При 0% эмиттеры отключены. Не менее 10% лимита остаётся для разовых эффектов.
+mc-ui-options-graphics-particle-reserve = Эмиттеры занимают до { $emitters } частиц. Для выстрелов и взрывов остаётся минимум { $reserve }.
+
 mc-cmd-options-desc = Открывает или закрывает окно настроек MC.

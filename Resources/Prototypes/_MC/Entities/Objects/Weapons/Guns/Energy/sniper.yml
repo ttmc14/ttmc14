@@ -116,6 +116,8 @@
   parent: MCLaser
   id: MCLaserSniperShatter
   components:
+  - type: MCParticleOnLaser
+    tint: "#60aaff"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/weakening.rsi
@@ -143,6 +145,8 @@
   parent: MCLaser
   id: MCLaserSniperHeat
   components:
+  - type: MCParticleOnLaser
+    tint: "#ffb247"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/heat.rsi

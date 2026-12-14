@@ -6,6 +6,9 @@
   name: rock wall
   description: Massive columns comprised of ancient sedimentary rocks loom before you.
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactRock
+    destruction: MCParticleDebris
   - type: Sprite
     sprite: _RMC14/Structures/Walls/hybrisa_rock.rsi
     state: rock

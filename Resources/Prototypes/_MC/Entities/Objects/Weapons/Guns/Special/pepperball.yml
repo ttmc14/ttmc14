@@ -96,11 +96,12 @@
   id: MCMagazinePepperball
 
 - type: entity
-  parent: CMBaseCartridgeRifle
+  parent: MCCartridge
   id: MCCartridgePepperball
   components:
   - type: Tag
     tags:
+    - MCCartridge
     - MCCartridgePepperball
   - type: CartridgeAmmo
     proto: MCBulletPepperball
@@ -109,9 +110,8 @@
   id: MCCartridgePepperball
 
 - type: entity
-  parent: RMCBaseBullet
+  parent: MCBullet
   id: MCBulletPepperball
-  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage: {}

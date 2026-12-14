@@ -40,6 +40,9 @@
   categories: [ HideSpawnMenu ]
   description: A storage barrel.
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactMetal
+    destruction: MCParticleDebris
   - type: Sprite
     sprite: _RMC14/Structures/barrels.rsi
     noRot: true

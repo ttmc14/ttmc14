@@ -1,5 +1,7 @@
 ﻿using System.Linq;
 using Content.Shared._MC.Audio;
+using Content.Shared._MC.Explosion;
+using Content.Shared._MC.Weapon.Events;
 using Content.Shared._RMC14.Animations;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Atmos;
@@ -40,6 +42,7 @@ public sealed class OrbitalCannonSystem : EntitySystem
 {
     [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly SharedRMCAnimationSystem _animation = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly AreaSystem _area = default!;
@@ -790,6 +793,12 @@ public sealed class OrbitalCannonSystem : EntitySystem
 
                 var planetEntCoordinates = _transform.ToCoordinates(planetCoordinates);
                 _audio.PlayPvs(cannon.TravelSound, planetEntCoordinates, AudioParams.Default.WithMaxDistance(75));
+                if (CannonHasWarhead((uid, cannon), out var incomingWarhead))
+                {
+                    var scheduled = new MCOrdnanceScheduledEvent(uid, planetEntCoordinates,
+                        firing.StartedAt + firing.ImpactDelay);
+                    RaiseLocalEvent(incomingWarhead, ref scheduled);
+                }
 
                 _mortar.PopupWarning(planetCoordinates, firing.FirstWarningRange, "rmc-ob-warning-one", "rmc-ob-warning-above-one", true);
             }
@@ -824,7 +833,8 @@ public sealed class OrbitalCannonSystem : EntitySystem
                 }
             }
 
-            if (!firing.Impacted && time > firing.StartedAt + firing.ImpactDelay)
+            var impactAt = firing.StartedAt + firing.ImpactDelay;
+            if (!firing.Impacted && time > impactAt)
             {
                 firing.Impacted = true;
                 cannon.Status = OrbitalCannonStatus.Unloaded;
@@ -921,9 +931,10 @@ public sealed class OrbitalCannonSystem : EntitySystem
                     if (step.CheckProtectionPer && !_area.CanOrbitalBombard(coordinates, out _))
                         continue;
 
-                    if (step.ExplosionEffect != null)
+                    if (step.ExplosionEffect is { } legacy &&
+                        (step.Type is not { } visualType || !MCExplosionVisuals.HasParticleProfile(_prototypes, visualType)))
                     {
-                        var effect = Spawn(step.ExplosionEffect.Value, mapCoordinates);
+                        var effect = Spawn(legacy, mapCoordinates);
                         _rmcExplosion.TryDoEffect(effect);
                     }
 

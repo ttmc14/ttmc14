@@ -53,6 +53,9 @@
     - state: bullet
       shader: unshaded
   - type: BulletholeGenerator
+  - type: MCParticleOnImpact
+    effect: MCParticleImpactMetal
+    useTargetSurface: true
   - type: RMCBullet
   - type: RMCProjectileAccuracy
     accuracy: 100
@@ -60,6 +63,7 @@
     - range: 9999
       falloff: 9999
   - type: Projectile
+    impactEffect: null
     soundHit:
       path: /Audio/_RMC14/Bullets/bullet_impact1.ogg
 
@@ -73,6 +77,10 @@
     - state: impact_beam
       shader: unshaded
   - type: MCLaserProjectile
+  - type: MCParticleOnLaser
+    muzzle: MCParticleLaserMuzzle
+    impact: MCParticleLaserImpact
+    tint: "#ff6450"
   - type: RMCProjectileAccuracy
     accuracy: 100
     thresholds: []

@@ -118,6 +118,8 @@
   parent: MCLaser
   id: MCLaserPistolHeat
   components:
+  - type: MCParticleOnLaser
+    tint: "#ffb247"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/heat.rsi
@@ -144,6 +146,8 @@
   parent: MCLaser
   id: MCLaserPistolDisabler
   components:
+  - type: MCParticleOnLaser
+    tint: "#60aaff"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/weakening.rsi

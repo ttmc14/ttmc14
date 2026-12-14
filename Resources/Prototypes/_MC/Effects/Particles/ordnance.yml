@@ -1,0 +1,196 @@
+- type: mcParticleEffect
+  id: MCParticleMortarLaunch
+  layers:
+  - count: 12
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke5
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke4
+    emissionAngle: 180
+    spread: 23
+    radius: 0.2
+    lifetime: 1.58
+    lifetimeVariation: 0.27
+    speed: 3.2
+    speedVariation: 1.4
+    acceleration: 0, 0.9
+    drag: 2.4
+    size: 0.54, 0.56
+    sizeVariation: 0.35
+    endScale: 2.5
+    rotationVariation: 180
+    color: "#c6c5c0cb"
+    endColor: "#96948c97"
+    opacityOverLife: [0.71, 1, 0.69, 0.29, 0]
+
+- type: mcParticleEffect
+  id: MCParticleMortarDescent
+  layers:
+  - count: 0
+    rate: 62
+    duration: 0.35
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, 4.55
+    emissionTravel: 0, -4.18
+    lifetime: 1.16
+    lifetimeVariation: 0.26
+    radius: 0.08
+    speed: 0.16
+    speedVariation: 0.13
+    drag: 1.7
+    size: 0.26, 0.26
+    sizeVariation: 0.29
+    endScale: 2.2
+    rotationVariation: 180
+    color: "#b5b4aed4"
+    endColor: "#8f8e898b"
+    opacityOverLife: [0.81, 1, 0.72, 0.31, 0]
+  - sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+      state: mortar
+    offset: 0, 4.32
+    lifetime: 0.36
+    spread: 0
+    speed: 12
+    size: 0.8, 0.8
+    endColor: White
+
+- type: mcParticleEffect
+  id: MCParticleOrbitalDescent
+  layers:
+  - count: 0
+    rate: 91
+    duration: 0.35
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, 9.55
+    emissionTravel: 0, -8.7
+    lifetime: 1.31
+    lifetimeVariation: 0.27
+    radius: 0.19
+    speed: 0.24
+    speedVariation: 0.18
+    drag: 1.6
+    size: 0.45, 0.45
+    sizeVariation: 0.32
+    endScale: 2.65
+    rotationVariation: 180
+    color: "#a8a29bd2"
+    endColor: "#88817d88"
+    opacityOverLife: [0.76, 1, 0.72, 0.33, 0]
+  - count: 0
+    rate: 91
+    duration: 0.35
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    offset: 0, 9.3
+    emissionTravel: 0, -8.7
+    lifetime: 0.16
+    lifetimeVariation: 0.047
+    radius: 0.135
+    speed: 0.18
+    size: 0.42, 0.57
+    sizeVariation: 0.37
+    rotationVariation: 76
+    unshaded: true
+    color: "#fff0c7"
+    endColor: "#eb702400"
+  - sprites:
+    - sprite: _RMC14/Structures/almayer_props.rsi
+      state: ob_warhead_1
+    offset: 0, 9
+    lifetime: 0.36
+    spread: 0
+    speed: 25
+    size: 1.15, 1.15
+    faceTravel: true
+    unshaded: true
+    color: "#fff0c2"
+    endColor: "#fff1d8"
+
+- type: mcParticleEffect
+  id: MCParticleDropshipDescent
+  layers:
+  - count: 0
+    rate: 73
+    delay: 0.64
+    duration: 0.35
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 3.1, 4.47
+    emissionTravel: -2.85, -4.13
+    lifetime: 1.17
+    lifetimeVariation: 0.32
+    radius: 0.13
+    speed: 0.18
+    speedVariation: 0.11
+    drag: 1.4
+    size: 0.31, 0.31
+    endScale: 2.4
+    rotationVariation: 180
+    color: "#b5aea1c6"
+    endColor: "#837c728a"
+    opacityOverLife: [0.74, 1, 0.72, 0.32, 0]
+  - count: 0
+    rate: 81
+    delay: 0.64
+    duration: 0.35
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    offset: 2.99, 4.33
+    emissionTravel: -2.85, -4.13
+    lifetime: 0.14
+    lifetimeVariation: 0.055
+    radius: 0.095
+    speed: 0.23
+    size: 0.34, 0.34
+    sizeVariation: 0.34
+    rotationVariation: 180
+    unshaded: true
+    color: "#ffe6b8"
+    endColor: "#ed6d2200"
+  - sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+      state: shell
+    delay: 0.64
+    offset: 2.8, 4.1
+    lifetime: 0.36
+    spread: 0
+    speed: 13.79
+    emissionAngle: -34.33
+    size: 0.85, 0.85
+    faceTravel: true
+    rotationOffset: 180
+    unshaded: true
+    color: "#fff2c5"
+    endColor: "#ffdcad"
+
+- type: mcParticleEffect
+  id: MCParticleLandingDust
+  layers:
+  - count: 0
+    rate: 144
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    lifetime: 0.83
+    lifetimeVariation: 0.22
+    radius: 6.5
+    speed: 0.3
+    speedVariation: 0.24
+    drag: 1.25
+    size: 1.42, 1.42
+    sizeVariation: 0.31
+    endScale: 1.55
+    rotationVariation: 180
+    spin: 35
+    color: "#bdb29cb1"
+    endColor: "#90867589"
+    opacityOverLife: [0.58, 1, 0.76, 0.33, 0]

@@ -5,6 +5,8 @@
   - MCAttachableHolder
   id: MCWeaponGrenadeLauncher
   components:
+  - type: MCParticleOnMuzzle
+    effect: MCParticleLauncherMuzzle
   - type: Item
     size: Large
   - type: Gun
@@ -73,6 +75,8 @@
   id: MCWeaponLauncher
   abstract: true
   components:
+  - type: MCParticleOnMuzzle
+    effect: MCParticleRocketLaunch
   - type: Clothing
     quickEquip: true
     slots:

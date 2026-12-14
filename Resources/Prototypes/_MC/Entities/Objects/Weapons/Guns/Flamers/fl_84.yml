@@ -6,6 +6,9 @@
   - MCWeaponGun
   - MCAttachableHolder
   components:
+  - type: MCParticleOnDischarge
+    effect: MCParticleFlamerMuzzle
+    forwardOffset: 0.53
   - type: Tag
     tags:
     - MCWeaponIncineratorFL84

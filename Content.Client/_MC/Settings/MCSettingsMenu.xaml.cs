@@ -17,6 +17,7 @@ public sealed partial class MCSettingsMenu : DefaultWindow
         Tabs.SetTabTitle(2, Loc.GetString("mc-ui-options-tab-qol"));
         Tabs.SetTabTitle(3, Loc.GetString("mc-ui-options-tab-zlevels"));
         Tabs.SetTabTitle(4, Loc.GetString("mc-ui-options-tab-audio"));
+        Tabs.SetTabTitle(5, Loc.GetString("mc-ui-options-tab-graphics"));
     }
 
     /// <summary>
@@ -29,5 +30,6 @@ public sealed partial class MCSettingsMenu : DefaultWindow
         MCQol.Control.ReloadValues();
         MCZLevels.Control.ReloadValues();
         MCAudio.Control.ReloadValues();
+        MCGraphics.Control.ReloadValues();
     }
 }

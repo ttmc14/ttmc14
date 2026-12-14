@@ -44,6 +44,10 @@
     overlay: false
     drawFov: false
   - type: MCXenoSunder
+  - type: MCParticleBlood
+    spray: MCParticleBloodSpray
+    gibMist: MCParticleGibMist
+    color: "#a9cd42"
   - type: UserInterface
     interfaces:
       # MC

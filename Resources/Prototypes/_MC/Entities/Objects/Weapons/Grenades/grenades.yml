@@ -13,7 +13,6 @@
     falloff: 30
     explosionType: MC
   - type: Ammo
-  - type: CMExplosionEffect
   - type: CMVocalizeTrigger
   - type: RMCScorchEffect
   - type: Tag
@@ -75,8 +74,6 @@
       cluster-payload: !type:Container
   - type: Ammo
   - type: ClusterLimitHits
-  - type: CMExplosionEffect
-    maxShrapnel: 0
   - type: CMVocalizeTrigger
   - type: RMCScorchEffect
   - type: Tag
@@ -106,8 +103,6 @@
       cluster-payload: !type:Container
   - type: Ammo
   - type: ClusterLimitHits
-  - type: CMExplosionEffect
-    maxShrapnel: 0
   - type: CMVocalizeTrigger
   - type: RMCScorchEffect
   - type: Tag
@@ -141,8 +136,6 @@
       cluster-payload: !type:Container
   - type: Ammo
   - type: ClusterLimitHits
-  - type: CMExplosionEffect
-    maxShrapnel: 0
   - type: CMVocalizeTrigger
   - type: RMCScorchEffect
   - type: Tag

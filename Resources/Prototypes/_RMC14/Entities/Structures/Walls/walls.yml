@@ -588,6 +588,10 @@
   name: wood wall
   description: A wooden wall used to separate rooms.
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactSoft
+    tint: "#b48856"
+    destruction: MCParticleDebris
   - type: Sprite
     sprite: _RMC14/Structures/Walls/wood.rsi
   - type: Icon

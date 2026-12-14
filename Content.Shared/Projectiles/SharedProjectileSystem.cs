@@ -67,10 +67,26 @@ public abstract partial class SharedProjectileSystem : EntitySystem
             || component.ProjectileSpent || component is { Weapon: null, OnlyCollideWhenShot: true })
             return;
 
-        ProjectileCollide((uid, component, args.OurBody), args.OtherEntity);
+        Vector2? contact = null;
+        if (_net.IsServer && args.PointCount > 0)
+        {
+            contact = args.WorldPoints[0];
+        }
+
+        ProjectileCollide((uid, component, args.OurBody), args.OtherEntity, false, contact, args.WorldNormal);
     }
 
     public void ProjectileCollide(Entity<ProjectileComponent, PhysicsComponent> projectile, EntityUid target, bool predicted = false)
+    {
+        ProjectileCollide(projectile, target, predicted, null, default);
+    }
+
+    private void ProjectileCollide(
+        Entity<ProjectileComponent, PhysicsComponent> projectile,
+        EntityUid target,
+        bool predicted,
+        Vector2? contact,
+        Vector2 normal)
     {
         var (uid, component, ourBody) = projectile;
         if (projectile.Comp1.ProjectileSpent)
@@ -220,7 +236,8 @@ public abstract partial class SharedProjectileSystem : EntitySystem
         Dirty(uid, component);
 
         // RMC14
-        var additionalHits = new AfterProjectileHitEvent(projectile, target);
+        var hitPosition = contact ?? _transform.ToMapCoordinates(coordinates).Position;
+        var additionalHits = new AfterProjectileHitEvent(projectile, target, hitPosition, normal);
         RaiseLocalEvent(uid, ref additionalHits);
 
         if ((_net.IsServer || IsClientSide(uid)) && component.ImpactEffect != null)

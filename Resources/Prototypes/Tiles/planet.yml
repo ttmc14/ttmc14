@@ -99,6 +99,7 @@
 # Snow
 - type: tile
   id: FloorSnow
+  explosionSurface: Snow
   name: tiles-snow
   sprite: /Textures/Tiles/Planet/Snow/snow.png
   variants: 13
@@ -132,6 +133,7 @@
 # Ice
 - type: tile
   id: FloorIce
+  explosionSurface: Snow
   name: tiles-ice
   sprite: /Textures/Tiles/Planet/Snow/ice.png
   isSubfloor: true
@@ -144,6 +146,7 @@
 # Dug snow
 - type: tile
   id: FloorSnowDug
+  explosionSurface: Snow
   name: tiles-snow-dug
   sprite: /Textures/Tiles/Planet/Snow/snow_dug.png
   edgeSpritePriority: 1

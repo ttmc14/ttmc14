@@ -126,6 +126,8 @@
   parent: MCLaser
   id: MCLaserRifleOvercharge
   components:
+  - type: MCParticleOnLaser
+    tint: "#ff7557"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/overcharge.rsi
@@ -149,6 +151,8 @@
   parent: MCLaser
   id: MCLaserRifleWeakening
   components:
+  - type: MCParticleOnLaser
+    tint: "#60aaff"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/weakening.rsi
@@ -180,6 +184,8 @@
   parent: MCLaser
   id: MCLaserRifleMicrowave
   components:
+  - type: MCParticleOnLaser
+    tint: "#62f5a0"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/microwave.rsi

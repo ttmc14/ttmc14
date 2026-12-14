@@ -7,6 +7,8 @@
   suffix: MC
   description: A manual, crew-operated mortar system intended to rain down 80mm goodness on anything it's aimed at. Needs to be set down first to fire.
   components:
+  - type: MCParticleOnDischarge
+    effect: MCParticleMortarLaunch
   - type: Sprite
     sprite: _MC/Structures/Machines/mortar.rsi
     layers:
@@ -135,6 +137,9 @@
   name: 80mm mortar shell
   description: An unlabeled 80mm mortar shell, probably a casing.
   components:
+  - type: MCParticleOnApproach
+    effect: MCParticleMortarDescent
+    leadTime: 0.36
   - type: Sprite
     sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
     state: mortar
@@ -155,7 +160,6 @@
     power: 90
     falloff: 30
     explosionType: MC
-  - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
 

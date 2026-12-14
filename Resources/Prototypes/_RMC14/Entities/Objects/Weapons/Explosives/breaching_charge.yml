@@ -38,6 +38,8 @@
           Primed: { state: active }
           Unprimed: { state: icon }
   - type: RMCExplosiveDelete
+  - type: MCBreachingParticles
+    effect: MCParticleBreach
   - type: Tag
     tags:
     - RMCExplosiveBreachingCharge
