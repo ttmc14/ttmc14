@@ -76,26 +76,65 @@ public sealed class TurfSystem : EntitySystem
         float minIntersectionArea = 0.1f,
         Func<EntityUid, bool>? ignore = null)
     {
+        return IsTileBlocked(gridUid, indices, grid, gridXform, minIntersectionArea, null, (Mask: mask, Ignore: ignore),
+            static (uid, context) => context.Ignore?.Invoke(uid) == true ? default : (context.Mask, default),
+            out _);
+    }
+
+    /// <summary>
+    /// Checks primary and secondary blocking masks in one sweep, reusing the caller's candidate buffer.
+    /// </summary>
+    /// <returns>
+    /// Whether the primary mask blocks the tile. The secondary result is only valid when the primary mask is clear.
+    /// </returns>
+    public bool IsTileBlocked<TContext>(
+        TileRef tile,
+        MapGridComponent grid,
+        HashSet<EntityUid> candidates,
+        TContext context,
+        Func<EntityUid, TContext, (CollisionGroup Primary, CollisionGroup Secondary)> getMasks,
+        out bool secondaryBlocked,
+        float minIntersectionArea = 0.1f)
+    {
+        candidates.Clear();
+        return IsTileBlocked(tile.GridUid, tile.GridIndices, grid, null, minIntersectionArea, candidates,
+            context, getMasks, out secondaryBlocked);
+    }
+
+    private bool IsTileBlocked<TContext>(
+        EntityUid gridUid,
+        Vector2i indices,
+        MapGridComponent? grid,
+        TransformComponent? gridXform,
+        float minIntersectionArea,
+        HashSet<EntityUid>? candidates,
+        TContext context,
+        Func<EntityUid, TContext, (CollisionGroup Primary, CollisionGroup Secondary)> getMasks,
+        out bool secondaryBlocked)
+    {
+        secondaryBlocked = false;
         if (!Resolve(gridUid, ref grid, ref gridXform))
             return false;
 
         var xformQuery = GetEntityQuery<TransformComponent>();
         var (gridPos, gridRot, matrix) = _transform.GetWorldPositionRotationMatrix(gridXform, xformQuery);
 
-        var size = grid.TileSize;
-        var localPos = new Vector2(indices.X * size + (size / 2f), indices.Y * size + (size / 2f));
-        var worldPos = Vector2.Transform(localPos, matrix);
+        var tileAabb = GetLocalTileBlockingBounds(indices, grid.TileSize);
+        var worldPos = Vector2.Transform(tileAabb.Center, matrix);
+        var worldBox = new Box2Rotated(tileAabb.Translated(worldPos - tileAabb.Center), gridRot, worldPos);
+        candidates ??= new HashSet<EntityUid>();
+        _entityLookup.GetEntitiesIntersecting(gridUid, worldBox, candidates, LookupFlags.Dynamic | LookupFlags.Static);
 
-        // This is scaled to 95 % so it doesn't encompass walls on other tiles.
-        var tileAabb = Box2.UnitCentered.Scale(0.95f * size);
-        var worldBox = new Box2Rotated(tileAabb.Translated(worldPos), gridRot, worldPos);
-        tileAabb = tileAabb.Translated(localPos);
-
-        var intersectionArea = 0f;
+        var primaryArea = 0f;
+        var secondaryArea = 0f;
         var fixtureQuery = GetEntityQuery<FixturesComponent>();
-        foreach (var ent in _entityLookup.GetEntitiesIntersecting(gridUid, worldBox, LookupFlags.Dynamic | LookupFlags.Static))
+        foreach (var ent in candidates)
         {
-            if (!fixtureQuery.TryGetComponent(ent, out var fixtures) || ignore?.Invoke(ent) == true)
+            if (!fixtureQuery.TryGetComponent(ent, out var fixtures))
+                continue;
+
+            var (primary, secondary) = getMasks(ent, context);
+            if (primary == default && (secondary == default || secondaryBlocked))
                 continue;
 
             // get grid local coordinates
@@ -110,20 +149,41 @@ public sealed class TurfSystem : EntitySystem
                 if (!fixture.Hard)
                     continue;
 
-                if ((fixture.CollisionLayer & (int)mask) == 0)
+                var blocksPrimary = (fixture.CollisionLayer & (int)primary) != 0;
+                var blocksSecondary = !secondaryBlocked && (fixture.CollisionLayer & (int)secondary) != 0;
+                if (!blocksPrimary && !blocksSecondary)
                     continue;
 
                 for (var i = 0; i < fixture.Shape.ChildCount; i++)
                 {
                     var intersection = fixture.Shape.ComputeAABB(xform, i).Intersect(tileAabb);
-                    intersectionArea += intersection.Width * intersection.Height;
-                    if (intersectionArea > minIntersectionArea)
-                        return true;
+                    var area = intersection.Width * intersection.Height;
+                    if (blocksPrimary)
+                    {
+                        primaryArea += area;
+                        if (primaryArea > minIntersectionArea)
+                            return true;
+                    }
+
+                    if (blocksSecondary)
+                    {
+                        secondaryArea += area;
+                        secondaryBlocked = secondaryArea > minIntersectionArea;
+                        if (secondaryBlocked && !blocksPrimary)
+                            break;
+                    }
                 }
             }
         }
 
         return false;
+    }
+
+    private static Box2 GetLocalTileBlockingBounds(Vector2i indices, float size)
+    {
+        var center = new Vector2(indices.X * size + size / 2f, indices.Y * size + size / 2f);
+        // Scale the bounds so they do not pick up walls on neighboring tiles.
+        return Box2.UnitCentered.Scale(0.95f * size).Translated(center);
     }
 
     /// <summary>

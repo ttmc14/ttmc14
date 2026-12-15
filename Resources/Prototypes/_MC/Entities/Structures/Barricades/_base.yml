@@ -23,7 +23,10 @@
         layer:
         - TableLayer
         - BarricadeImpassable
-        # - BulletImpassable
+        - ProjectileCover
+  - type: RequireProjectileTarget
+    untargetedHitChance: 1.28
+  - type: MCProjectileCover
   - type: RotationDrawDepth
     southDrawDepth: OverMobs
   - type: Barricade

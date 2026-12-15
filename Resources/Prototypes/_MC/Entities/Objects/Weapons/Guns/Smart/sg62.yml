@@ -501,7 +501,7 @@
 
 # Bullets SG-62
 - type: entity
-  parent: RMCBaseBullet
+  parent: MCLegacyBullet
   id: MCBulletSmartGunSG62
   name: smart marksman bullet
   categories: [ HideSpawnMenu ]
@@ -534,7 +534,7 @@
 
 # Bullets SG-153
 - type: entity
-  parent: RMCBaseBullet
+  parent: MCLegacyBullet
   id: MCBulletSmartGunSG153
   name: smart marksman bullet
   categories: [ HideSpawnMenu ]

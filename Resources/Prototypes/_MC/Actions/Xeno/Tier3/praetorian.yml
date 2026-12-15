@@ -152,7 +152,7 @@
   - type: TargetAction
     range: 15
   - type: WorldTargetAction
-    event: !type:XenoSprayAcidActionEvent
+    event: !type:MCXenoAcidSprayActionEvent
   - type: XenoActionPlasma
     cost: 100
   - type: ActionBlockIfResting

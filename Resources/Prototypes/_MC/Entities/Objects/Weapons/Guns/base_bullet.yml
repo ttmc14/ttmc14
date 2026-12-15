@@ -24,6 +24,7 @@
         mask:
         - Impassable
         - BulletImpassable
+        - ProjectileCover
   - type: Projectile
     impactEffect: BulletImpactEffect
     damage:
@@ -66,6 +67,31 @@
     impactEffect: null
     soundHit:
       path: /Audio/_RMC14/Bullets/bullet_impact1.ogg
+
+- type: entity
+  parent: RMCBaseBullet
+  id: MCLegacyBullet
+  abstract: true
+  components:
+  - type: Fixtures
+    fixtures:
+      projectile:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.1,-0.35,0.1,0.1"
+        hard: false
+        mask:
+        - Impassable
+        - BulletImpassable
+        - ProjectileCover
+
+- type: entity
+  parent: MCLegacyBullet
+  id: MCLegacyPistolBullet
+  abstract: true
+  components:
+  - type: RMCProjectileDamageFalloff
+  - type: RMCProjectileAccuracy
+    accuracy: 60
 
 - type: entity
   parent: MCShootable

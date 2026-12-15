@@ -123,7 +123,7 @@
     proto: MCBulletPistolP14
 
 - type: entity
-  parent: CMBulletBase
+  parent: MCLegacyPistolBullet
   id: MCBulletPistolP14
   name: bullet (9mm)
   components:

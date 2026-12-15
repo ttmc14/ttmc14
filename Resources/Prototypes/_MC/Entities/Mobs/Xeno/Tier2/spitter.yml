@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent:
   # MC
   - MCXenoBase
@@ -85,11 +85,9 @@
     baseSplashTriggerProbability: 25
     splashCooldown: 0.1
   # Abilities
-  - type: XenoSprayAcid # TODO: Make MC component
-    acid: MCXenoAcidSpraySpitter
-    range: 7
-    doAfter: 0.5
-    barricadeDamage:
+  - type: MCXenoAcidSpray
+    pool: MCXenoAcidSpraySpitter
+    structureDamage:
       types:
         MCBurn: 45
   - type: MCXenoScatterSpit

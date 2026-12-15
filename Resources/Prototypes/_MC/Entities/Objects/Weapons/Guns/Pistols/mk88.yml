@@ -129,7 +129,7 @@
     proto: MCBulletPistolMK88
 
 - type: entity
-  parent: CMBulletBase
+  parent: MCLegacyPistolBullet
   id: MCBulletPistolMK88
   name: bullet (.9mm AP)
   components:

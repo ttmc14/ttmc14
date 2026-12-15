@@ -124,7 +124,7 @@
     proto: MCBulletMG60
 
 - type: entity
-  parent: RMCBaseBullet
+  parent: MCLegacyBullet
   id: MCBulletMG60
   categories: [ HideSpawnMenu ]
   components:

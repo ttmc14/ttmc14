@@ -34,6 +34,12 @@ public sealed partial class StepTriggerComponent : Component
     public float IntersectRatio = 0.3f;
 
     /// <summary>
+    /// Uses the entities' grid tiles instead of their overlap ratio to determine when a step begins or ends.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool RequireSameTile;
+
+    /// <summary>
     ///     Entities will only be triggered if their speed exceeds this limit.
     /// </summary>
     [DataField, AutoNetworkedField]

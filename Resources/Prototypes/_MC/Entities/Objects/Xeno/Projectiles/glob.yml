@@ -33,6 +33,7 @@
         - Impassable
         - BulletImpassable
         - BarricadeImpassable
+        - ProjectileCover
         - XenoProjectileImpassable
   - type: Projectile
     damage:

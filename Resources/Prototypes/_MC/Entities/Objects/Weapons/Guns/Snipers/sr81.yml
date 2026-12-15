@@ -183,6 +183,7 @@
     damage:
       types:
         MCBrute: 50
+  - type: MCSniperProjectile
   - type: RMCProjectileAccuracy
     thresholds:
     - range: 25

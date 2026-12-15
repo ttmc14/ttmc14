@@ -179,7 +179,7 @@
 
 # Bullets
 - type: entity
-  parent: RMCBaseBullet
+  parent: MCLegacyBullet
   id: MCBulletSmartGunSG29
   categories: [ HideSpawnMenu ]
   components:

@@ -118,7 +118,7 @@
     proto: MCBulletRevolver44
 
 - type: entity
-  parent: CMBulletBase
+  parent: MCLegacyPistolBullet
   id: MCBulletRevolver44
   name: bullet (.44)
   components:
