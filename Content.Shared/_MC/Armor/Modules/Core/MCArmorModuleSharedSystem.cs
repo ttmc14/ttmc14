@@ -1,8 +1,10 @@
 ﻿using Content.Shared._MC.Armor.Modules.Core.Components;
 using Content.Shared._MC.Armor.Modules.Core.Events;
+using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Systems;
@@ -14,6 +16,7 @@ using Content.Shared.Whitelist;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network;
 
 namespace Content.Shared._MC.Armor.Modules.Core;
 
@@ -28,6 +31,10 @@ public abstract partial class MCArmorModuleSharedSystem : EntitySystem
     [Dependency] private readonly MovementSpeedModifierSystem _speedModifier = null!;
     [Dependency] private readonly EntityWhitelistSystem _whitelist = null!;
     [Dependency] private readonly SharedStorageSystem _storage = null!;
+    [Dependency] private readonly SharedActionsSystem _actions = null!;
+    [Dependency] private readonly ActionContainerSystem _actionContainer = null!;
+    [Dependency] private readonly InventorySystem _inventory = null!;
+    [Dependency] private readonly INetManager _net = null!;
 
     [PublicAPI] protected EntityQuery<ItemComponent> ItemQuery;
     [PublicAPI] protected EntityQuery<MapGridComponent> MapGridQuery;
@@ -104,14 +111,16 @@ public abstract partial class MCArmorModuleSharedSystem : EntitySystem
     {
         var previous = entity.Comp.CurrentUser;
 
-        EntityUid? user = Transform(entity).ParentUid;
-        if (MapGridQuery.HasComp(user))
-            user = null;
-
-        entity.Comp.CurrentUser = user;
+        entity.Comp.CurrentUser = args.Equipee;
         Dirty(entity);
 
-        RaiseUserChangedOnAllModules(entity, previous, user);
+        RaiseUserChangedOnAllModules(entity, previous, args.Equipee);
+
+        if (_net.IsClient)
+            return;
+
+        foreach (var module in EnumerateModules(entity))
+            GrantModuleActions(entity, module, args.Equipee, args.SlotFlags);
     }
 
     private void OnArmorUnequipped(Entity<MCArmorModularClothingComponent> entity, ref GotUnequippedEvent args)
@@ -121,6 +130,9 @@ public abstract partial class MCArmorModuleSharedSystem : EntitySystem
         entity.Comp.CurrentUser = null;
         Dirty(entity);
         RaiseUserChangedOnAllModules(entity, previous, null);
+
+        if (_net.IsServer)
+            entity.Comp.ModuleActions.Clear();
     }
 
 

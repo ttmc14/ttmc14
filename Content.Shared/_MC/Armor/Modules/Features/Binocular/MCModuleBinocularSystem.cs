@@ -38,7 +38,7 @@ public sealed class MCModuleBinocularSystem : EntitySystem
 
     private void OnGetAction(Entity<MCModuleBinocularComponent> entity, ref MCArmorModuleRelayedEvent<GetItemActionsEvent> args)
     {
-        args.Args.AddAction(ref entity.Comp.ActionUid, entity.Comp.ActionId);
+        _mcArmorModuleRelay.AddModuleAction(args.Args, ref entity.Comp.ActionUid, entity.Comp.ActionId);
         Dirty(entity);
     }
 

@@ -1,69 +1,92 @@
-﻿using Robust.Shared.GameStates;
+using Content.Shared.Chemistry.Reagent;
+using Content.Shared.DoAfter;
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._MC.Armor.Modules.Features.Vali.Components;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true)]
+/// <summary>
+/// Stores Vali's green blood, boost configuration and connection to a harvester.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(MCModuleValiSystem))]
 public sealed partial class MCModuleValiComponent : Component
 {
-    #region Resource
-
     [DataField, AutoNetworkedField]
     public float Resource;
 
-    [DataField, AutoNetworkedField]
-    public float ResourceMax = 200;
+    [DataField(required: true)]
+    public float ResourceMax;
 
-    [DataField, AutoNetworkedField]
-    public float ResourceDrainAmount = 10;
+    [DataField(required: true)]
+    public TimeSpan ResourceDrainTime;
 
-    [DataField, AutoNetworkedField]
-    public TimeSpan ResourceDrainTime = TimeSpan.FromSeconds(1);
+    [DataField(required: true)]
+    public TimeSpan RechargeTime;
 
-    [DataField, AutoNetworkedField]
-    public TimeSpan ResourceDrainNext;
+    [DataField(required: true)]
+    public TimeSpan ConnectTime;
 
-    #endregion
+    [DataField(required: true)]
+    public TimeSpan NecrosisWarningThreshold;
 
-    #region Necrosis
+    [DataField(required: true)]
+    public TimeSpan NecrosisDangerThreshold;
 
-    [DataField, AutoNetworkedField]
-    public TimeSpan NecrosisWarningThreshold = TimeSpan.FromSeconds(10);
+    [DataField(required: true)]
+    public TimeSpan NecrosisThreshold;
 
-    [DataField, AutoNetworkedField]
-    public TimeSpan NecrosisDangerThreshold = TimeSpan.FromSeconds(15);
+    [DataField(required: true)]
+    public TimeSpan NecrosisRepeatInterval;
 
-    [DataField, AutoNetworkedField]
-    public TimeSpan NecrosisThreshold = TimeSpan.FromSeconds(20);
+    [DataField(required: true)]
+    public float NecrosisDamage;
 
-    [DataField, AutoNetworkedField]
-    public TimeSpan? NecrosisStartTime;
+    [DataField(required: true)]
+    public float StaminaRecovery;
 
-    [DataField, AutoNetworkedField]
-    public int NecrosisStage = 0;
+    [DataField(required: true)]
+    public float MinimumSpeedDivisor;
 
-    #endregion
+    [DataField(required: true)]
+    public float GorgerBaseDrain;
 
-    [DataField, AutoNetworkedField]
+    [DataField(required: true)]
+    public float GorgerReserveFraction;
+
+    [DataField(required: true)]
+    public float GorgerPlasmaMultiplier;
+
+    [DataField(required: true)]
+    public MCValiBoostProfile StandardBoost = new();
+
+    [DataField(required: true)]
+    public MCValiBoostProfile OverchargedBoost = new();
+
+    [DataField]
+    public Dictionary<ProtoId<ReagentPrototype>, MCValiReagentBonus> ReagentBonuses = new();
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public EntityUid? Wearer;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public DoAfterId? PendingConnection;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan BoostAvailableAt;
+
+    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public bool Boosted;
 
-    [DataField, AutoNetworkedField]
-    public float BoostPower = 1;
+    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+    public bool Overcharged;
 
-    [DataField, AutoNetworkedField]
+    [ViewVariables(VVAccess.ReadWrite)]
     public EntityUid? ConnectedWeaponUid;
 
-    [DataField, AutoNetworkedField]
-    public float ConnectedWeaponHarvestAmount;
+    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+    public float MovementModifier = 1;
 
-    [DataField, AutoNetworkedField]
-    public HashSet<EntProtoId> ActionIds = new()
-    {
-        "MCActionModuleValiConnect",
-        "MCActionModuleValiSettings",
-        "MCActionModuleValiBoost",
-    };
-
-    [DataField, AutoNetworkedField]
+    [ViewVariables(VVAccess.ReadWrite)]
     public Dictionary<EntProtoId, EntityUid?> ActionUids = new();
 }

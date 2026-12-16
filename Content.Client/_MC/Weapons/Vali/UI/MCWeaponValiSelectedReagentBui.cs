@@ -1,32 +1,31 @@
-﻿using System.Numerics;
-using Content.Client.UserInterface.Controls;
+using Content.Client._MC.UI.Controls;
+using Content.Client.Actions;
+using Content.Shared._MC.Armor.Modules.Features.Vali.Events;
 using Content.Shared._MC.Weapon.Vali.Components;
 using Content.Shared._MC.Weapon.Vali.Ui;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Robust.Client.GameObjects;
-using Robust.Client.Graphics;
-using Robust.Client.Input;
-using Robust.Client.Player;
 using Robust.Client.UserInterface;
-using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Utility;
 
 namespace Content.Client._MC.Weapons.Vali.UI;
 
 public sealed partial class MCWeaponValiSelectedReagentBui : BoundUserInterface
 {
     private readonly SpriteSystem _sprite;
+    private readonly ActionsSystem _actions;
     private readonly MCUserInterfaceUtilitiesSystem _utilities;
+    private MCIconRadialMenu? _menu;
+    private int _coveringSettings;
 
-    [ViewVariables] private MCWeaponValiSelectedReagentMenu? _radialMenu;
-
+    /// <summary>
+    /// Creates the reagent selector for a Vali harvester.
+    /// </summary>
     public MCWeaponValiSelectedReagentBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
-        IoCManager.InjectDependencies(this);
-
         _sprite = EntMan.System<SpriteSystem>();
+        _actions = EntMan.System<ActionsSystem>();
         _utilities = EntMan.System<MCUserInterfaceUtilitiesSystem>();
     }
 
@@ -34,45 +33,58 @@ public sealed partial class MCWeaponValiSelectedReagentBui : BoundUserInterface
     {
         base.Open();
 
-        _radialMenu = this.CreateWindow<MCWeaponValiSelectedReagentMenu>();
-        var parent = _radialMenu.Main;
+        var menu = this.CreateWindow<MCIconRadialMenu>();
+        _menu = menu;
+        PopulateMenu(menu);
+        menu.OpenCenteredAt(_utilities.GetRadialPosition(Owner));
+    }
 
+    private void PopulateMenu(MCIconRadialMenu menu)
+    {
+        menu.ClearIcons();
         if (EntMan.TryGetComponent<MCWeaponValiComponent>(Owner, out var component))
         {
-            AddButton(parent, component.ReagentDefaultIcon, () => SendSelectedReagent());
-            foreach (var (reagentId, _) in component.ReagentData)
+            menu.AddIcon(_sprite.Frame0(component.ReagentDefaultIcon))
+                .OnButtonDown += _ => SendSelectedReagent();
+
+            foreach (var (reagentId, data) in component.ReagentData)
             {
-                var disabled = !component.Reagents.TryGetValue(reagentId, out var reagent) || reagent == FixedPoint2.Zero;
-                if (disabled)
+                if (!component.Reagents.TryGetValue(reagentId, out var amount) || amount == FixedPoint2.Zero)
                     continue;
 
-                AddButton(parent, component.ReagentData[reagentId].Icon, () => SendSelectedReagent(reagentId));
+                menu.AddIcon(_sprite.Frame0(data.Icon)).OnButtonDown += _ => SendSelectedReagent(reagentId);
             }
         }
 
-        _radialMenu.OpenCenteredAt(_utilities.GetRadialPosition(Owner));
+        foreach (var action in _actions.GetClientActions())
+        {
+            if (!action.Comp.Enabled || action.Comp.Icon is not { } icon ||
+                _actions.GetEvent(action) is not MCModuleValiConfigureActionEvent)
+                continue;
+
+            menu.AddIcon(_sprite.Frame0(icon), Loc.GetString("mc-module-vali-open-settings"))
+                .OnPressed += _ => _actions.TriggerAction(action);
+            break;
+        }
     }
 
-    private void AddButton(RadialContainer parent, SpriteSpecifier.Rsi icon, Action onButtonDown)
+    internal void CoverWithArmorSettings()
     {
-        var texture = new TextureRect
+        _coveringSettings++;
+        if (_menu is { IsOpen: true } menu)
         {
-            VerticalAlignment = Control.VAlignment.Center,
-            HorizontalAlignment = Control.HAlignment.Center,
-            Texture = _sprite.Frame0(icon),
-            TextureScale = new Vector2(2f, 2f),
-        };
+            menu.Visible = false;
+        }
+    }
 
-        var button = new RadialMenuTextureButton
+    internal void UncoverFromArmorSettings()
+    {
+        _coveringSettings--;
+        if (_coveringSettings == 0 && _menu is { IsOpen: true } menu)
         {
-            StyleClasses = { "RadialMenuButton" },
-            SetSize = new Vector2(64, 64),
-        };
-
-        button.OnButtonDown += _ => onButtonDown.Invoke();
-
-        button.AddChild(texture);
-        parent.AddChild(button);
+            PopulateMenu(menu);
+            menu.Visible = true;
+        }
     }
 
     private void SendSelectedReagent(ProtoId<ReagentPrototype>? reagentId = null)

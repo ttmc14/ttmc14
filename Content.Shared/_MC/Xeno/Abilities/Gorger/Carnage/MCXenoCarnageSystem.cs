@@ -127,6 +127,9 @@ public sealed class MCXenoCarnageSystem : MCXenoAbilitySystem<MCXenoCarnageCompo
             _blood.TryModifyBloodLevel(human, -ability.BloodDrain);
             _plasma.RegenPlasma(ent.Owner, ability.BloodGain * ent.Comp.Power);
 
+            var feedEvent = new MCGorgerFeedEvent(ent);
+            RaiseLocalEvent(human, ref feedEvent);
+
             AnimateHit(ent, human);
             _audio.PlayPredicted(ability.FeedSound, human, ent);
         }

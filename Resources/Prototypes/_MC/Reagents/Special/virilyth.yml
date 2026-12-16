@@ -1,0 +1,7 @@
+- type: reagent
+  parent: MCReagentSpecial
+  id: MCVirilyth
+  name: reagent-name-mc-virilyth
+  desc: reagent-desc-mc-virilyth
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#488C54"

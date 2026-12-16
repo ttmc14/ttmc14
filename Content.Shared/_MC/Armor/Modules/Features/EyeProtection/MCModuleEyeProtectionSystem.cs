@@ -26,7 +26,7 @@ public sealed class MCModuleEyeProtectionSystem : EntitySystem
 
     private void OnGetAction(Entity<MCModuleEyeProtectionComponent> entity, ref MCArmorModuleRelayedEvent<GetItemActionsEvent> args)
     {
-        args.Args.AddAction(ref entity.Comp.ActionUid, entity.Comp.ActionId);
+        _mcArmorModuleRelay.AddModuleAction(args.Args, ref entity.Comp.ActionUid, entity.Comp.ActionId);
         Dirty(entity);
     }
 
