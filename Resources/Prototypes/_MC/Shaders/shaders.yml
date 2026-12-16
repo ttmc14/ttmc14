@@ -7,3 +7,8 @@
   id: MCRewindBlur
   kind: source
   path: /Textures/_MC/Shaders/rewind_blur.swsl
+
+- type: shader
+  id: MCValiNecrosis
+  kind: source
+  path: /Textures/_MC/Shaders/vali_necrosis.swsl

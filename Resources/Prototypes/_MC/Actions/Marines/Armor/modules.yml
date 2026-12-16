@@ -67,6 +67,34 @@
   - type: InstantAction
     event: !type:MCModuleHealthScanActionEvent
 
+- type: entity
+  parent: ActionMarineBase
+  id: MCActionModuleInjectorTransfer
+  name: Transfer Medication
+  description: Refill the armor injector from your active hand, or empty it into an open, empty container.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _MC/Actions/radial.rsi
+      state: cboost_load
+  - type: InstantAction
+    event: !type:MCModuleInjectorTransferActionEvent
+
+- type: entity
+  parent: ActionMarineBase
+  id: MCActionModuleInjectorInject
+  name: Inject Medication
+  description: Inject medication from the armor reservoir into your bloodstream.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _RMC14/Objects/Medical/syringe.rsi
+      state: syringe
+  - type: InstantAction
+    event: !type:MCModuleInjectorInjectActionEvent
+
 # Vali
 - type: entity
   parent: ActionMarineBase
@@ -82,7 +110,7 @@
       sprite: _MC/Actions/actions.rsi
       state: active
   - type: InstantAction
-    event: !type:MCModuleBinocularActionEvent
+    event: !type:MCModuleValiConfigureActionEvent
 
 - type: entity
   parent: ActionMarineBase
@@ -106,6 +134,7 @@
   name: Power Vali Chemical Enhancement
   components:
   - type: Action
+    useDelay: 2
     itemIconStyle: BigAction
     iconOn:
       sprite: _MC/Actions/actions.rsi

@@ -1,0 +1,49 @@
+- type: reaction
+  id: MCBicaridineVirilyth
+  reactants:
+    MCVirilyth:
+      amount: 1
+    MCBicaridine:
+      amount: 1
+  products:
+    MCBicaridine: 2
+
+- type: reaction
+  id: MCKelotaneVirilyth
+  reactants:
+    MCVirilyth:
+      amount: 1
+    MCKelotane:
+      amount: 1
+  products:
+    MCKelotane: 2
+
+- type: reaction
+  id: MCTramadolVirilyth
+  reactants:
+    MCVirilyth:
+      amount: 1
+    MCTramadol:
+      amount: 1
+  products:
+    MCTramadol: 2
+
+- type: reaction
+  id: MCDyloveneVirilyth
+  reactants:
+    MCVirilyth:
+      amount: 1
+    MCDylovene:
+      amount: 1
+  products:
+    MCDylovene: 2
+
+- type: reaction
+  id: MCTricordrazineVirilyth
+  reactants:
+    MCVirilyth:
+      amount: 1
+    MCTricordrazine:
+      amount: 1
+  products:
+    MCTricordrazine: 2

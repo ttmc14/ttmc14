@@ -119,6 +119,9 @@ public sealed class MCXenoDrainSystem : MCXenoAbilitySystem
             _overheal.Restore(ent, ent.Comp.HealthGain);
             _plasma.RegenPlasma(ent.Owner, ent.Comp.BloodGain);
 
+            var feedEvent = new MCGorgerFeedEvent(ent);
+            RaiseLocalEvent(human, ref feedEvent);
+
             if (++ent.Comp.Ticks < ent.Comp.DrainTicks && !IsDead(human))
             {
                 _slow.TryRoot(human, ent.Comp.Delay);

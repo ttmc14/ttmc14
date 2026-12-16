@@ -32,6 +32,56 @@
       sprite: _MC/Clothing/modular.rsi
       state: mod_chemsystem_a
   - type: MCModuleVali
+    resourceMax: 200
+    resourceDrainTime: 1
+    rechargeTime: 10
+    connectTime: 1
+    staminaRecovery: 7
+    minimumSpeedDivisor: 0.1
+    necrosisWarningThreshold: 10
+    necrosisDangerThreshold: 15
+    necrosisThreshold: 20
+    necrosisRepeatInterval: 10
+    necrosisDamage: 30
+    gorgerBaseDrain: 10
+    gorgerReserveFraction: 0.25
+    gorgerPlasmaMultiplier: 1.25
+    standardBoost:
+      bloodCost: 4
+      bruteHealing: 6
+      burnHealing: 6
+      toxinMultiplier: 1
+    overchargedBoost:
+      bloodCost: 10
+      bruteHealing: 12
+      burnHealing: 12
+      toxinMultiplier: 2
+    reagentBonuses:
+      MCBicaridine: { minimum: 5, brute: 0.1 }
+      MCKelotane: { minimum: 5, burn: 0.1 }
+      MCParacetamol: { minimum: 5, stamina: 0.2, slowdown: -0.1 }
+      MCMeralyne: { minimum: 5, brute: 0.2 }
+      MCDermaline: { minimum: 5, burn: 0.2 }
+      MCDylovene: { minimum: 5, toxin: 0.5 }
+      MCSynaptizine: { minimum: 1, toxin: 1, stamina: 0.1 }
+      MCNeuraline: { minimum: 2, brute: 1, burn: 1, toxin: -3, slowdown: -0.3 }
+      MCHemodile: { minimum: 3, stamina: -0.2, slowdown: 0.2 }
+      MCTransvitox: { minimum: 3, toxin: -0.3 }
+      MCSanguinal: { minimum: 3, brute: -0.3 }
+      MCOzelomelyn: { minimum: 3, brute: -0.2, burn: -0.2, toxin: -0.2 }
+  - type: MCModuleInjector
+    transferTime: 0.5
+    transferAmount: 30
+    injectionLimit: 30
+  - type: MCValiSettings
+    syncInjectionWithBoost: true
+    extractionReagent: MCVirilyth
+    extractionTime: 1
+    extractionAmount: 10
+  - type: SolutionContainerManager
+    solutions:
+      medication:
+        maxVol: 30
   - type: MCModuleHealthScan
   # Health scanner shit
   - type: HealthScanner
@@ -40,5 +90,9 @@
     interfaces:
       enum.HealthScannerUIKey.Key:
         type: MCHealthScannerBui
+        interactionRange: 0
+        requireInputValidation: false
+      enum.MCValiUi.Key:
+        type: MCValiSettingsBui
         interactionRange: 0
         requireInputValidation: false

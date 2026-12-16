@@ -32,8 +32,8 @@ public sealed partial class MCWeaponValiSystem
         if (!args.IsHit)
             return;
 
-        var ev = new MCWeaponValiMeleeHitEvent(args.HitEntities);
-        RaiseLocalEvent(args.User, ref ev);
+        var ev = new MCWeaponValiMeleeHitEvent(args.User, args.HitEntities);
+        RaiseLocalEvent(entity, ref ev);
 
         if (entity.Comp.Reagent is not {} selectedReagent)
             return;

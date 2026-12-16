@@ -1,0 +1,56 @@
+light_mode unshaded;
+
+uniform highp float motionTime;
+uniform highp float opacity;
+uniform highp vec2 viewportScale;
+
+highp float hashPoint(highp vec2 point)
+{
+    highp vec3 cell = fract(vec3(point.xyx) * 0.1031);
+    cell += dot(cell, cell.yzx + 33.33);
+    return fract((cell.x + cell.y) * cell.z);
+}
+
+highp float valueNoise(highp vec2 point)
+{
+    highp vec2 cell = floor(point);
+    highp vec2 blend = fract(point);
+    blend = blend * blend * (3.0 - 2.0 * blend);
+
+    highp float lower = mix(hashPoint(cell), hashPoint(cell + vec2(1.0, 0.0)), blend.x);
+    highp float upper = mix(hashPoint(cell + vec2(0.0, 1.0)), hashPoint(cell + vec2(1.0, 1.0)), blend.x);
+    return mix(lower, upper, blend.y);
+}
+
+void fragment()
+{
+    highp vec2 centered = UV * 2.0 - 1.0;
+    highp float radius = length(centered);
+    if (radius < 0.55 || opacity <= 0.0)
+        discard;
+
+    // Keep the pattern the same physical size in both axes while filling the viewport.
+    highp vec2 field = centered * viewportScale * 3.8;
+    highp vec2 drift = vec2(0.14, -0.11) * motionTime;
+    highp vec2 warp = vec2(valueNoise(field + drift), valueNoise(field.yx - drift + vec2(7.1, 3.4)));
+    highp vec2 flow = field + (warp - 0.5) * 1.6;
+    highp float cloud = valueNoise(flow * 0.85 - drift);
+    highp float detail = valueNoise(flow * 2.35 + drift * 1.4);
+
+    highp float edge = radius + (cloud - 0.5) * 0.19 + 0.025 * sin(motionTime * 1.5 + cloud * 4.0);
+    highp float haze = smoothstep(0.66, 1.14, edge);
+    highp float rim = smoothstep(0.72, 0.94, edge) * (1.0 - smoothstep(1.05, 1.34, edge));
+
+    // Fine contours follow the moving field and break up as they fade into the haze.
+    highp float fieldValue = mix(cloud, detail, 0.35);
+    highp float distanceToContour = abs(fract(fieldValue * 4.4) - 0.5);
+    highp float contour = 1.0 - smoothstep(0.06, 0.23, distanceToContour);
+    highp float veins = contour * rim * smoothstep(0.24, 0.66, detail);
+
+    highp vec3 smoke = mix(vec3(0.033, 0.009, 0.058), vec3(0.17, 0.034, 0.25), cloud);
+    highp vec3 violet = mix(vec3(0.32, 0.067, 0.50), vec3(0.60, 0.22, 0.73), detail);
+    highp float pulse = 0.90 + 0.10 * cos(motionTime * 1.7);
+    highp float alpha = (haze * (0.36 + 0.18 * cloud) + veins * 0.34) * pulse * opacity;
+
+    COLOR = vec4(mix(smoke, violet, veins), alpha);
+}
