@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Shared._MC.ASRS.Systems;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared._RMC14.CrashLand;
@@ -30,6 +31,7 @@ namespace Content.Shared._RMC14.SupplyDrop;
 
 public abstract class SharedSupplyDropSystem : EntitySystem
 {
+    [Dependency] private readonly MCSupplyLandingParticleSystem _landingParticles = null!;
     [Dependency] private readonly AreaSystem _area = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly IComponentFactory _compFactory = default!;
@@ -93,6 +95,12 @@ public abstract class SharedSupplyDropSystem : EntitySystem
             return;
 
         RemoveWarningMarker(ent);
+
+        SharedEntityStorageComponent? storage = null;
+        if (_entityStorage.ResolveStorage(ent, ref storage))
+        {
+            _landingParticles.PlayLanding(Transform(ent).Coordinates);
+        }
 
         if (ent.Comp.LandingDamage is { } landingDamage)
         {

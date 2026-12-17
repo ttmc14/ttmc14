@@ -11,9 +11,10 @@ namespace Content.Shared._MC.ASRS.Systems;
 
 public sealed class MCASRSDropSystem : EntitySystem
 {
-    private static readonly TimeSpan DefaultDropDelay = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan WarningDuration = TimeSpan.FromSeconds(2);
     private static readonly EntProtoId DefaultCrateId = "MCCrate";
     private static readonly EntProtoId DefaultLandingEffectId = "RMCEffectAlert";
+    private static readonly EntProtoId DropAnimation = "MCEffectASRSCrateDescent";
 
     [Dependency] private readonly IPrototypeManager _prototypes = null!;
 
@@ -26,6 +27,7 @@ public sealed class MCASRSDropSystem : EntitySystem
     [Dependency] private readonly SharedMapSystem _map = null!;
 
     [Dependency] private readonly MCDamageableSystem _mcDamageable = null!;
+    [Dependency] private readonly MCSupplyLandingParticleSystem _landingParticles = null!;
 
     private int _tempMapOffset;
     private MapId? _tempMap;
@@ -34,6 +36,14 @@ public sealed class MCASRSDropSystem : EntitySystem
 
     private MapId TempMap => EnsureMap();
 
+    /// <inheritdoc/>
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<MCASRSDroppedComponent, ComponentShutdown>(OnDropShutdown);
+    }
+
+    /// <inheritdoc/>
     public override void Update(float frameTime)
     {
         if (_net.IsClient)
@@ -42,20 +52,66 @@ public sealed class MCASRSDropSystem : EntitySystem
         var query = EntityQueryEnumerator<MCASRSDroppedComponent>();
         while (query.MoveNext(out var uid, out var component))
         {
-            if (_timing.CurTime < component.DropTime)
+            var remaining = component.DropTime - _timing.CurTime;
+            if (remaining > MCASRSDropAnimationComponent.Duration)
                 continue;
 
-            if (!TerminatingOrDeleted(component.EffectUid))
-                Del(component.EffectUid);
-
-            foreach (var intersecting in _entityLookup.GetEntitiesInRange(component.TargetCoordinates, 0.33f))
+            var target = component.TargetCoordinates;
+            if (!target.IsValid(EntityManager) || TerminatingOrDeleted(target.EntityId))
             {
-                _mcDamageable.AdjustBruteLoss(intersecting, 1_000_000); // FUCK YOU!!!!
+                QueueDel(uid);
+                continue;
             }
 
-            _transform.SetCoordinates(uid, component.TargetCoordinates);
-            RemCompDeferred<MCASRSDroppedComponent>(uid);
+            if (remaining > TimeSpan.Zero)
+            {
+                UpdateDescent(component);
+                continue;
+            }
+
+            foreach (var intersecting in _entityLookup.GetEntitiesInRange(target, 0.33f))
+            {
+                _mcDamageable.AdjustBruteLoss(intersecting, 1_000_000);
+            }
+
+            _transform.SetCoordinates(uid, target);
+            _landingParticles.PlayLanding(target);
+            RemComp<MCASRSDroppedComponent>(uid);
         }
+    }
+
+    private void UpdateDescent(MCASRSDroppedComponent drop)
+    {
+        var target = drop.TargetCoordinates;
+        if (Transform(target.EntityId).MapUid is not { } map)
+            return;
+
+        // Use the map's sprite tree so the airborne crate can be drawn beyond the landing grid's bounds.
+        var coordinates = _transform.ToCoordinates(map, _transform.ToMapCoordinates(target));
+        if (drop.DescentUid is { } visual && TryComp<TransformComponent>(visual, out var transform))
+        {
+            if (transform.Coordinates != coordinates)
+            {
+                _transform.SetCoordinates(visual, coordinates);
+            }
+
+            return;
+        }
+
+        var uid = SpawnAttachedTo(DropAnimation, coordinates);
+        var animation = Comp<MCASRSDropAnimationComponent>(uid);
+        animation.LandingTime = drop.DropTime;
+        Dirty(uid, animation);
+        drop.DescentUid = uid;
+    }
+
+    private void OnDropShutdown(Entity<MCASRSDroppedComponent> drop, ref ComponentShutdown args)
+    {
+        if (_net.IsClient)
+            return;
+
+        TryQueueDel(drop.Comp.EffectUid);
+        TryQueueDel(drop.Comp.DescentUid);
     }
 
     public void Drop(MCASRSRequest request, EntityUid beaconUid)
@@ -71,7 +127,7 @@ public sealed class MCASRSDropSystem : EntitySystem
         var create = SpawnCrate(request);
         create.Comp.TargetCoordinates = coordinates;
         create.Comp.EffectUid = SpawnAttachedTo(DefaultLandingEffectId, coordinates);
-        create.Comp.DropTime = _timing.CurTime + DefaultDropDelay;
+        create.Comp.DropTime = _timing.CurTime + WarningDuration + MCASRSDropAnimationComponent.Duration;
         Dirty(create);
     }
 
