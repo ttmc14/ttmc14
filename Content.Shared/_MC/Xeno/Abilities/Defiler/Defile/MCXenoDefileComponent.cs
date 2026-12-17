@@ -4,9 +4,16 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._MC.Xeno.Abilities.Defiler.Defile;
 
+/// <summary>
+/// Configures the Defiler's sting and the reagent groups it consumes from its target.
+/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(MCXenoDefileSystem))]
 public sealed partial class MCXenoDefileComponent : Component
 {
+    [DataField]
+    public HashSet<string> ReagentGroups = [];
+
     [DataField, AutoNetworkedField]
     public string Solution = "chemicals";
 

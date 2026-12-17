@@ -96,5 +96,8 @@
   - type: MCXenoEmitNeurogas
   # - type: MCXenoLayEgg
   - type: MCXenoDefile
+    reagentGroups:
+    - Medicine
+    - Toxins
   - type: VentCrawler
     ventCrawlIcon: drone

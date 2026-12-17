@@ -1,8 +1,8 @@
 ﻿using Content.Shared._MC.Damage;
 using Content.Shared._MC.Mob.Stamina;
 using Content.Shared._MC.Spreader;
+using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Chemistry.Reagent;
 using Content.Shared.DoAfter;
 using Robust.Shared.Audio.Systems;
 
@@ -14,11 +14,11 @@ public sealed class MCXenoDefileSystem : MCXenoAbilitySystem
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = null!;
+    [Dependency] private readonly RMCReagentSystem _reagents = null!;
     [Dependency] private readonly MCStaminaSystem _mcStamina = null!;
     [Dependency] private readonly MCDamageableSystem _mcDamageable = null!;
 
-    private readonly List<ReagentQuantity> _reagentIds = new();
-
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -62,19 +62,19 @@ public sealed class MCXenoDefileSystem : MCXenoAbilitySystem
             return;
 
         var power = 0f;
-        foreach (var reagentQuantity in solution.Contents)
+        for (var i = solution.Contents.Count - 1; i >= 0; i--)
         {
-            power += reagentQuantity.Quantity.Float();
+            var quantity = solution.Contents[i];
+            if (!entity.Comp.ReagentGroups.Contains(_reagents.Index(quantity.Reagent.Prototype).Group))
+                continue;
 
-            _reagentIds.Add(reagentQuantity);
+            power += solution.RemoveReagent(quantity).Float();
         }
 
-        foreach (var reagentId in _reagentIds)
+        if (power > 0)
         {
-            _solutionContainer.RemoveReagent(solutionEntity.Value, reagentId);
+            _solutionContainer.UpdateChemicals(solutionEntity.Value);
         }
-
-        _reagentIds.Clear();
 
         _mcDamageable.AdjustToxLoss(target, power);
 
