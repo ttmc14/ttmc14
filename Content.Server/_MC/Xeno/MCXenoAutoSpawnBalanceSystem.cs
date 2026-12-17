@@ -116,7 +116,7 @@ public sealed partial class MCXenoAutoSpawnBalanceSingletonComponent : Component
     public TimeSpan NextUpdate;
 
     [DataField]
-    public float XenoWeight = 9f;
+    public float XenoWeight = MCSharedXenoHiveSystem.CrashXenoJobPointsNeeded;
 
     [DataField]
     public int XenoMinTier;

@@ -1,4 +1,5 @@
 using Content.Shared._MC.Xeno.Hive.Prototypes;
+using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -103,6 +104,12 @@ public sealed partial class MCXenoHiveConfigEvolution
 {
     [DataField]
     public bool WithoutRuler;
+
+    /// <summary>
+    /// Marine job points per rated xenomorph when calculating the tier-two and tier-three caste limits.
+    /// </summary>
+    [DataField]
+    public float XenoJobPointsNeeded = MCSharedXenoHiveSystem.XenoJobPointsNeeded;
 
     [DataField]
     public HashSet<EntProtoId> BlockedCastes = new();

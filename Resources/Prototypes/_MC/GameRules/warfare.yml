@@ -56,6 +56,7 @@
         allowGenerateLarvaPoint: false
       evolution:
         withoutRuler: true
+        xenoJobPointsNeeded: 9
         requiredCasteCount:
           MCXenoQueen: 6
           MCXenoKing: 12

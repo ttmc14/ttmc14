@@ -30,6 +30,7 @@
           3: 0 # Why -1, why?
       evolution:
         withoutRuler: true
+        xenoJobPointsNeeded: 9
         requiredCasteCount:
           MCXenoQueen: 6
           MCXenoKing: 12
