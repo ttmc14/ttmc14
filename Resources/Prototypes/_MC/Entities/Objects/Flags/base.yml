@@ -1,6 +1,6 @@
 - type: entity
   parent: MCItem
-  id: MCFlag
+  id: MCFlagBase
   name: flag
   abstract: true
   components:
@@ -13,10 +13,25 @@
   - type: Corrodible
     isCorrodible: false
   - type: Appearance
-  - type: PlantableFlag
+  - type: MCDeploy
+    deploytime: 4
+  - type: MCFlagOrder
+    deployedRotation: 1.57
+    repeatInterval: 3
+    heldRadius: 5
+    heldMultiplier: 1
+    heldDuration: 10
+    deployedRadius: 7
+    deployedMultiplier: 2
+    deployedDuration: 15
+    giveFocus: true
+    giveMove: true
+    giveHold: true
   - type: GenericVisualizer
     visuals:
-      enum.PlantableFlagVisuals.Planted:
+      enum.MCDeployLayers.Layer:
         base:
-          True: { state: deploy }
-          False: { state: icon }
+          Item:
+            state: icon
+          Deployed:
+            state: deploy
