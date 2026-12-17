@@ -1,5 +1,6 @@
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Tools.Components;
@@ -11,7 +12,7 @@ public sealed partial class MultipleToolComponent : Component
     public sealed partial class ToolEntry
     {
         [DataField(required: true)]
-        public PrototypeFlags<ToolQualityPrototype> Behavior = new();
+        public HashSet<ProtoId<ToolQualityPrototype>> Behavior = [];
 
         [DataField]
         public SoundSpecifier? UseSound;
@@ -26,7 +27,7 @@ public sealed partial class MultipleToolComponent : Component
     [DataField(required: true)]
     public ToolEntry[] Entries { get; private set; } = Array.Empty<ToolEntry>();
 
-    [ViewVariables]
+    [ViewVariables(VVAccess.ReadWrite)]
     [AutoNetworkedField]
     public uint CurrentEntry = 0;
 

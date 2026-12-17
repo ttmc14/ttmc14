@@ -20701,6 +20701,8 @@ entities:
       parent: 1
   - uid: 436
     components:
+    - type: PointLight
+      offset: "0,-0.51"
     - type: Transform
       pos: 46.5,-65.5
       parent: 1

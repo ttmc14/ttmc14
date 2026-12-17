@@ -22,8 +22,7 @@
     - back
     - suitStorage
   - type: Wieldable
-    wieldSound:
-    path: null
+    wieldSound: null
   - type: IncreaseDamageOnWield
     damage:
       types:

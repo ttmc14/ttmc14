@@ -128,7 +128,7 @@
   - type: GhostRole
     name: mc-job-name-xeno-boiler-smoker
   - type: RMCActionOrder
-    id: MCXenoRavagerSmoker
+    id: MCXenoBoilerSmoker
   # Evolution
   - type: XenoEvolution
     strains: []
@@ -147,12 +147,12 @@
   - type: MCXenoReagentSelector
     entries:
       Neurotoxin:
-        name: Neurotoxin
+        name: reagent-name-mc-neurotoxin
         sprite:
           sprite: _MC/Interface/Actions/Xeno/boiler.rsi
           state: neuro_glob
       Acid:
-        name: Acid
+        name: reagent-name-mc-acid
         sprite:
           sprite: _MC/Interface/Actions/Xeno/boiler.rsi
           state: acid_glob
@@ -172,28 +172,28 @@
   - type: MCXenoReagentSelector
     entries:
       Hemodile:
-        name: Hemodile
+        name: reagent-name-mc-hemodile
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: hemodile
         reagentId: MCHemodile
         smokeEntityId: MCSmokeXenoHemodile
       Ozelomelyn:
-        name: Ozelomelyn
+        name: reagent-name-mc-ozelomelyn
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: ozelomelyn
         reagentId: MCOzelomelyn
         smokeEntityId: MCSmokeXenoOzelomelyn
       Transvitox:
-        name: Transvitox
+        name: reagent-name-mc-transvitox
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: transvitox
         reagentId: MCTransvitox
         smokeEntityId: MCSmokeXenoTransvitox
       Sanguinal:
-        name: Sanguinal
+        name: reagent-name-mc-sanguinal
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: sanguinal

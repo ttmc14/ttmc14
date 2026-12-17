@@ -1,12 +1,6 @@
 - type: accessGroup
   id: MCSpatialAgent
   tags:
-  - MCCaptain
-  - ShipMasterAccess
-  - Colony
-  - Corp
-  - RMCWeYa
-  - Synth
   - MCAccessCapitan
   - MCAccessLogistics
   - MCAccessBrig
@@ -47,7 +41,6 @@
   - CMAccessCMO
   - CMAccessCMP
   - CMAccessCO
-  - CMAccessCommand
   - CMAccessCrewman
   - CMAccessChemistry
   - CMAccessDelta
@@ -75,37 +68,4 @@
   - RMCAccessTSEPABrig
   - RMCAccessTSEPA
   - RMCAccessWeYa
-  - EmergencyShuttleRepealAll
-  - Captain
-  - HeadOfPersonnel
-  - ChiefEngineer
-  - ChiefMedicalOfficer
-  - HeadOfSecurity
-  - ResearchDirector
-  - Command
-  - Cryogenics
-  - Security
-  - Detective
-  - Armory
-  - Brig
-  - Lawyer
-  - Engineering
-  - Medical
-  - Quartermaster
-  - Salvage
-  - Cargo
-  - Research
-  - Service
-  - Maintenance
-  - External
-  - Janitor
-  - Theatre
-  - Bar
-  - Chemistry
-  - Kitchen
-  - Chapel
-  - Hydroponics
-  - Atmospherics
-  - GenpopEnter
-  - GenpopLeave
   # TODO: 103, 101, 102, 100

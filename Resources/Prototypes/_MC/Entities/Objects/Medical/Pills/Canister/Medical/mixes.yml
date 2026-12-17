@@ -20,7 +20,7 @@
     - id: MCPillCombatMix
       amount: 16
   - type: IconLabel
-    labelTextLocId: mc-combat-mix-container-label-text
+    labelTextLocId: mc-combat-container-label-text
 
 - type: entity
   parent: MCPillCanister

@@ -22,7 +22,7 @@
     minimumClawStrength: Normal
     hitsToDestroy: 1
   - type: Construction
-    graph: MCRollerBed
+    graph: RMCRollerBed
     node: Metal
 
 - type: entity

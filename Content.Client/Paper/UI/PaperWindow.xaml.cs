@@ -159,8 +159,7 @@ namespace Content.Client.Paper.UI
             }
 
             HeaderImage.ModulateSelfOverride = visuals.HeaderImageModulate;
-            HeaderImage.Margin = new Thickness(visuals.HeaderMargin.Left, visuals.HeaderMargin.Top,
-                    visuals.HeaderMargin.Right, visuals.HeaderMargin.Bottom);
+            HeaderImage.Margin = visuals.HeaderMargin;
 
             // Then the footer
             if (visuals.FooterImagePath is {} path)
@@ -170,8 +169,7 @@ namespace Content.Client.Paper.UI
             }
 
             FooterImage.ModulateSelfOverride = visuals.FooterImageModulate;
-            FooterImage.Margin = new Thickness(visuals.FooterMargin.Left, visuals.FooterMargin.Top,
-                    visuals.FooterMargin.Right, visuals.FooterMargin.Bottom);
+            FooterImage.Margin = visuals.FooterMargin;
 
             PaperContent.ModulateSelfOverride = visuals.ContentImageModulate;
             FillStatus.ModulateSelfOverride = visuals.FontAccentColor;
@@ -190,9 +188,7 @@ namespace Content.Client.Paper.UI
                 _paperContentLineScale = visuals.ContentImageNumLines;
             }
 
-            _originalContentMargin = new Thickness(
-                    visuals.ContentMargin.Left, visuals.ContentMargin.Top,
-                    visuals.ContentMargin.Right, visuals.ContentMargin.Bottom);
+            _originalContentMargin = visuals.ContentMargin;
             PaperContent.Margin = _originalContentMargin;
 
             if (visuals.MaxWritableArea != null)

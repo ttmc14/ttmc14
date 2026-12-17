@@ -5,10 +5,10 @@ using Robust.Shared.Utility;
 namespace Content.Shared._MC.Xeno.Blessings.Prototypes;
 
 [Prototype("MCXenoBlessingsEntry")]
-public sealed class MCXenoBlessingsEntryPrototype : IPrototype
+public sealed partial class MCXenoBlessingsEntryPrototype : IPrototype
 {
     [IdDataField]
-    public string ID { get; } = string.Empty;
+    public string ID { get; private set; } = string.Empty;
 
     [DataField]
     public SpriteSpecifier.Rsi Icon = new(new ResPath("/Textures/_MC/Structures/Xeno/silo.rsi"), "icon");

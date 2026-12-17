@@ -15,7 +15,7 @@ public sealed partial class MCReagentSynaptizine : MCReagentEffect
     private const float PurgeReate = 5;
     private static readonly ProtoId<ReagentPrototype>[] PurgeReagents = new[]
     {
-        new ProtoId<ReagentPrototype>("MCMindBreaker"),
+        new ProtoId<ReagentPrototype>("RMCMindbreakerToxin"),
     };
 
     private static readonly TimeSpan SpecialEffectCooldown = TimeSpan.FromMinutes(1);

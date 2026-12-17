@@ -57,7 +57,6 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
     [Dependency] private readonly PathfindingSystem _pathfindingSystem = default!;
     [Dependency] private readonly PryingSystem _pryingSystem = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
@@ -464,7 +463,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
     private bool HasOtherFloor(EntityUid current, MapId map, Vector2 position)
     {
-        return _mapManager.TryFindGridAt(map, position, out var uid, out var grid) && uid != current &&
+        return _mapSystem.TryFindGridAt(map, position, out var uid, out var grid) && uid != current &&
                _mapSystem.TryGetTileRef(uid, grid, _mapSystem.WorldToTile(uid, grid, position), out var tile) &&
                !tile.Tile.IsEmpty;
     }

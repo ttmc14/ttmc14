@@ -3,7 +3,7 @@
   id: MCMedicineChemicalsAll
   priority: 1
   name: Все реагенты
-  text: "/ServerInfo/Guidebook/_MC/Medicine/Chemicals/All/All.xml"
+  text: "/ServerInfo/Guidebook/_MC/Medicine/Chemicals/All/Base.xml"
   children:
   - MCMedicineChemicalsAllElement
   - MCMedicineChemicalsAllMedicine

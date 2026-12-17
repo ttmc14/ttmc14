@@ -12,7 +12,7 @@
   accessGroups: [ MCCMO ]
   ranks:
     MCSeniorPhysician: []
-    MCMHeadPhysician:
+    MCHeadPhysician:
     - !type:RoleTimeRequirement
       role: MCCMO
       time: 600 # 10 hours

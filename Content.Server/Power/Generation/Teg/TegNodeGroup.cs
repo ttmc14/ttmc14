@@ -133,10 +133,11 @@ public sealed partial class TegNodeGenerator : Node
         MapGridComponent? grid,
         IEntityManager entMan)
     {
-        if (!xform.Anchored || grid == null)
+        if (!xform.Anchored || grid is null || xform.GridUid is not { } gridUid)
             yield break;
 
-        var gridIndex = grid.TileIndicesFor(xform.Coordinates);
+        var maps = entMan.System<SharedMapSystem>();
+        var gridIndex = maps.TileIndicesFor(gridUid, grid, xform.Coordinates);
 
         var dir = xform.LocalRotation.GetDir();
         var a = FindCirculator(dir);
@@ -152,7 +153,7 @@ public sealed partial class TegNodeGenerator : Node
         {
             var targetIdx = gridIndex.Offset(searchDir);
 
-            foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, grid, targetIdx))
+            foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, maps, (gridUid, grid), targetIdx))
             {
                 if (node is not TegNodeCirculator circulator)
                     continue;
@@ -185,16 +186,17 @@ public sealed partial class TegNodeCirculator : Node
         MapGridComponent? grid,
         IEntityManager entMan)
     {
-        if (!xform.Anchored || grid == null)
+        if (!xform.Anchored || grid is null || xform.GridUid is not { } gridUid)
             yield break;
 
-        var gridIndex = grid.TileIndicesFor(xform.Coordinates);
+        var maps = entMan.System<SharedMapSystem>();
+        var gridIndex = maps.TileIndicesFor(gridUid, grid, xform.Coordinates);
 
         var dir = xform.LocalRotation.GetDir();
         var searchDir = dir.GetClockwise90Degrees();
         var targetIdx = gridIndex.Offset(searchDir);
 
-        foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, grid, targetIdx))
+        foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, maps, (gridUid, grid), targetIdx))
         {
             if (node is not TegNodeGenerator generator)
                 continue;

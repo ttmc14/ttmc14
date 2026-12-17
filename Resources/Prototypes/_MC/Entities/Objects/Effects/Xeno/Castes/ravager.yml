@@ -25,6 +25,7 @@
     tags: [ HideContextMenu ]
   - type: EffectVisuals
   - type: Appearance
+  - type: MCPounceVisualizer
   - type: Sprite
     drawdepth: Effects
     sprite: _MC/Effects/Xeno/slash.rsi

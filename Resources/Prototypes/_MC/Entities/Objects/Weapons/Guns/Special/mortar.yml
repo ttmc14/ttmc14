@@ -333,3 +333,6 @@
     - id: MCMortarShellSmoke
       amount: 4
     # /obj/item/mortal_shell/plasmaloss = 2
+
+- type: Tag
+  id: MCMortarKit

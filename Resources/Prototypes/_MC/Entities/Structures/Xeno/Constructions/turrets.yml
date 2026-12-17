@@ -44,7 +44,8 @@
     - FullAuto
     soundGunshot:
       path: /Audio/Weapons/Xeno/alien_spitacid.ogg
-      volume: -10
+      params:
+        volume: -10
   - type: BallisticAmmoProvider
     proto: MCXenoProjectileHeavyScatter
     capacity: 1000000

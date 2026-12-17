@@ -1,7 +1,7 @@
 - type: MCXenoHivePsypointType
   id: Strategic
-  name: Strategic Psychic points
+  name: mc-hive-strategic-name
 
 - type: MCXenoHivePsypointType
   id: Tactical
-  name: Tactical Psychic points
+  name: mc-hive-tactical-name

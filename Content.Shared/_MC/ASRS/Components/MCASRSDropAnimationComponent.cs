@@ -7,7 +7,7 @@ namespace Content.Shared._MC.ASRS.Components;
 /// <summary>
 /// Synchronizes the airborne crate sprite with its scheduled touchdown.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(MCASRSDropSystem))]
 public sealed partial class MCASRSDropAnimationComponent : Component
 {

@@ -26,7 +26,6 @@ public sealed partial class MCXenoPsyCrushSystem : MCXenoAbilitySystem
     };
 
     [Dependency] private readonly IGameTiming _timing = null!;
-    [Dependency] private readonly IMapManager _mapManager = null!;
     [Dependency] private readonly INetManager _net = null!;
 
     [Dependency] private readonly SharedTransformSystem _transform = null!;

@@ -26,7 +26,6 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: XenoPheromones
-    pheromones: Frenzy
     pheromonesMultiplier: 5
     pheromonesRange: 32
   - type: XenoPheromonesObject

@@ -50,7 +50,7 @@ public sealed partial class MCXenoPsyCrushSystem
         var centered = GetCoordinates(args.Coordinates);
 
         var mapCoords = _transform.ToMapCoordinates(centered);
-        if (!_mapManager.TryFindGridAt(mapCoords, out var gridUid, out var grid))
+        if (!_map.TryFindGridAt(mapCoords, out var gridUid, out var grid))
             return;
 
         var activeComponent = EnsureComp<MCXenoPsyCrushActiveComponent>(entity.Owner);

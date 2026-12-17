@@ -4,7 +4,7 @@
   components:
   - type: MCASRSConsole
     categories:
-    - name: Launchers
+    - name: mc-asrs-category-launchers
       entries:
       # RL-160
       - icon:

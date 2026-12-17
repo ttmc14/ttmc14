@@ -27,12 +27,8 @@
   - type: CMArmor
     melee: 25
     bullet: 15
-    laser: 5
-    energy: 5
-    bomb: 5
+    explosionArmor: 5
     bio: 5
-    fire: 5
-    acid: 20
 
 - type: entity
   parent: MCLaceup
@@ -49,12 +45,8 @@
   - type: CMArmor
     melee: 35
     bullet: 20
-    laser: 20
-    energy: 20
-    bomb: 30
+    explosionArmor: 30
     bio: 20
-    fire: 20
-    acid: 25
 
 - type: entity
   parent: MCLaceup

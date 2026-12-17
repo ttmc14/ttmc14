@@ -13,12 +13,8 @@
   - type: CMArmor
     melee: 25
     bullet: 15
-    laser: 10
-    energy: 15
-    bomb: 15
+    explosionArmor: 15
     bio: 5
-    fire: 15
-    acid: 15
 
 - type: entity
   parent: ClothingHandsBase

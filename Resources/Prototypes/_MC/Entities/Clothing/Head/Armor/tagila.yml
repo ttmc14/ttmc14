@@ -2,7 +2,7 @@
   parent: RMCHelmetBase
   id: MCTagilamask
   name: Tagila welding mask
-  desc: The welding mask of a factory worker, who recently lost his mind, appears as material evidence in 46 criminal cases.
+  description: The welding mask of a factory worker, who recently lost his mind, appears as material evidence in 46 criminal cases.
   components:
   - type: Sprite
     sprite: _MC/Clothing/Head/Armor/tagila.rsi

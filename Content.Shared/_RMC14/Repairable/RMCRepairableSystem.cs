@@ -37,6 +37,7 @@ public sealed class RMCRepairableSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
     [Dependency] private readonly TagSystem _tags = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedToolSystem _tool = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
     [Dependency] private readonly INetManager _net = default!;
@@ -244,7 +245,7 @@ public sealed class RMCRepairableSystem : EntitySystem
                 var restored = Spawn(replace.Prototype, coords);
                 var restoredXform = Transform(restored);
                 restoredXform.LocalRotation = rotation;
-                restoredXform.Anchored = anchored;
+                _transform.TryAnchor((restored, restoredXform, null), anchored);
                 QueueDel(repairable);
             }
 

@@ -99,13 +99,13 @@
     storageClosed: null
     storageOpen: null
   - type: RMCFlamerBackpack
-    solution: tank
+    solutionId: tank
   - type: DetailedExaminableSolution
     solution: tank
   - type: DrawableSolution
     solution: tank
   - type: RMCRefillSolutionOnStore
-    solution: tank
+    solutionId: tank
   - type: ItemSlots
     slots:
       item:

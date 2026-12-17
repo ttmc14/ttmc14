@@ -67,8 +67,8 @@
   - type: AttachableWeaponMeleeMods
     modifiers:
     - bonusDamage:
-      types:
-        MCBrute: 25
+        types:
+          MCBrute: 25
   - type: AttachableWeaponRangedMods
     modifiers:
     - conditions:

@@ -60,7 +60,7 @@
     barricadeExclusionAreaSize: 0
     assembleDelay: 0.5
     acidableWhileUndeployed: true
-    undeploySound: /Audio/_MC/Weapons/Guns/flipblade.ogg
+    undeploySound: /Audio/_MC/Weapons/flipblade.ogg
   - type: Foldable
     folded: true
     isLocked: true
@@ -193,3 +193,9 @@
       map:
       - enum.GunVisualLayers.Mag
   - type: Appearance
+
+- type: Tag
+  id: MCWeaponMachineGunMG27Mount
+
+- type: Tag
+  id: MCMagazineMG27

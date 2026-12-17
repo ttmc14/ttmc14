@@ -27,7 +27,6 @@ public sealed partial class MCAISensorNearestHostile : MCAISensor<MCAISensorNear
 
 public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MCAISensorNearestHostile>
 {
-    [Dependency] private readonly IMapManager _mapManager = null!;
     [Dependency] private readonly SharedMapSystem _maps = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
@@ -177,7 +176,7 @@ public sealed partial class MCAISensorNearestHostileSystem : MCAISensorSystem<MC
                 continue;
 
             var point = _transform.ToMapCoordinates(_maps.GridTileToLocal(uid, grid, line.Current));
-            if (!_mapManager.TryFindGridAt(point, out var other, out var floor) || other == uid ||
+            if (!_maps.TryFindGridAt(point, out var other, out var floor) || other == uid ||
                 !_maps.TryGetTileRef(other, floor, _maps.WorldToTile(other, floor, point.Position), out tile) ||
                 tile.Tile.IsEmpty)
                 return false;

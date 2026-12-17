@@ -17,7 +17,7 @@
   - type: WieldableSpeedModifiers
     base: 0.816327
   - type: WieldDelay
-    delay: 0.35
+    baseDelay: 0.35
   - type: RMCSelectiveFire
     recoilWielded: 2
     recoilUnwielded: 5

@@ -51,21 +51,21 @@
         entities:
         - MCBoxBulletsSmartGunSG29
       # SG-85
-      - name: SG-85 smart gatling gun
+      - name: mc-asrs-sg85
         icon:
           sprite: _MC/Objects/Weapons/Guns/Smartguns/sg85/icon.rsi
           state: base
         cost: 400
         entities:
         - MCWeaponSmartGunSG85
-      - name: SG-85 Minigun Powerpack
+      - name: mc-asrs-sg85-powerpack
         icon:
           sprite: _MC/Objects/Weapons/Guns/Ammunition/Powerpacks/sg85.rsi
           state: base
         cost: 150
         entities:
         - MCPowerpackSG85
-      - name: SG-85 ammo bin
+      - name: mc-asrs-sg85-ammo
         icon:
           sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Boxes/modular_boxes.rsi
           state: rifle_box

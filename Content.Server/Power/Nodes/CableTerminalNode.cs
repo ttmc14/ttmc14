@@ -15,15 +15,16 @@ namespace Content.Server.Power.Nodes
             MapGridComponent? grid,
             IEntityManager entMan)
         {
-            if (!xform.Anchored || grid == null)
+            if (!xform.Anchored || grid is null || xform.GridUid is not { } gridUid)
                 yield break;
 
-            var gridIndex = grid.TileIndicesFor(xform.Coordinates);
+            var maps = entMan.System<SharedMapSystem>();
+            var gridIndex = maps.TileIndicesFor(gridUid, grid, xform.Coordinates);
 
             var dir = xform.LocalRotation.GetDir();
             var targetIdx = gridIndex.Offset(dir);
 
-            foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, grid, targetIdx))
+            foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, maps, (gridUid, grid), targetIdx))
             {
                 if (node is CableTerminalPortNode)
                     yield return node;

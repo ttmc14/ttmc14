@@ -1,7 +1,7 @@
 - type: MCXenoBlessingsEntry
   id: PheromoneTower1
-  name: Pheromone Tower Tier 1
-  description: Constructs a tower that emanates a selectable type of pheromone.
+  name: mc-hive-pheromone-tower-1-name
+  description: mc-hive-pheromone-tower-1-description
   icon:
     sprite: _MC/Structures/Xeno/Towers/pheromone_t1.rsi
     state: frenzy
@@ -13,8 +13,8 @@
 
 - type: MCXenoBlessingsEntry
   id: PheromoneTower2
-  name: Pheromone Tower Tier 2
-  description: Constructs a tower that emanates a selectable type of pheromone.
+  name: mc-hive-pheromone-tower-2-name
+  description: mc-hive-pheromone-tower-2-description
   icon:
     sprite: _MC/Structures/Xeno/Towers/pheromone_t2.rsi
     state: frenzy
@@ -26,8 +26,8 @@
 
 - type: MCXenoBlessingsEntry
   id: PheromoneTower3
-  name: Pheromone Tower Tier 3
-  description: Constructs a tower that emanates a selectable type of pheromone.
+  name: mc-hive-pheromone-tower-3-name
+  description: mc-hive-pheromone-tower-3-description
   icon:
     sprite: _MC/Structures/Xeno/Towers/pheromone_t3.rsi
     state: frenzy

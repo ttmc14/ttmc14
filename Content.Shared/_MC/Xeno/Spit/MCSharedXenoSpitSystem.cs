@@ -76,7 +76,10 @@ public abstract class MCSharedXenoSpitSystem : EntitySystem
     public bool TrySpit(EntityUid xeno, EntityCoordinates coords, EntityUid? target)
     {
         // Abort if no valid component or not ready
-        if (!XenoSpitQuery.TryComp(xeno, out var comp) || !comp.Enabled || comp.NextShot > _timing.CurTime)
+        if (!XenoSpitQuery.TryComp(xeno, out var comp) ||
+            !comp.Enabled ||
+            comp.ProjectileId is not { } projectileId ||
+            comp.NextShot > _timing.CurTime)
             return false;
 
         if (!TryGetShotCoordinates(xeno, coords, out var origin, out var destination))
@@ -90,7 +93,7 @@ public abstract class MCSharedXenoSpitSystem : EntitySystem
         comp.NextShot = _timing.CurTime + comp.Delay;
         Dirty(xeno, comp);
 
-        Shoot(xeno, origin, destination, comp.ProjectileId, 1, Angle.Zero, comp.Speed, comp.Sound, target: target);
+        Shoot(xeno, origin, destination, projectileId, 1, Angle.Zero, comp.Speed, comp.Sound, target: target);
         return true;
     }
 

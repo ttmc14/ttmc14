@@ -31,7 +31,7 @@ public sealed partial class MCXenoGlobComponent : Component
         public EntProtoId ShroudGlobId;
 
         [DataField]
-        public EntProtoId LanceGlobId;
+        public EntProtoId? LanceGlobId;
     }
 
     #endregion

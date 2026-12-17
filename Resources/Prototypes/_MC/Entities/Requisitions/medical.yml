@@ -31,7 +31,7 @@
         entities:
         - MCHealingTraumaKitCombat
         - MCHealingBurnKitCombat
-      - name: Nanoblood hypospray
+      - name: mc-asrs-nanoblood
         icon:
           sprite: _MC/Objects/Medical/hypospray.rsi
           state: base
@@ -127,16 +127,15 @@
         cost: 120
         entities:
         - MCClothingHandsDefibrillator
-        points: 120
       # Albedo
-      - name: R-312 'Albedo' Revolver special case
+      - name: mc-asrs-albedo-case
         icon:
           sprite: _MC/Objects/Items/Cases/r312.rsi
           state: base
         cost: 500
         entities:
         - MCStorageCaseR312Filled
-      - name: R-312 'Albedo' revolver
+      - name: mc-asrs-albedo
         icon:
           sprite: _MC/Objects/Weapons/Guns/Revolvers/r312.rsi
           state: base
@@ -144,7 +143,7 @@
         entities:
         - MCWeaponRevolverR312
         - MCSpeedloaderR312
-      - name: R-312 adrenaline ammo
+      - name: mc-asrs-albedo-adrenaline
         icon:
           sprite: _MC/Objects/Weapons/Guns/Ammunition/Speedloaders/r500.rsi
           state: adrenaline-1
@@ -152,7 +151,7 @@
         entities:
         - MCBoxHandfulR312MedicalAdrenaline
         - MCSpeedloaderR312MedicalAdrenaline
-      - name: R-312 russian red ammo
+      - name: mc-asrs-albedo-russian-red
         icon:
           sprite: _MC/Objects/Weapons/Guns/Ammunition/Speedloaders/r500.rsi
           state: russian_red-1
@@ -160,7 +159,7 @@
         entities:
         - MCBoxHandfulR312MedicalRussianRed
         - MCSpeedloaderR312MedicalRussianRed
-      - name: R-312 meraderm ammo
+      - name: mc-asrs-albedo-meraderm
         icon:
           sprite: _MC/Objects/Weapons/Guns/Ammunition/Speedloaders/r500.rsi
           state: meraderm-1
@@ -168,7 +167,7 @@
         entities:
         - MCBoxHandfulR312MedicalMeraderm
         - MCSpeedloaderR312MedicalMeraderm
-      - name: R-312 neuraline ammo
+      - name: mc-asrs-albedo-neuraline
         icon:
           sprite: _MC/Objects/Weapons/Guns/Ammunition/Speedloaders/r500.rsi
           state: neuraline-1
@@ -176,7 +175,7 @@
         entities:
         - MCBoxHandfulR312MedicalNeuraline
         - MCSpeedloaderR312MedicalNeuraline
-      - name: R-312 hypervene ammo
+      - name: mc-asrs-albedo-hypervene
         icon:
           sprite: _MC/Objects/Weapons/Guns/Ammunition/Speedloaders/r500.rsi
           state: hypervene-1
@@ -184,7 +183,7 @@
         entities:
         - MCBoxHandfulR312MedicalHypervene
         - MCSpeedloaderR312MedicalHypervene
-      - name: R-312 combat mix ammo
+      - name: mc-asrs-albedo-combat-mix
         icon:
           sprite: _MC/Objects/Weapons/Guns/Ammunition/Speedloaders/r500.rsi
           state: combat-1
@@ -192,7 +191,7 @@
         entities:
         - MCBoxHandfulR312MedicalCombat
         - MCSpeedloaderR312MedicalCombat
-      - name: BMSS medkit pouch
+      - name: mc-asrs-bmss-pouch
         icon:
           sprite: _MC/Clothing/Pouches/r312.rsi
           state: base

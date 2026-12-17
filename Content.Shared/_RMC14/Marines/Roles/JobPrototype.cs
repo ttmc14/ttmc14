@@ -13,44 +13,44 @@ namespace Content.Shared.Roles;
 public sealed partial class JobPrototype : IInheritingPrototype, ICMSpecific
 {
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<JobPrototype>))]
-    public string[]? Parents { get; }
+    public string[]? Parents { get; private set; }
 
     [NeverPushInheritance]
     [AbstractDataField]
-    public bool Abstract { get; }
+    public bool Abstract { get; private set; }
 
     [DataField]
-    public bool IsCM { get; }
+    public bool IsCM { get; private set; }
 
     [DataField]
-    public readonly bool HasSquad;
+    public bool HasSquad { get; private set; }
 
     [DataField]
-    public readonly bool HasIcon = true;
+    public bool HasIcon { get; private set; } = true;
 
     [DataField]
-    public readonly bool Hidden;
+    public bool Hidden { get; private set; }
 
     [DataField]
-    public readonly int? OverwatchSortPriority;
+    public int? OverwatchSortPriority { get; private set; }
 
     [DataField]
-    public readonly bool OverwatchShowName;
+    public bool OverwatchShowName { get; private set; }
 
     [DataField]
-    public readonly string? OverwatchRoleName;
+    public string? OverwatchRoleName { get; private set; }
 
     [DataField]
-    public readonly string? SpawnMenuRoleName;
+    public string? SpawnMenuRoleName { get; private set; }
 
     [DataField]
-    public readonly string? NewToJobInfo;
+    public string? NewToJobInfo { get; private set; }
 
     [DataField]
-    public readonly Dictionary<ProtoId<RankPrototype>, HashSet<JobRequirement>?>? Ranks;
+    public Dictionary<ProtoId<RankPrototype>, HashSet<JobRequirement>?>? Ranks { get; private set; }
 
     [DataField]
-    public readonly Dictionary<RMCPlaytimeMedalType, EntProtoId>? Medals;
+    public Dictionary<RMCPlaytimeMedalType, EntProtoId>? Medals { get; private set; }
 
     [DataField]
     public float RoleWeight;
@@ -88,5 +88,5 @@ public sealed partial class JobPrototype : IInheritingPrototype, ICMSpecific
     /// Starting gear that is given when the map has a certain camoflage enabled.
     /// </summary>
     [DataField]
-    public readonly Dictionary<CamouflageType, ProtoId<StartingGearPrototype>>? CamouflageStartingGear;
+    public Dictionary<CamouflageType, ProtoId<StartingGearPrototype>>? CamouflageStartingGear { get; private set; }
 }

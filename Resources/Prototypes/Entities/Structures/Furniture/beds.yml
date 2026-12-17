@@ -83,7 +83,7 @@
     node: medicalbed
   - type: GuideHelp
     guides:
-    - Medical Doctor
+    - MCGuideMarineMedicine
 
 - type: entity
   parent: Bed

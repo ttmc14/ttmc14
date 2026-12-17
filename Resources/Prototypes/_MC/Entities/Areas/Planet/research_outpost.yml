@@ -106,7 +106,7 @@
     linkedLz: dropship_lz1
   - type: Sprite
     state: red
-    minimapcolor: "#ebe5e5d0"
+    minimapColor: "#ebe5e5d0"
 
 - type: entity
   parent: MCAreaResearch
@@ -117,7 +117,7 @@
     state: purple
   - type: Area
     paradropping: true
-    minimapcolor: "#6c6767d0"
+    minimapColor: "#6c6767d0"
 
 - type: entity
   parent: MCAreaResearch
@@ -128,7 +128,7 @@
     state: purple
   - type: Area
     paradropping: true
-    minimapcolor: "#6c6767d0"
+    minimapColor: "#6c6767d0"
 
 - type: entity
   parent: MCAreaResearch
@@ -213,7 +213,7 @@
     linkedLz: dropship_lz2
   - type: Sprite
     state: red
-    minimapcolor: "#ebe5e5d0"
+    minimapColor: "#ebe5e5d0"
 
 - type: entity
   parent: MCAreaResearch
@@ -231,7 +231,7 @@
   components:
   - type: Sprite
   - type: Area
-    minimapcolor: "#5a4501d0"
+    minimapColor: "#5a4501d0"
 
 - type: entity
   parent: MCAreaResearch
@@ -252,7 +252,7 @@
     state: purple
   - type: Area
     paradropping: true
-    minimapcolor: "#6c6767d0"
+    minimapColor: "#6c6767d0"
 
 - type: entity
   parent: MCAreaResearch
@@ -263,7 +263,7 @@
     state: purple
   - type: Area
     paradropping: true
-    minimapcolor: "#6c6767d0"
+    minimapColor: "#6c6767d0"
 
 - type: entity
   parent: MCAreaResearch
@@ -274,7 +274,7 @@
     state: purple
   - type: Area
     paradropping: true
-    minimapcolor: "#6c6767d0"
+    minimapColor: "#6c6767d0"
 
 - type: entity
   parent: MCAreaResearch

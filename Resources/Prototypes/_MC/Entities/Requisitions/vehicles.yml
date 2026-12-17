@@ -6,14 +6,14 @@
     categories:
     - name: mc-asrs-category-vehicles
       entries:
-      - name: All-terrain motorbike
+      - name: mc-asrs-motorbike
         icon:
           sprite: _MC/Objects/Vehicles/Ridden/motorbike.rsi
           state: base
         cost: 400
         entities:
         - MCVehicleRiddenMotorbike
-      - name: Jerry can
+      - name: mc-asrs-jerry-can
         icon:
           sprite: _MC/Objects/Items/tank.rsi
           state: canister

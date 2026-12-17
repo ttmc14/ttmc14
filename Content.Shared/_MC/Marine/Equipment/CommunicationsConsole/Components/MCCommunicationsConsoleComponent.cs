@@ -8,7 +8,7 @@ namespace Content.Shared._MC.CommunicationsConsole.Components;
 public sealed partial class MCCommunicationsConsoleComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public EntProtoId CrasherMarkerForERT = "MCERTCrashMarkerComponent";
+    public EntProtoId CrasherMarkerForERT = "MCMarkerERTCrash";
 
     [DataField, AutoNetworkedField]
     public bool ERTCalled { get; set; } = false;

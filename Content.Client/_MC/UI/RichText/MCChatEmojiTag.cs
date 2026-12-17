@@ -47,6 +47,19 @@ public sealed class MCChatEmojiTag : IMarkupTagHandler
             return new CharMetrics(0, GetAscent(scale), size, size, size);
         }
 
+        /// <inheritdoc/>
+        public override float DrawCharOutline(
+            DrawingHandleBase handle,
+            Rune rune,
+            Vector2 baseline,
+            float scale,
+            TextOutline outline,
+            bool fallback = true)
+        {
+            // Reserve the same advance as DrawChar. The emoji texture is drawn only in the fill pass.
+            return GetHeight(scale);
+        }
+
         public override float DrawChar(DrawingHandleBase handle, Rune rune, Vector2 baseline, float scale,
             Color color, bool fallback = true)
         {

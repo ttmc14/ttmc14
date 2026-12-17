@@ -276,10 +276,10 @@ public sealed class MCXenoAcidSprayTest
 
         await server.WaitAssertion(() =>
         {
-            var overlappingGrid = server.MapMan.CreateGridEntity(map.MapId);
+            var overlappingGrid = maps.CreateGridEntity(map.MapId);
             maps.SetTile(overlappingGrid, Vector2i.Zero, map.Tile.Tile);
             var center = maps.GridTileToLocal(map.Grid, map.Grid.Comp, Vector2i.Zero);
-            Assert.That(server.MapMan.TryFindGridAt(transforms.ToMapCoordinates(center), out var firstGrid, out _),
+            Assert.That(maps.TryFindGridAt(transforms.ToMapCoordinates(center), out var firstGrid, out _),
                 Is.True);
             // Put the acid on the grid that a world-space lookup would skip.
             var poolGrid = firstGrid == map.Grid.Owner ? overlappingGrid : map.Grid;

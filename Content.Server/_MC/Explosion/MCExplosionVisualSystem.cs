@@ -22,7 +22,6 @@ internal sealed class MCExplosionVisualSystem : EntitySystem
         ["RMCScorchSmall1", "RMCScorchSmall2", "RMCScorchSmall3"];
 
     [Dependency] private readonly DecalSystem _decals = null!;
-    [Dependency] private readonly IMapManager _maps = null!;
     [Dependency] private readonly SharedMapSystem _map = null!;
     [Dependency] private readonly MCExplosionSourceSystem _sources = null!;
     [Dependency] private readonly MCSharedParticleSystem _particles = null!;
@@ -42,7 +41,7 @@ internal sealed class MCExplosionVisualSystem : EntitySystem
     {
         int? surface = null;
         var surfaceKind = MCExplosionSurface.Dust;
-        if (_maps.TryFindGridAt(args.Epicenter, out var gridUid, out var grid))
+        if (_map.TryFindGridAt(args.Epicenter, out var gridUid, out var grid))
         {
             var center = _transform.ToCoordinates(gridUid, args.Epicenter);
             if (_map.TryGetTileRef(gridUid, grid, center, out var tile) && !tile.Tile.IsEmpty)

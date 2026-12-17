@@ -215,28 +215,30 @@ public sealed partial class EncryptionKeySystem : EntitySystem
     }
 
     /// <summary>
-    ///     A method for formating list of radio channels for examine events.
+    ///     Adds the available radio channels and their prefixes to the examine text.
     /// </summary>
     /// <param name="channels">HashSet of channels in headset, encryptionkey or etc.</param>
     /// <param name="protoManager">IPrototypeManager for getting prototypes of channels with their variables.</param>
     /// <param name="channelFTLPattern">String that provide id of pattern in .ftl files to format channel with variables of it.</param>
-    public void AddChannelsExamine(HashSet<string> channels, string? defaultChannel, ExaminedEvent examineEvent, IPrototypeManager protoManager, string channelFTLPattern, HashSet<ProtoId<RadioChannelPrototype>>? ReadonlyChannels)
+    public void AddChannelsExamine(
+        HashSet<ProtoId<RadioChannelPrototype>> channels,
+        string? defaultChannel,
+        ExaminedEvent examineEvent,
+        IPrototypeManager protoManager,
+        string channelFTLPattern,
+        HashSet<ProtoId<RadioChannelPrototype>>? readOnlyChannels)
     {
-        RadioChannelPrototype? proto;
         foreach (var id in channels)
         {
-            if (string.IsNullOrEmpty(id) || !_protoManager.TryIndex(id, out proto))
+            if (!protoManager.TryIndex(id, out var proto))
                 continue;
-
-            proto = _protoManager.Index<RadioChannelPrototype>(id);
 
             var key = id == SharedChatSystem.CommonChannel
                 ? SharedChatSystem.RadioCommonPrefix.ToString()
                 : $"{SharedChatSystem.RadioChannelPrefix}{proto.KeyCode}";
 
-
             var readOnlyMarkup = "";
-            if (ReadonlyChannels != null && ReadonlyChannels.Contains(id))
+            if (readOnlyChannels != null && readOnlyChannels.Contains(id))
                 readOnlyMarkup = " Read Only";
 
             examineEvent.PushMarkup(Loc.GetString(channelFTLPattern,
@@ -246,21 +248,21 @@ public sealed partial class EncryptionKeySystem : EntitySystem
                 ("freq", proto.Frequency / 10f)) + $"{readOnlyMarkup}");
         }
 
-        if (defaultChannel != null && _protoManager.TryIndex(defaultChannel, out proto))
+        if (defaultChannel != null && protoManager.TryIndex(defaultChannel, out RadioChannelPrototype? defaultProto))
         {
             if (HasComp<HeadsetComponent>(examineEvent.Examined))
             {
                 var msg = Loc.GetString("examine-headset-default-channel",
                 ("prefix", SharedChatSystem.DefaultChannelPrefix),
-                ("channel", proto.LocalizedName),
-                ("color", proto.Color));
+                ("channel", defaultProto.LocalizedName),
+                ("color", defaultProto.Color));
                 examineEvent.PushMarkup(msg);
             }
             if (HasComp<EncryptionKeyComponent>(examineEvent.Examined))
             {
                 var msg = Loc.GetString("examine-encryption-default-channel",
-                ("channel", proto.LocalizedName),
-                ("color", proto.Color));
+                ("channel", defaultProto.LocalizedName),
+                ("color", defaultProto.Color));
                 examineEvent.PushMarkup(msg);
             }
         }

@@ -89,7 +89,8 @@ public sealed class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundUserInter
 
         // Recommender: Rank and Name
         var recommenderLabelText = Loc.GetString("rmc-medal-panel-recommender-label");
-        var recommenderText = $"{recommenderLabelText} {string.Join(" ", recommendation.RecommenderRank, recommendation.RecommenderName)}";
+        var recommenderText =
+            $"{recommenderLabelText} {recommendation.RecommenderRank} {recommendation.RecommenderName}";
         var recommenderLabel = new RichTextLabel
         {
             HorizontalExpand = true
@@ -100,7 +101,7 @@ public sealed class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundUserInter
         // Job: Squad (if exists) and Job
         var jobLabelText = Loc.GetString("rmc-medal-panel-job-label");
         var squadPart = string.IsNullOrEmpty(recommendation.RecommenderSquad) ? null : $"({recommendation.RecommenderSquad})";
-        var jobText = $"{jobLabelText} {string.Join(" ", squadPart, recommendation.RecommenderJob)}";
+        var jobText = $"{jobLabelText} {squadPart} {recommendation.RecommenderJob}";
         var jobLabel = new RichTextLabel
         {
             HorizontalExpand = true
@@ -256,7 +257,8 @@ public sealed class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundUserInter
             return null;
 
         var squadPart = string.IsNullOrEmpty(firstRec.RecommendedSquad) ? null : $"({firstRec.RecommendedSquad})";
-        var headerText = string.Join(" ", firstRec.RecommendedRank, squadPart, firstRec.RecommendedJob, firstRec.RecommendedName);
+        var headerText =
+            $"{firstRec.RecommendedRank} {squadPart} {firstRec.RecommendedJob} {firstRec.RecommendedName}";
         var headerLabel = new RichTextLabel
         {
             HorizontalExpand = true

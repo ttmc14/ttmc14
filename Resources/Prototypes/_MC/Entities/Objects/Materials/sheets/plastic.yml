@@ -28,7 +28,7 @@
     - RMCKitchenKnifePlasticBuild
   - type: Stack
     count: 50
-    stackType: MCPlastic
+    stackType: RMCPlastic
     baseLayer: base
     layerStates:
     - plastic
@@ -46,7 +46,7 @@
   suffix: 1
   components:
   - type: Stack
-    stackType: MCPlastic
+    stackType: RMCPlastic
     count: 1
 
 - type: entity
@@ -55,7 +55,7 @@
   suffix: 2
   components:
   - type: Stack
-    stackType: MCPlastic
+    stackType: RMCPlastic
     count: 2
 
 - type: entity
@@ -66,7 +66,7 @@
   - type: Sprite
     state: plastic
   - type: Stack
-    stackType: MCPlastic
+    stackType: RMCPlastic
     count: 5
 
 - type: entity
@@ -75,7 +75,7 @@
   suffix: 10
   components:
   - type: Stack
-    stackType: MCPlastic
+    stackType: RMCPlastic
     count: 10
 
 - type: entity
@@ -84,7 +84,7 @@
   suffix: 20
   components:
   - type: Stack
-    stackType: MCPlastic
+    stackType: RMCPlastic
     count: 20
 
 - type: entity
@@ -93,7 +93,7 @@
   suffix: 30
   components:
   - type: Stack
-    stackType: MCPlastic
+    stackType: RMCPlastic
     count: 30
 
 - type: entity
@@ -102,7 +102,7 @@
   suffix: 40
   components:
   - type: Stack
-    stackType: MCPlastic
+    stackType: RMCPlastic
     count: 40
 
 - type: entity
@@ -111,5 +111,5 @@
   suffix: 50
   components:
   - type: Stack
-    stackType: MCPlastic
+    stackType: RMCPlastic
     count: 50

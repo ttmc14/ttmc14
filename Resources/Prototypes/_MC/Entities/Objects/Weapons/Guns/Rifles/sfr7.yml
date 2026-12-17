@@ -19,13 +19,12 @@
     soundGunshot:
       path: /Audio/_MC/Weapons/Guns/Gunshots/gun_mosin.ogg
     soundEmpty:
-      path: /Audio/Weapons/Guns/Empty/sniper_empty.ogg
+      path: /Audio/_MC/Weapons/Guns/Empty/sniper_empty.ogg
   - type: MeleeWeapon
     damage:
       types:
         MCBrute: 20
   - type: RMCSelectiveFire
-    selectedMode: SemiAuto
     baseFireModes:
     - SemiAuto
     baseFireRate: 0.8

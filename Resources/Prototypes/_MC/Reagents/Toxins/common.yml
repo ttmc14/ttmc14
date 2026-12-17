@@ -51,7 +51,7 @@
   group: Toxins
   flavor: bitter
   color: "#CF3600"
-  physicalDesc: reagent-physical-desc-liquid
+  physicalDesc: mc-reagent-physical-desc-liquid
   metabolisms:
     Poison:
       metabolismRate: 0.1

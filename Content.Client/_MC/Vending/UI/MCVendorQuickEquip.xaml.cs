@@ -59,7 +59,7 @@ public sealed partial class MCVendorQuickEquip : DefaultWindow
     private Control CreateItemRow(MCLoadoutItem item)
     {
         var row = new BoxContainer { SeparationOverride = 6 };
-        _prototypes.TryIndex(item.ProtoId, out var proto, logError: false);
+        _prototypes.TryIndex(item.ProtoId, out var proto);
         var name = proto?.Name ?? Loc.GetString("mc-quick-equip-unknown", ("id", item.ProtoId.Id));
         row.AddChild(new TextureRect
         {

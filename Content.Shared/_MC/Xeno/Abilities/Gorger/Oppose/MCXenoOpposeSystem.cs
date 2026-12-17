@@ -17,7 +17,6 @@ public sealed class MCXenoOpposeSystem : MCXenoAbilitySystem<MCXenoOpposeCompone
     [Dependency] private readonly MCCameraShakeSystem _shake = null!;
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly EntityLookupSystem _lookup = null!;
-    [Dependency] private readonly IMapManager _map = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
 
     [Dependency] private readonly MCXenoOverhealSystem _overheal = null!;
@@ -36,13 +35,13 @@ public sealed class MCXenoOpposeSystem : MCXenoAbilitySystem<MCXenoOpposeCompone
 
         _audio.PlayPredicted(ent.Comp.StompSound, ent, ent);
 
-        var center = coords.ToVector2i(EntityManager, _map, _transform);
+        var center = coords.ToVector2i(EntityManager, _transform);
         foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, (ent.Comp.HealRange + 0.5f) * MathF.Sqrt(2), LookupFlags.Uncontained))
         {
             if (IsDead(mob.Owner))
                 continue;
 
-            var tile = Transform(mob).Coordinates.ToVector2i(EntityManager, _map, _transform);
+            var tile = Transform(mob).Coordinates.ToVector2i(EntityManager, _transform);
 
             var distance = Math.Max(Math.Abs(tile.X - center.X), Math.Abs(tile.Y - center.Y));
             if (distance <= ent.Comp.HealRange && IsLivingHiveMember(ent, mob.Owner))

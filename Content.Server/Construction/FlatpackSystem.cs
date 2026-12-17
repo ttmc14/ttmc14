@@ -38,7 +38,7 @@ public sealed class FlatpackSystem : SharedFlatpackSystem
         Dictionary<string, int> cost;
         if (TryComp<MachineBoardComponent>(board, out var machine))
             cost = GetFlatpackCreationCost(ent, (board, machine));
-        else if (TryComp<ComputerBoardComponent>(board, out var computer) && computer.Prototype != null)
+        else if (TryComp<ComputerBoardComponent>(board, out var computer) && computer.Prototype is not null)
             cost = GetFlatpackCreationCost(ent, null);
         else
         {
@@ -87,10 +87,11 @@ public sealed class FlatpackSystem : SharedFlatpackSystem
             cost = GetFlatpackCreationCost(ent, (board, machine));
             proto = machine.Prototype;
         }
-        else if (TryComp<ComputerBoardComponent>(board, out var computer) && computer.Prototype != null)
+        else if (TryComp<ComputerBoardComponent>(board, out var computer) &&
+            computer.Prototype is { } computerPrototype)
         {
             cost = GetFlatpackCreationCost(ent, null);
-            proto = computer.Prototype;
+            proto = computerPrototype;
         }
         else
         {

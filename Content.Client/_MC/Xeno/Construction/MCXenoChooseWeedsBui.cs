@@ -76,7 +76,7 @@ public sealed class MCXenoChooseWeedsBui : BoundUserInterface
         {
             StyleClasses = { "RadialMenuButton" },
             SetSize = new Vector2(64, 64),
-            ToolTip = data.Name,
+            ToolTip = Loc.GetString(data.Name),
         };
 
         button.OnButtonDown += _ => SendPredictedMessage(new MCXenoChooseWeedsBuiMsg(id));

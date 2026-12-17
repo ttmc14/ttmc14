@@ -6,7 +6,7 @@ using Content.Shared.Interaction;
 
 namespace Content.Shared._MC.Xeno.Structures.PheromoneTowers;
 
-public sealed class MCXenoStructurePheromoneTowerSystem : EntitySystem
+public sealed partial class MCXenoStructurePheromoneTowerSystem : EntitySystem
 {
     [Dependency] private readonly SharedAppearanceSystem _appearance = null!;
     [Dependency] private readonly SharedUserInterfaceSystem _userInterface = null!;
@@ -19,6 +19,8 @@ public sealed class MCXenoStructurePheromoneTowerSystem : EntitySystem
 
     public override void Initialize()
     {
+        base.Initialize();
+
         _xenoPheromonesObjectQuery = GetEntityQuery<XenoPheromonesObjectComponent>();
         _xenoPheromonesActiveQuery = GetEntityQuery<XenoActivePheromonesComponent>();
 
@@ -48,20 +50,34 @@ public sealed class MCXenoStructurePheromoneTowerSystem : EntitySystem
         _userInterface.TryOpenUi(entity.Owner, MCXenoStructurePheromoneTowerSelectUI.Key, args.User);
     }
 
-    private void OnMessageSelect(Entity<MCXenoStructurePheromoneTowerComponent> entity, ref MCXenoStructurePheromoneTowerSelectUIMessage args)
+    private void OnMessageSelect(
+        Entity<MCXenoStructurePheromoneTowerComponent> entity,
+        ref MCXenoStructurePheromoneTowerSelectUIMessage args)
     {
         Select(entity, args.SelectedType);
     }
 
     private void Select(Entity<MCXenoStructurePheromoneTowerComponent> entity, XenoPheromones type)
     {
-        entity.Comp.Selected = type;
+        if (entity.Comp.Selected != type)
+        {
+            entity.Comp.Selected = type;
+            DirtyField(entity.Owner, entity.Comp, nameof(MCXenoStructurePheromoneTowerComponent.Selected));
+        }
 
-        if (_xenoPheromonesObjectQuery.TryComp(entity, out var pheromonesObjectComponent))
+        if (_xenoPheromonesObjectQuery.TryComp(entity, out var pheromonesObjectComponent) &&
+            pheromonesObjectComponent.Pheromones != type)
+        {
             pheromonesObjectComponent.Pheromones = type;
+            Dirty(entity.Owner, pheromonesObjectComponent);
+        }
 
-        if (_xenoPheromonesActiveQuery.TryComp(entity, out var pheromonesActiveComponent))
+        if (_xenoPheromonesActiveQuery.TryComp(entity, out var pheromonesActiveComponent) &&
+            pheromonesActiveComponent.Pheromones != type)
+        {
             pheromonesActiveComponent.Pheromones = type;
+            Dirty(entity.Owner, pheromonesActiveComponent);
+        }
 
         _pointLight.SetColor(entity, entity.Comp.TypeColor[type]);
         _appearance.SetData(entity, MCXenoStructurePheromoneTowerLayers.Layer, type);

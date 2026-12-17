@@ -3,7 +3,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._MC.ASRS;
 
 [Prototype("MCASRSAccount")]
-public sealed class MCASRSAccountPrototype : IPrototype
+public sealed partial class MCASRSAccountPrototype : IPrototype
 {
     public static readonly ProtoId<MCASRSAccountPrototype> Default = "Default";
 

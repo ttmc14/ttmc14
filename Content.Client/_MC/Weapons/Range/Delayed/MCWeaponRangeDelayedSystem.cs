@@ -18,7 +18,6 @@ public sealed class MCWeaponRangeDelayedSystem : MCWeaponRangeDelayedSharedSyste
     [Dependency] private readonly IStateManager _state = null!;
     [Dependency] private readonly IEyeManager _eye = null!;
     [Dependency] private readonly IInputManager _inputManager = null!;
-    [Dependency] private readonly IMapManager _mapManager  = null!;
     [Dependency] private readonly IGameTiming _timing = null!;
     [Dependency] private readonly IPlayerManager _player = null!;
     [Dependency] private readonly IOverlayManager _overlay = null!;
@@ -74,7 +73,7 @@ public sealed class MCWeaponRangeDelayedSystem : MCWeaponRangeDelayedSharedSyste
         if (mousePosition.MapId == MapId.Nullspace)
             return;
 
-        var coordinates = _mapManager.TryFindGridAt(mousePosition, out var gridUid, out _)
+        var coordinates = _map.TryFindGridAt(mousePosition, out var gridUid, out _)
             ? _transform.ToCoordinates(gridUid, mousePosition)
             : _transform.ToCoordinates(_map.GetMap(mousePosition.MapId), mousePosition);
 

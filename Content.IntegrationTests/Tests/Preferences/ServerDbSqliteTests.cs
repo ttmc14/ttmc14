@@ -109,6 +109,32 @@ namespace Content.IntegrationTests.Tests.Preferences
         }
 
         [Test]
+        public async Task UpdatePlayTimesKeepsTrackersSeparateByPlayer()
+        {
+            await using var pair = await PoolManager.GetServerClient();
+            var db = GetDb(pair.Server);
+            var first = NewUserId();
+            var second = NewUserId();
+            const string tracker = "Overall";
+
+            await db.UpdatePlayTimes([
+                new PlayTimeUpdate(first, tracker, TimeSpan.FromMinutes(1)),
+                new PlayTimeUpdate(second, tracker, TimeSpan.FromMinutes(2)),
+            ]);
+            await db.UpdatePlayTimes([new PlayTimeUpdate(first, tracker, TimeSpan.FromMinutes(3))]);
+
+            var firstTimes = await db.GetPlayTimes(first.UserId, default);
+            var secondTimes = await db.GetPlayTimes(second.UserId, default);
+            Assert.Multiple(() =>
+            {
+                Assert.That(firstTimes.Single().TimeSpent, Is.EqualTo(TimeSpan.FromMinutes(3)));
+                Assert.That(secondTimes.Single().TimeSpent, Is.EqualTo(TimeSpan.FromMinutes(2)));
+            });
+
+            await pair.CleanReturnAsync();
+        }
+
+        [Test]
         public async Task TestNoPendingDatabaseChanges()
         {
             var pair = await PoolManager.GetServerClient();

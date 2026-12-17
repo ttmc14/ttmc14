@@ -13,7 +13,6 @@ namespace Content.Shared._MC.Explosion;
 /// </summary>
 public sealed class MCExplosionSourceSystem : EntitySystem
 {
-    [Dependency] private readonly IMapManager _maps = null!;
     [Dependency] private readonly SharedMapSystem _map = null!;
     [Dependency] private readonly INetManager _net = null!;
     [Dependency] private readonly MCSharedParticleSystem _particles = null!;
@@ -75,7 +74,7 @@ public sealed class MCExplosionSourceSystem : EntitySystem
             return;
         }
 
-        if (!_maps.TryFindGridAt(position, out var gridUid, out var grid))
+        if (!_map.TryFindGridAt(position, out var gridUid, out var grid))
             return;
 
         var coordinates = _transform.ToCoordinates(gridUid, position);

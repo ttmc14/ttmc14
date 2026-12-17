@@ -325,8 +325,11 @@ namespace Content.Server.Light.EntitySystems
             light.LastGhostBlink = time;
 
             ToggleBlinkingLight(uid, light, true);
-            uid.SpawnTimer(light.GhostBlinkingTime, () =>
+            Robust.Shared.Timing.Timer.Spawn(light.GhostBlinkingTime, () =>
             {
+                if (light.Deleted || TerminatingOrDeleted(uid))
+                    return;
+
                 ToggleBlinkingLight(uid, light, false);
             });
 

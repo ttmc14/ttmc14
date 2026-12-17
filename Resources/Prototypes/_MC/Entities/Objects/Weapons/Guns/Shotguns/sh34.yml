@@ -20,7 +20,7 @@
   - type: WieldableSpeedModifiers
     base: 0.769231
   - type: WieldDelay
-    delay: 0.5
+    baseDelay: 0.5
   - type: UseDelay
   - type: GunRequiresWield
   - type: RMCSelectiveFire

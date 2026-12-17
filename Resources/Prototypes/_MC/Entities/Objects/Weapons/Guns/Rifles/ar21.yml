@@ -96,7 +96,6 @@
   - type: MCAimedShoot
     aimSpeedModifier: 0.95
     aimFireModifier: 0.625
-    delay: 0.15
 
 - type: entity
   parent: MCMagazineRifle

@@ -37,12 +37,12 @@
     pocket1: MCPouchMedkitFilled
     pocket2: MCPouchGrenadeFill
   inhand:
-  - MCWeaponRifleAK1225
+  - MCWeaponRifleAR12
   storage:
     belt:
-    - MCMagazineRifleAK1225
-    - MCMagazineRifleAK1225
-    - MCMagazineRifleAK1225
-    - MCMagazineRifleAK1225
-    - MCMagazineRifleAK1225
-    - MCMagazineRifleAK1225
+    - MCMagazineRifleAR12
+    - MCMagazineRifleAR12
+    - MCMagazineRifleAR12
+    - MCMagazineRifleAR12
+    - MCMagazineRifleAR12
+    - MCMagazineRifleAR12

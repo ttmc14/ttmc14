@@ -3,8 +3,8 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.Follower.Components;
 
 [RegisterComponent]
+[NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(FollowerSystem))]
-[NetworkedComponent, AutoGenerateComponentState(RaiseAfterAutoHandleState = true)]
 public sealed partial class FollowerComponent : Component
 {
     [AutoNetworkedField, DataField("following")]

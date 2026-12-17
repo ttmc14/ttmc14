@@ -16,10 +16,6 @@
         name: Charlie
         group: Brown
         path: _MC/Clothing/Head/Armor/Modular/MarkTwo/Eod/charlie.rsi
-      Copper:
-        name: Copper
-        group: Brown
-        path: _MC/Clothing/Head/Armor/Modular/MarkTwo/Eod/copper.rsi
       Desert:
         name: Desert
         group: Brown
