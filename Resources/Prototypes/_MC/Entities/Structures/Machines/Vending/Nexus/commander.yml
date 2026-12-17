@@ -32,6 +32,12 @@
         points: 15
       - id: MCImplantSkillLeadership
         points: 20
+    - name: mc-vendor-category-jaeger-modules
+      entries:
+      - id: MCArmorModuleHelmetNightVision
+        points: 18
+      - id: MCArmorModuleHelmetWeldingSuperior
+        points: 2
     - name: mc-section-nexus-materials
       entries:
       - id: MCSheetMetal10

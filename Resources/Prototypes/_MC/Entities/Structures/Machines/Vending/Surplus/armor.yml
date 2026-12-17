@@ -76,10 +76,7 @@
       - id: MCArmorModuleHelmetBinoculars
       - id: MCArmorModuleHelmetArtemisMk1
       - id: MCArmorModuleHelmetAntenna
-      - id: MCArmorModuleHelmetArtemisMk2
       - id: MCArmorModuleHelmetMotionDetector
-      - id: MCArmorModuleHelmetNightVision
-      - id: MCArmorModuleHelmetWeldingSuperior
     - name: mc-vendor-category-jaeger-storage-modules
       entries:
       - id: MCArmorModuleStorageMedical

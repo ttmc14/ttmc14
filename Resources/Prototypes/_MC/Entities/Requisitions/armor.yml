@@ -51,4 +51,16 @@
         cost: 100
         entities:
         - MCArmorModuleHlinExplosive
+      - icon:
+          sprite: _MC/Clothing/modular.rsi
+          state: artemis_head
+        cost: 40
+        entities:
+        - MCArmorModuleHelmetArtemisMk2
+      - icon:
+          sprite: _MC/Clothing/modular.rsi
+          state: night_vision
+        cost: 300
+        entities:
+        - MCArmorModuleHelmetNightVision
 

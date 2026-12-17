@@ -84,6 +84,8 @@
         points: 2
       - id: RMCVisorWelding
         points: 2
+      - id: MCArmorModuleHelmetWeldingSuperior
+        points: 2
       - id: MCBeaconSupply
         points: 5
     - name: mc-section-nexus-engineer-power-cells

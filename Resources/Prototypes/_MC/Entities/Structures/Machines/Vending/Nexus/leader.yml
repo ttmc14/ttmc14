@@ -29,6 +29,10 @@
         points: 15
       - id: MCImplantSkillLeadership
         points: 20
+    - name: mc-vendor-category-jaeger-modules
+      entries:
+      - id: MCArmorModuleHelmetNightVision
+        points: 20
     - name: mc-section-nexus-auto-injectors
       entries:
       - id: MCAutoInjectorCombatAdv
