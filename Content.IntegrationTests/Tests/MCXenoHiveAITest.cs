@@ -1051,7 +1051,7 @@ public sealed class MCXenoHiveAITest
     }
 
     [Test]
-    public async Task DebugObserverReceivesTheFullLayoutAndCanHideIt()
+    public async Task HiveLayoutIsHiddenFromBuildersAndCanBeToggledByDebugObservers()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
@@ -1065,6 +1065,8 @@ public sealed class MCXenoHiveAITest
         var session = server.PlayerMan.GetSessionById(client.Session!.UserId);
         var previous = session.AttachedEntity;
         NetEntity observer = default;
+        EntityUid builder = default;
+        EntityUid hive = default;
         await server.WaitPost(() =>
         {
             var maps = server.System<SharedMapSystem>();
@@ -1078,13 +1080,30 @@ public sealed class MCXenoHiveAITest
 
             var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
             var uid = server.EntMan.SpawnEntity("MobObserver", origin);
-            server.PlayerMan.SetAttachedEntity(session, uid);
             observer = server.EntMan.GetNetEntity(uid);
-            var hive = server.EntMan.SpawnEntity("MCXenoHive", origin);
+            hive = server.EntMan.SpawnEntity("MCXenoHive", origin);
             var drone = server.EntMan.SpawnEntity("MCXenoDroneAI", origin);
-            server.System<MCSharedXenoHiveSystem>().SetHive(drone, hive);
+            builder = server.EntMan.SpawnEntity("MCXenoDrone", origin);
+            var hives = server.System<MCSharedXenoHiveSystem>();
+            hives.SetHive(drone, hive);
+            hives.SetHive(builder, hive);
+            server.PlayerMan.SetAttachedEntity(session, builder);
         });
 
+        var hasPendingSites = false;
+        for (var i = 0; i < 12 && !hasPendingSites; i++)
+        {
+            await pair.RunTicksSync(20);
+            await server.WaitPost(() =>
+                hasPendingSites = server.EntMan.TryGetComponent<MCHivePlanComponent>(hive, out var plan) &&
+                    plan.Pending.Count > 0);
+        }
+
+        Assert.That(hasPendingSites, Is.True);
+        await pair.RunTicksSync(1);
+        await server.WaitAssertion(() =>
+            Assert.That(server.EntMan.HasComponent<MCHiveBasePreviewComponent>(builder), Is.False));
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(session, server.EntMan.GetEntity(observer)));
         await pair.RunTicksSync(10);
         await pair.WaitClientCommand("mc_hive_plan");
         var visible = false;
@@ -1094,7 +1113,7 @@ public sealed class MCXenoHiveAITest
             await client.WaitPost(() =>
             {
                 visible = client.EntMan.TryGetComponent<MCHiveBasePreviewComponent>(client.EntMan.GetEntity(observer),
-                    out var preview) && preview.FullLayout &&
+                    out var preview) &&
                     preview.Sites.Values.Any(proto => proto.Id == "MCDoorXenoResinThick") &&
                     preview.Sites.Values.Any(proto => proto.Id == "MCWallXenoResinThick");
             });

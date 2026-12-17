@@ -60,9 +60,7 @@ public sealed class MCHiveBasePreviewOverlay : Overlay
 
             var rect = Box2.CenteredAround(position.Position, new Vector2(0.8f));
             args.WorldHandle.DrawTextureRect(_sprites.GetPrototypeIcon(prototype).Default, rect,
-                Color.White.WithAlpha(preview.FullLayout ? 0.8f : 0.45f));
-            if (!preview.FullLayout)
-                continue;
+                Color.White.WithAlpha(0.8f));
 
             var color = prototype.Id switch
             {

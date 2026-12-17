@@ -1,13 +1,12 @@
 using Content.Server.Administration.Managers;
 using Content.Shared._MC.Xeno.Hive.Planning;
-using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared.Administration;
 using Prometheus;
 using Robust.Shared.Map;
-using Robust.Shared.Timing;
-using Stopwatch = System.Diagnostics.Stopwatch;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Content.Server._MC.Xeno.Hive.Planning;
 
@@ -16,7 +15,6 @@ public readonly record struct MCHiveSurveyedEvent(IReadOnlySet<(EntityUid Hive, 
 
 public sealed class MCHivePreviewSystem : EntitySystem
 {
-    [Dependency] private readonly MCSharedXenoHiveSystem _hives = null!;
     [Dependency] private readonly MCHiveBasePreviewSystem _preview = null!;
     [Dependency] private readonly MCHivePlanningSystem _planning = null!;
     [Dependency] private readonly IAdminManager _admins = null!;
@@ -25,8 +23,7 @@ public sealed class MCHivePreviewSystem : EntitySystem
     private static readonly Histogram PreviewTime = Metrics.CreateHistogram(
         "mc_hive_ai_preview_seconds", "Simulation time spent refreshing hive observers.");
     private readonly HashSet<ICommonSession> _debuggers = [];
-    private readonly Dictionary<(EntityUid? Hive, EntityUid? Grid, MapId Map, bool Debug),
-        Dictionary<NetCoordinates, EntProtoId>> _previews = [];
+    private readonly Dictionary<MapId, Dictionary<NetCoordinates, EntProtoId>> _previews = [];
     private readonly Dictionary<(EntityUid Hive, EntityUid Grid), MapId> _bases = [];
     private TimeSpan _refreshAt;
     private bool _hasMarkers;
@@ -81,7 +78,7 @@ public sealed class MCHivePreviewSystem : EntitySystem
     /// <inheritdoc/>
     public override void Update(float frameTime)
     {
-        if (_refreshAt > _timing.CurTime || _bases.Count == 0 && !_hasMarkers)
+        if (_refreshAt > _timing.CurTime || !_hasMarkers && (_bases.Count == 0 || _debuggers.Count == 0))
             return;
 
         _refreshAt = _timing.CurTime + TimeSpan.FromSeconds(1);
@@ -112,31 +109,25 @@ public sealed class MCHivePreviewSystem : EntitySystem
         var players = EntityQueryEnumerator<ActorComponent>();
         while (players.MoveNext(out var uid, out var actor))
         {
-            var observer = Transform(uid);
-            var debug = _debuggers.Contains(actor.PlayerSession) &&
-                _admins.HasAdminFlag(actor.PlayerSession, AdminFlags.Debug);
-            var ownHive = _hives.GetHive(uid)?.Owner;
-            if (_bases.Count == 0 || !debug &&
-                (ownHive is not { } hiveId || observer.GridUid is not { } gridId ||
-                 !_bases.ContainsKey((hiveId, gridId))))
+            if (!_debuggers.Contains(actor.PlayerSession) ||
+                !_admins.HasAdminFlag(actor.PlayerSession, AdminFlags.Debug))
             {
                 RemComp<MCHiveBasePreviewComponent>(uid);
                 continue;
             }
 
-            var key = (debug ? null : ownHive, debug ? null : observer.GridUid, observer.MapID, debug);
-            if (!_previews.TryGetValue(key, out var sites))
+            var map = Transform(uid).MapID;
+            if (!_previews.TryGetValue(map, out var sites))
             {
                 sites = [];
-                foreach (var (hive, grid) in _bases.Keys)
+                foreach (var ((hive, grid), baseMap) in _bases)
                 {
-                    if (!debug && (ownHive != hive || observer.GridUid != grid) ||
-                        !TryComp(grid, out TransformComponent? transform) || observer.MapID != transform.MapID ||
+                    if (map != baseMap ||
                         !TryComp<MCHivePlanComponent>(hive, out var plan))
                         continue;
 
                     var strategy = _planning.GetStrategy(hive);
-                    foreach (var (site, order) in debug ? plan.Sites : plan.Pending)
+                    foreach (var (site, order) in plan.Sites)
                     {
                         if (site.EntityId != grid)
                             continue;
@@ -154,7 +145,7 @@ public sealed class MCHivePreviewSystem : EntitySystem
 
                 if (sites.Count > 0)
                 {
-                    _previews.Add(key, sites);
+                    _previews.Add(map, sites);
                 }
             }
 
@@ -162,9 +153,9 @@ public sealed class MCHivePreviewSystem : EntitySystem
             {
                 _hasMarkers = true;
                 if (!TryComp<MCHiveBasePreviewComponent>(uid, out var current) ||
-                    !ReferenceEquals(sites, current.Sites) || current.FullLayout != debug)
+                    !ReferenceEquals(sites, current.Sites))
                 {
-                    _preview.SetSites(uid, sites, debug);
+                    _preview.SetSites(uid, sites);
                 }
                 continue;
             }
