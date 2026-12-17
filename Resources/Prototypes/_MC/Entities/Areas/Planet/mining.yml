@@ -20,6 +20,7 @@
   id: MCAreaMiningCave
   abstract: true
   components:
+  - type: MCCaveRadioInterference
   - type: MCBlockAntennaSignal
   - type: Area
     weatherEnabled: false

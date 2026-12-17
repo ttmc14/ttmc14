@@ -9,6 +9,8 @@ using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.Actions;
 using Content.Shared.Camera;
 using Content.Shared.Movement.Systems;
+using Robust.Shared.Containers;
+using Robust.Shared.Network;
 
 namespace Content.Shared._MC.Armor.Modules.Features.Binocular;
 
@@ -18,6 +20,8 @@ public sealed class MCModuleBinocularSystem : EntitySystem
     [Dependency] private readonly SharedContentEyeSystem _contentEye = null!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = null!;
     [Dependency] private readonly MCArmorModuleRelaySystem _mcArmorModuleRelay = null!;
+    [Dependency] private readonly MCArmorModuleSharedSystem _armor = null!;
+    [Dependency] private readonly INetManager _net = null!;
 
     public override void Initialize()
     {
@@ -27,7 +31,8 @@ public sealed class MCModuleBinocularSystem : EntitySystem
 
         SubscribeLocalEvent<MCModuleBinocularComponent, MCArmorModuleRelayedEvent<GetItemActionsEvent>>(OnGetAction);
         SubscribeLocalEvent<MCModuleBinocularComponent, MCArmorModuleRelayedEvent<MCModuleBinocularActionEvent>>(OnAction);
-        SubscribeLocalEvent<MCModuleBinocularComponent, MCArmorModuleDetachedEvent>(OnDeattached);
+        SubscribeLocalEvent<MCModuleBinocularComponent, MCArmorModuleUserChangedEvent>(OnUserChanged);
+        SubscribeLocalEvent<MCModuleBinocularComponent, EntGotRemovedFromContainerMessage>(OnContainerRemoved);
 
         SubscribeLocalEvent<MCModuleBinocularActiveComponent, MapInitEvent>(OnActiveInit);
         SubscribeLocalEvent<MCModuleBinocularActiveComponent, ComponentRemove>(OnActiveRemove);
@@ -38,6 +43,9 @@ public sealed class MCModuleBinocularSystem : EntitySystem
 
     private void OnGetAction(Entity<MCModuleBinocularComponent> entity, ref MCArmorModuleRelayedEvent<GetItemActionsEvent> args)
     {
+        if (_net.IsClient)
+            return;
+
         _mcArmorModuleRelay.AddModuleAction(args.Args, ref entity.Comp.ActionUid, entity.Comp.ActionId);
         Dirty(entity);
     }
@@ -45,19 +53,19 @@ public sealed class MCModuleBinocularSystem : EntitySystem
     private void OnAction(Entity<MCModuleBinocularComponent> entity, ref MCArmorModuleRelayedEvent<MCModuleBinocularActionEvent> relayedArgs)
     {
         var args = relayedArgs.Args;
-        if (args.Handled)
+        if (_net.IsClient || args.Handled || entity.Comp.ActionUid != args.Action.Owner ||
+            _armor.GetUser(entity) != args.Performer)
             return;
 
         args.Handled = true;
-
-        if (GetUser(entity) is not { } user)
-            return;
+        var user = args.Performer;
 
         if (RemCompDeferred<MCModuleBinocularActiveComponent>(user))
             return;
 
         var agilityComponent = new MCModuleBinocularActiveComponent
         {
+            Module = entity,
             Zoom = entity.Comp.Zoom,
             Offset = Transform(user).LocalRotation.GetCardinalDir().ToVec() * entity.Comp.OffsetLength,
             CanMove = entity.Comp.CanMove,
@@ -67,12 +75,31 @@ public sealed class MCModuleBinocularSystem : EntitySystem
         Dirty(user, agilityComponent);
     }
 
-    private void OnDeattached(Entity<MCModuleBinocularComponent> entity, ref MCArmorModuleDetachedEvent args)
+    private void OnUserChanged(
+        Entity<MCModuleBinocularComponent> entity,
+        ref MCArmorModuleUserChangedEvent args)
     {
-        if (args.User is not { } user)
+        if (_net.IsClient || args.OldUser == args.NewUser)
             return;
 
-        RemCompDeferred<MCModuleBinocularActiveComponent>(user);
+        ClearZoom(entity, args.OldUser);
+    }
+
+    private void OnContainerRemoved(
+        Entity<MCModuleBinocularComponent> entity,
+        ref EntGotRemovedFromContainerMessage args)
+    {
+        if (_net.IsClient || !TryComp<MCArmorModularClothingComponent>(args.Container.Owner, out var armor) ||
+            armor.ContainerId != args.Container.ID)
+            return;
+
+        ClearZoom(entity, armor.CurrentUser);
+    }
+
+    private void ClearZoom(EntityUid module, EntityUid? wearer)
+    {
+        if (TryComp<MCModuleBinocularActiveComponent>(wearer, out var active) && active.Module == module)
+            RemCompDeferred<MCModuleBinocularActiveComponent>(wearer.Value);
     }
 
     private void OnActiveInit(Entity<MCModuleBinocularActiveComponent> entity, ref MapInitEvent args)
@@ -123,7 +150,4 @@ public sealed class MCModuleBinocularSystem : EntitySystem
         foreach (var action in _rmcActions.GetActionsWithEvent<MCModuleBinocularActionEvent>(entity))
             _actions.SetToggled((action, action), value);
     }
-
-    private EntityUid? GetUser(EntityUid uid) =>
-        !TryComp<MCArmorModularClothingComponent>(Transform(uid).ParentUid, out var containerComponent) ? null : containerComponent.CurrentUser;
 }

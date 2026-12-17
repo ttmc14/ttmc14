@@ -61,6 +61,7 @@
   id: MCAreaOutpostOrionCaves
   abstract: true
   components:
+  - type: MCCaveRadioInterference
   - type: MCBlockAntennaSignal
   - type: Area
     CAS: false

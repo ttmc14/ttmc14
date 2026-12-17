@@ -1,8 +1,10 @@
 ﻿using Content.Server.Administration.Logs;
+using Content.Server._MC.Armor.Modules;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.Radio;
 using Content.Server.Radio.Components;
+using Content.Shared._MC.Areas;
 using Content.Shared._MC.Chat;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Squads;
@@ -33,6 +35,8 @@ public sealed class MCRadioSystem : MCSharedRadioSystem
 
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly MCAreasSystem _areas = null!;
+    [Dependency] private readonly MCModuleAntennaSystem _antenna = null!;
 
     private readonly HashSet<string> _messages = new();
     private readonly SoundSpecifier _radioSound = new SoundPathSpecifier("/Audio/_RMC14/Effects/radiostatic.ogg")
@@ -72,8 +76,21 @@ public sealed class MCRadioSystem : MCSharedRadioSystem
         bool escapeMarkup = true)
     {
         // TODO if radios ever garble / modify messages, feedback-prevention needs to be handled better than this.
+        if (_messages.Contains(message))
+            return;
+
+        var interference = GetCaveInterference(radioSource, messageSource);
+        if (interference >= 2)
+            return;
+
+        var originalMessage = message;
+        if (interference == 1)
+            message = AddCaveStatic(message);
+
         if (!_messages.Add(message))
             return;
+
+        _messages.Add(originalMessage);
 
         var evt = new TransformSpeakerNameEvent(messageSource, MetaData(messageSource).EntityName);
         RaiseLocalEvent(messageSource, evt);
@@ -154,6 +171,9 @@ public sealed class MCRadioSystem : MCSharedRadioSystem
             if (!channel.LongRange && transform.MapID != sourceMapId && !radio.GlobalReceive)
                 continue;
 
+            if (GetCaveInterference(receiver, transform.ParentUid) >= 2)
+                continue;
+
             // check if message can be sent to specific receiver
             var attemptEv = new RadioReceiveAttemptEvent(channel, radioSource, receiver);
             RaiseLocalEvent(ref attemptEv);
@@ -174,11 +194,41 @@ public sealed class MCRadioSystem : MCSharedRadioSystem
         }
 
         if (name != Name(messageSource))
-            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName}: {message}");
+            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName}: {originalMessage}");
         else
-            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName}: {message}");
+            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName}: {originalMessage}");
 
         _replayRecording.RecordServerMessage(chat);
         _messages.Remove(message);
+        _messages.Remove(originalMessage);
+    }
+
+    private int GetCaveInterference(EntityUid radio, EntityUid user)
+    {
+        if (!HasComp<RMCHeadsetComponent>(radio))
+            return 0;
+
+        var level = _areas.GetRadioInterference(radio);
+        if (level == 0)
+            return 0;
+
+        if (TryComp<WearingHeadsetComponent>(user, out var headset) &&
+            headset.Headset == radio && _antenna.HasWornAntenna(user))
+            return level - 1;
+
+        return level;
+    }
+
+    private string AddCaveStatic(string message)
+    {
+        var characters = message.ToCharArray();
+        var chance = _random.NextFloat(0.2f, 0.4f);
+        for (var index = 0; index < characters.Length; index++)
+        {
+            if (char.IsLetterOrDigit(characters[index]) && _random.Prob(chance))
+                characters[index] = '·';
+        }
+
+        return new string(characters);
     }
 }

@@ -2,7 +2,7 @@
   parent: MCArmorModule
   id: MCArmorModuleMark1Mimir
   name: mimir Mk.1 environmental resistance system
-  description: Designed for mounting on modular armor. This older model provides minor resistance to acid, biological, and radiological attacks. Pairing this with a Mimir helmet module and mask will make the user impervious to xeno gas clouds. Will impact mobility.
+  description: Provides protection against acid and biological damage. A matching helmet module and gas mask reduce exposure to airborne toxins.
   components:
   - type: Tag
     tags:
@@ -14,6 +14,9 @@
     visuals:
       sprite: _MC/Clothing/modular.rsi
       state: mod_biohazard_a
+    components:
+    - type: MCMimirSeal
+      leakage: 0.25
   - type: MCArmor
     soft:
       bio: 20
@@ -35,6 +38,9 @@
     visuals:
       sprite: _MC/Clothing/modular.rsi
       state: mimir_head_a
+    components:
+    - type: MCMimirSeal
+      leakage: 0.25
   - type: MCArmor
     soft:
       bio: 15
@@ -44,7 +50,7 @@
   parent: MCArmorModule
   id: MCArmorModuleMark2Mimir
   name: mimir Mk.2 environmental resistance system
-  description: Designed for mounting on modular armor. This newer model provides great resistance to acid, biological, and radiological attacks. Pairing this with a Mimir helmet module and mask will make the user impervious to xeno gas clouds. Will impact mobility.
+  description: Provides protection against acid and biological damage. A Mk.2 helmet module and a gas mask complete the seal against airborne toxins.
   components:
   - type: Tag
     tags:
@@ -56,6 +62,9 @@
     visuals:
       sprite: _MC/Clothing/modular.rsi
       state: mod_biohazard_a
+    components:
+    - type: MCMimirSeal
+      leakage: 0
   - type: MCArmor
     soft:
       bio: 40
@@ -77,6 +86,9 @@
     visuals:
       sprite: _MC/Clothing/modular.rsi
       state: mimir_head_a
+    components:
+    - type: MCMimirSeal
+      leakage: 0
   - type: MCArmor
     soft:
       bio: 30

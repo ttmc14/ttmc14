@@ -200,6 +200,7 @@
   id: MCAreaTampleWesternCave
   name: Western cave
   components:
+  - type: MCCaveRadioInterference
   - type: Sprite
     state: cave
   - type: Area
@@ -211,6 +212,7 @@
   id: MCAreaTempleEasternCave
   name: Eastern caves
   components:
+  - type: MCCaveRadioInterference
   - type: Sprite
     state: cave
   - type: Area

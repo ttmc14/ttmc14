@@ -30,8 +30,8 @@
     slots:
     - id: main
       whitelist:
-        tags: []
-        # TODO
+        tags:
+        - MCArmorModuleEqualizer
     - id: storage
       whitelist:
         tags:

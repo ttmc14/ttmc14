@@ -81,6 +81,25 @@ public sealed class MCModuleAntennaSystem : EntitySystem
             slot.Owner == helmet && slot.ID == armor.ContainerId;
     }
 
+    /// <summary>
+    /// Returns whether an installed HM-9 can reduce interference for this wearer.
+    /// </summary>
+    public bool HasWornAntenna(EntityUid wearer)
+    {
+        if (!_inventory.TryGetSlotEntity(wearer, "head", out var helmet) ||
+            !TryComp<MCArmorModularClothingComponent>(helmet, out var armor) ||
+            !_containers.TryGetContainer(helmet.Value, armor.ContainerId, out var modules))
+            return false;
+
+        foreach (var module in modules.ContainedEntities)
+        {
+            if (HasComp<MCModuleAntennaComponent>(module))
+                return true;
+        }
+
+        return false;
+    }
+
     private void RefreshAction(Entity<MCModuleAntennaComponent> ent, EntityUid? wearer)
     {
         if (wearer is { } candidate && !IsWorn(ent, candidate))

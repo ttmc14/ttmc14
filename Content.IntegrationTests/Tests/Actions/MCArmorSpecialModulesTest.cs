@@ -5,9 +5,12 @@ using Content.Client._MC.Armor.Modules.Loki;
 using Content.Client.Overlays;
 using Content.Shared._MC.Armor.Modules.Core;
 using Content.Shared._MC.Armor.Modules.Core.Components;
+using Content.Shared._MC.Armor.Modules.Features.Binocular.Components;
 using Content.Shared._MC.Armor.Modules.Features.Loki;
 using Content.Shared._MC.Armor.Modules.Features.Thor;
 using Content.Shared._MC.Mob.Stamina;
+using Content.Shared._RMC14.MotionDetector;
+using Content.Shared._RMC14.NightVision;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Body.Components;
@@ -336,18 +339,68 @@ public sealed class MCArmorSpecialModulesTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task HelmetModulesReleaseTheirEffectsWhenUnequipped()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var actions = server.System<SharedActionsSystem>();
+        var inventory = server.System<InventorySystem>();
+        var modules = server.System<MCArmorModuleSharedSystem>();
+        var detectors = server.System<MotionDetectorSystem>();
+        var map = await pair.CreateTestMap();
+        const string helmet = "MCArmorHelmetModularJaegerInfantry";
+        EntityUid freyrWearer = default;
+        EntityUid nightVisionWearer = default;
+        EntityUid sensorHelmet = default;
+
+        await server.WaitAssertion(() =>
+        {
+            (freyrWearer, _, _) = EquipModule(entities, inventory, modules, map.GridCoords,
+                "MCArmorModuleHelmetArtemisMk2", helmet, "head");
+            PerformAction(entities, actions, freyrWearer, "MCActionModuleToggleBinocular");
+            Assert.That(entities.HasComponent<MCModuleBinocularActiveComponent>(freyrWearer), Is.True);
+            Assert.That(inventory.TryUnequip(freyrWearer, "head", force: true), Is.True);
+
+            (nightVisionWearer, _, _) = EquipModule(entities, inventory, modules, map.GridCoords,
+                "MCArmorModuleHelmetNightVision", helmet, "head");
+            PerformAction(entities, actions, nightVisionWearer, "CMActionToggleScoutVision");
+            Assert.That(entities.HasComponent<NightVisionComponent>(nightVisionWearer), Is.True);
+            Assert.That(inventory.TryUnequip(nightVisionWearer, "head", force: true), Is.True);
+
+            var (sensorWearer, armor, _) = EquipModule(entities, inventory, modules, map.GridCoords,
+                "MCArmorModuleHelmetMotionDetector", helmet, "head");
+            sensorHelmet = armor;
+            PerformAction(entities, actions, sensorWearer, "RMCActionToggleMotionDetector");
+            Assert.That(detectors.IsEnabled(sensorHelmet), Is.True);
+            Assert.That(inventory.TryUnequip(sensorWearer, "head", force: true), Is.True);
+        });
+
+        await server.WaitRunTicks(1);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.HasComponent<MCModuleBinocularActiveComponent>(freyrWearer), Is.False);
+            Assert.That(entities.HasComponent<NightVisionComponent>(nightVisionWearer), Is.False);
+            Assert.That(detectors.IsEnabled(sensorHelmet), Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     private static (EntityUid Wearer, EntityUid Armor, EntityUid Module) EquipModule(
         IEntityManager entities,
         InventorySystem inventory,
         MCArmorModuleSharedSystem modules,
         EntityCoordinates position,
         EntProtoId prototype,
-        string armorPrototype = "MCArmorModularJaegerInfantry")
+        string armorPrototype = "MCArmorModularJaegerInfantry",
+        string slot = "outerClothing")
     {
         var wearer = entities.SpawnEntity("MCMobHuman", position);
         var armor = entities.SpawnEntity(armorPrototype, position);
         var module = entities.SpawnEntity(prototype, position);
-        Assert.That(inventory.TryEquip(wearer, armor, "outerClothing", force: true), Is.True);
+        Assert.That(inventory.TryEquip(wearer, armor, slot, force: true), Is.True);
         Assert.That(modules.TryAttachModuleToAnySlot(
             (armor, entities.GetComponent<MCArmorModularClothingComponent>(armor)),
             (module, entities.GetComponent<MCArmorModuleComponent>(module)),

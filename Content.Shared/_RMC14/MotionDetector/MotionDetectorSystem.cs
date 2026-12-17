@@ -10,6 +10,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Popups;
 using Content.Shared.Storage;
@@ -65,6 +66,7 @@ public sealed class MotionDetectorSystem : EntitySystem
         SubscribeLocalEvent<MotionDetectorComponent, ActivateInWorldEvent>(OnActivateInWorld);
 
         SubscribeLocalEvent<ToggleableMotionDetectorComponent, GetItemActionsEvent>(OnGetItemActions);
+        SubscribeLocalEvent<ToggleableMotionDetectorComponent, GotUnequippedEvent>(OnToggleableUnequipped);
         SubscribeLocalEvent<ToggleableMotionDetectorComponent, ToggleableMotionDetectorActionEvent>(OnToggleAction);
         SubscribeLocalEvent<ToggleableMotionDetectorComponent, GunGetBatteryDrainEvent>(OnGetBatteryDrain);
         SubscribeLocalEvent<ToggleableMotionDetectorComponent, GunUnpoweredEvent>(OnGunUnpowered);
@@ -210,6 +212,20 @@ public sealed class MotionDetectorSystem : EntitySystem
     {
         if (_motionDetector.IsEnabled(ent.Owner))
             args.Drain += ent.Comp.BatteryDrain;
+    }
+
+    private void OnToggleableUnequipped(
+        Entity<ToggleableMotionDetectorComponent> ent,
+        ref GotUnequippedEvent args)
+    {
+        if (ent.Comp.Slots == SlotFlags.All || (args.SlotFlags & ent.Comp.Slots) == 0 ||
+            !TryComp<MotionDetectorComponent>(ent, out var detector) ||
+            detector.LastUser != args.Equipee)
+            return;
+
+        detector.LastUser = null;
+        Disable((ent, detector));
+        Dirty(ent.Owner, detector);
     }
 
     private void OnGunUnpowered(Entity<ToggleableMotionDetectorComponent> ent, ref GunUnpoweredEvent args)

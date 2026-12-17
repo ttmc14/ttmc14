@@ -50,6 +50,7 @@
   id: MCAreaCave
   name: South Western cave
   components:
+  - type: MCCaveRadioInterference
   - type: Sprite
     state: cave
   - type: Area
@@ -60,6 +61,7 @@
   id: MCAreaCaveSouth
   name: South Cave
   components:
+  - type: MCCaveRadioInterference
   - type: Sprite
     state: cave
   - type: Area
@@ -142,6 +144,7 @@
   id: MCAreaWesternCave
   name: Western cave
   components:
+  - type: MCCaveRadioInterference
   - type: Sprite
     state: cave
   - type: Area

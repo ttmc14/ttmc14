@@ -57,6 +57,7 @@
   parent: MCAreaIceColony
   id: MCAreaIceColonyCaves
   components:
+  - type: MCCaveRadioInterference
   - type: Area
     CAS: true
     fulton: false

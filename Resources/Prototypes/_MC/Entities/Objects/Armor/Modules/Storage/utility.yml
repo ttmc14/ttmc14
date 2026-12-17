@@ -1,0 +1,79 @@
+- type: entity
+  parent: MCArmorModuleStorage
+  id: MCArmorModuleStorageMagazine
+  name: magazine storage module
+  description: Holds magazines, grenades, flares and small combat supplies.
+  components:
+  - type: Sprite
+    state: mod_mag_bag
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,7,1
+    whitelist:
+      tags:
+      - MCMagazine
+      - MCMagazineHandful
+      - Flare
+      - MCGrenade
+      components:
+      - Food
+  - type: FixedItemSizeStorage
+  - type: ClothingSpeedModifier
+    walkModifier: 0.97
+    sprintModifier: 0.97
+  - type: MCArmorModule
+    visuals:
+      sprite: _MC/Clothing/modular.rsi
+      state: mod_mag_bag_a
+    components:
+    - type: Storage
+      maxItemSize: Normal
+      grid:
+      - 0,0,7,1
+      whitelist:
+        tags:
+        - MCMagazine
+        - MCMagazineHandful
+        - Flare
+        - MCGrenade
+        components:
+        - Food
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: StoreAfterFailedInteract
+
+- type: entity
+  parent: MCArmorModuleStorage
+  id: MCArmorModuleStorageIntegrated
+  name: IS Pattern storage module
+  description: An expanded storage module that slows the wearer down.
+  components:
+  - type: Sprite
+    state: mod_is_bag
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,9,3
+  - type: FixedItemSizeStorage
+  - type: StorageOpenDoAfter
+    duration: 1.5
+  - type: ClothingSpeedModifier
+    walkModifier: 0.93
+    sprintModifier: 0.93
+  - type: MCArmorModule
+    visuals:
+      sprite: _MC/Clothing/modular.rsi
+      state: mod_is_bag_a
+    components:
+    - type: Storage
+      maxItemSize: Normal
+      grid:
+      - 0,0,9,3
+    - type: FixedItemSizeStorage
+    - type: StorageOpenDoAfter
+      duration: 1.5
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: StoreAfterFailedInteract

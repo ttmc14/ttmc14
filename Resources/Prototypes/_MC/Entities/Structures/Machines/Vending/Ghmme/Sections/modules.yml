@@ -36,6 +36,8 @@
       - id: MCArmorModuleStorageGeneral
       - id: MCArmorModuleStorageEngineering
       - id: MCArmorModuleStorageGrenade
+      - id: MCArmorModuleStorageMagazine
+      - id: MCArmorModuleStorageIntegrated
 
 - type: entity
   id: MCVendingSectionsArmorModulesHelmet
@@ -50,4 +52,5 @@
       - id: MCArmorModuleHelmetWelding
       - id: MCArmorModuleHelmetBinoculars
       - id: MCArmorModuleHelmetAntenna
-      #- id: MCArmorModuleHelmetArtemisMk1
+      - id: MCArmorModuleHelmetArtemisMk1
+      - id: MCArmorModuleHelmetMotionDetector

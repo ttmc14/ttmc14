@@ -1,3 +1,4 @@
+using Content.Shared._MC.Armor.Modules.Features.Freyr;
 using Content.Shared._RMC14.BlurredVision;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -30,6 +31,10 @@ public sealed class RMCBlurOverlay : Overlay
             return false;
 
         if (!_entityManager.HasComponent<RMCBlindedComponent>(_playerManager.LocalEntity))
+            return false;
+
+        if (_playerManager.LocalEntity is { } wearer &&
+            _entityManager.System<MCFreyrVisorSystem>().IsProtected(wearer))
             return false;
 
         return args.Viewport.Eye == eyeComp.Eye;

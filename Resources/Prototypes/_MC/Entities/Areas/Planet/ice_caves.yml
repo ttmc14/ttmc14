@@ -43,6 +43,8 @@
   parent: MCAreaIceCaves
   id: MCAreaIceCavesUnderground
   components:
+  - type: MCCaveRadioInterference
+    level: 2
   - type: Area
     CAS: false
     fulton: false
