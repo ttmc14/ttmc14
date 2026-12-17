@@ -131,7 +131,7 @@ public sealed partial class GuideWeaponEmbed : BoxContainer, IDocumentTag, ISear
         {
             AddStatRow(StatsRowsContainer, "Скорострельность (секунда)", $"{selectiveFire.BaseFireRate} выстр./сек");
             AddStatRow(StatsRowsContainer, "Скорострельность (минута)", $"{selectiveFire.BaseFireRate * 60} выстр./мин");
-            AddStatRow(StatsRowsContainer, "Режимы огня", string.Join(", ", selectiveFire.BaseFireModes));
+            AddStatRow(StatsRowsContainer, "Режимы огня", $"{selectiveFire.BaseFireModes}");
             //AddStatRow(StatsRowsContainer, "Бронепробитие оружия", $"{selectiveFire.ArmorPenetration}");
             AddStatRow(StatsRowsContainer, "Отдача · в упоре", $"{selectiveFire.RecoilWielded}");
             AddStatRow(StatsRowsContainer, "Отдача · с рук", $"{selectiveFire.RecoilUnwielded}");

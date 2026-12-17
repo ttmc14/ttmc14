@@ -63873,18 +63873,24 @@ entities:
   entities:
   - uid: 7226
     components:
+    - type: PointLight
+      offset: "0,-0.51"
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -20.5,15.5
       parent: 1
   - uid: 8168
     components:
+    - type: PointLight
+      offset: "0,-0.51"
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -17.5,15.5
       parent: 1
   - uid: 8169
     components:
+    - type: PointLight
+      offset: "0,-0.51"
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -15.5,15.5

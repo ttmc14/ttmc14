@@ -40693,6 +40693,8 @@ entities:
       parent: 1
   - uid: 707
     components:
+    - type: PointLight
+      offset: "0,-0.51"
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 157.5,-122.5

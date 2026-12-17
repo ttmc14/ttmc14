@@ -36,7 +36,8 @@
     energy: 0.8
     radius: 10
     softness: 1
-    offset: "0, -0.5"
+    # Keep the light inside the room. A source on the wall boundary is occluded.
+    offset: "0, -0.49"
   - type: Damageable
     damageContainer: Inorganic
     damageModifierSet: Metallic
@@ -319,7 +320,6 @@
     enabled: false
   - type: PointLight
     enabled: false
-    offset: "0, -0.5"
   - type: ContainerContainer
     containers:
       light_bulb: !type:ContainerSlot

@@ -22,8 +22,9 @@ public sealed class MCTimedDespawnDisappearanceVisualsSystem : EntitySystem
 
         _updateAccumulator -= UpdateInterval;
 
-        var query = EntityQueryEnumerator<SpriteComponent, TimedDespawnComponent, MCTimedDespawnDisappearanceVisualsComponent>();
-        while (query.MoveNext(out var uid, out var sprite, out var despawn, out var visuals))
+        var query = EntityQueryEnumerator<MCTimedDespawnDisappearanceVisualsComponent, TimedDespawnComponent,
+            SpriteComponent>();
+        while (query.MoveNext(out var uid, out var visuals, out var despawn, out var sprite))
         {
             if (visuals.Lifetime <= 0f)
                 continue;
