@@ -21,6 +21,30 @@
         MCBurn: 3.5
 
 - type: entity
+  parent: MCStatusEffectMicrowaved
+  id: MCStatusEffectValiMicrowaved
+  components:
+  - type: StatusEffect
+    alert: MCValiMicrowaved
+  - type: MCMicrowaved
+    tickDelay: 1
+    stacks: 3
+    stacksPerApplication: 3
+    delayFirstTick: true
+    maxStacks: 5
+    humanDamageMultiplier: 0.5
+    damage:
+      types:
+        MCBurn: 4
+
+- type: entity
+  parent: MCStatusEffectMob
+  id: MCStatusEffectValiTramadol
+  components:
+  - type: MCStatusMovementDelay
+    delay: 2
+
+- type: entity
   parent: MCStatusEffectMob
   id: MCStatusEffectStagger
   name: stagger

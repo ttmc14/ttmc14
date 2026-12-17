@@ -6,6 +6,7 @@
   - type: Tag
     tags: [ MCMeleeWeaponVali ]
   - type: Appearance
+  - type: UniqueAction
   - type: Sprite
     layers:
     - state: icon
@@ -26,7 +27,7 @@
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
   - type: MCWeaponVali
-    reagentCapacity: 45
+    reagentCapacity: 30
     reagentDefaultIcon:
       sprite: _MC/Interface/Actions/Weapons/vali.rsi
       state: empty_backgrounded
@@ -40,7 +41,8 @@
         - !type:MCWeaponReagentDamageMultipliedEffect
           multiplier: 0.6
         - !type:MCWeaponReagentAdjustBruteLossUserEffect
-          amount: -10
+          amount: -5
+          staminaRecovery: 30
       # Kelotane
       MCKelotane:
         icon:
@@ -49,6 +51,7 @@
         effects:
         - !type:MCWeaponReagentDamageMultipliedEffect
           multiplier: 0.6
+          damageType: MCBurn
         - !type:MCWeaponReagentFireEffect
           intensity: 30
           duration: 5
@@ -60,8 +63,6 @@
         effects:
         - !type:MCWeaponReagentDamageMultipliedEffect
           multiplier: 0.6
-        - !type:MCWeaponReagentSunderEffect
-          amount: -7.5
         - !type:MCWeaponReagentStatusEffect
           statusEffects:
           - effectId: MCStatusEffectShatter
@@ -74,10 +75,12 @@
         effects:
         - !type:MCWeaponReagentDamageMultipliedEffect
           multiplier: 0.6
-        - !type:MCWeaponReagentSlowdownEffect
-          slowdownDuration: 1.5
-      # Dexalin
-      MCDexalin:
+        - !type:MCWeaponReagentStatusEffect
+          statusEffects:
+          - effectId: MCStatusEffectValiTramadol
+            duration: 1
+      # Inaprovaline
+      MCInaprovaline:
         icon:
           sprite: _MC/Interface/Actions/Weapons/vali.rsi
           state: dexalin_backgrounded
@@ -87,6 +90,19 @@
         - !type:MCWeaponReagentPlasmaEffect
           amount: 25
           multiplier: 0.2
+      # Dylovene
+      MCDylovene:
+        icon:
+          sprite: _MC/Interface/Alerts/status_effects.rsi
+          state: microwaved
+        effects:
+        - !type:MCWeaponReagentDamageMultipliedEffect
+          multiplier: 0.6
+          damageType: MCBurn
+        - !type:MCWeaponReagentStatusEffect
+          statusEffects:
+          - effectId: MCStatusEffectValiMicrowaved
+            duration: 5
   - type: UserInterface
     interfaces:
       enum.MCWeaponValiSelectReagentUi.Key:

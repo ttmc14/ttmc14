@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Atmos;
+﻿using Content.Shared._MC.Flammable;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 
@@ -12,10 +12,9 @@ public sealed partial class MCWeaponReagentFireEffect : MCWeaponReagentEffect
     [DataField]
     public int Duration = 5;
 
+    /// <inheritdoc />
     public override void Apply(EntityUid target, EntityUid user, FixedPoint2 damageAmount, DamageSpecifier damageSpecifier, EntityManager entityManager)
     {
-        var fire = entityManager.System<SharedRMCFlammableSystem>();
-        fire.Ignite(target, Intensity, Duration, null);
+        entityManager.System<MCSharedFlammableSystem>().AdjustFireStacks(target, Intensity, Duration, Duration, ignite: true);
     }
 }
-

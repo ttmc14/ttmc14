@@ -1,10 +1,11 @@
 using Content.Client._MC.UI.Controls;
 using Content.Client.Actions;
 using Content.Shared._MC.Armor.Modules.Features.Vali.Events;
+using Content.Shared._MC.Weapon.Vali;
 using Content.Shared._MC.Weapon.Vali.Components;
 using Content.Shared._MC.Weapon.Vali.Ui;
+using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared.Chemistry.Reagent;
-using Content.Shared.FixedPoint;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
@@ -15,6 +16,8 @@ public sealed partial class MCWeaponValiSelectedReagentBui : BoundUserInterface
 {
     private readonly SpriteSystem _sprite;
     private readonly ActionsSystem _actions;
+    private readonly RMCReagentSystem _reagents;
+    private readonly MCWeaponValiSystem _vali;
     private readonly MCUserInterfaceUtilitiesSystem _utilities;
     private MCIconRadialMenu? _menu;
     private int _coveringSettings;
@@ -26,6 +29,8 @@ public sealed partial class MCWeaponValiSelectedReagentBui : BoundUserInterface
     {
         _sprite = EntMan.System<SpriteSystem>();
         _actions = EntMan.System<ActionsSystem>();
+        _reagents = EntMan.System<RMCReagentSystem>();
+        _vali = EntMan.System<MCWeaponValiSystem>();
         _utilities = EntMan.System<MCUserInterfaceUtilitiesSystem>();
     }
 
@@ -49,10 +54,11 @@ public sealed partial class MCWeaponValiSelectedReagentBui : BoundUserInterface
 
             foreach (var (reagentId, data) in component.ReagentData)
             {
-                if (!component.Reagents.TryGetValue(reagentId, out var amount) || amount == FixedPoint2.Zero)
+                if (_vali.GetStoredReagentAmount((Owner, component), reagentId) < component.ReagentUsage)
                     continue;
 
-                menu.AddIcon(_sprite.Frame0(data.Icon)).OnButtonDown += _ => SendSelectedReagent(reagentId);
+                var name = _reagents.TryIndex(reagentId, out var reagent) ? reagent.LocalizedName : reagentId.Id;
+                menu.AddIcon(_sprite.Frame0(data.Icon), name).OnButtonDown += _ => SendSelectedReagent(reagentId);
             }
         }
 

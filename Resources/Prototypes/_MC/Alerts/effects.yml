@@ -15,6 +15,14 @@
   description: ...
 
 - type: alert
+  id: MCValiMicrowaved
+  icons:
+  - sprite: /Textures/_MC/Interface/Alerts/status_effects.rsi
+    state: microwaved
+  name: Microwaved
+  description: ...
+
+- type: alert
   id: MCStagger
   icons:
   - sprite: /Textures/Interface/Alerts/stamina.rsi

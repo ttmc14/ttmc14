@@ -18,17 +18,21 @@
   - type: Clothing
     sprite: _MC/Objects/Weapons/Melee/Vali/claymore.rsi
   - type: MCWeaponVali
-    reagentCapacity: 75
-    harvestAmount: 50
+    reagentCapacity: 60
+    harvestAmount: 43
   - type: MeleeWeapon
-    attackRate: 0.4
+    attackRate: 0.4166667
     damage:
       types:
-        MCBrute: 47
+        MCBrute: 28
   - type: IncreaseDamageOnWield
     damage:
       types:
-        MCBrute: 43 # Total: 90
+        MCBrute: 62 # Total: 90
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        MCBrute: 65
   - type: Wieldable
 
 - type: Tag

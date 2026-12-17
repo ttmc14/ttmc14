@@ -348,7 +348,7 @@ public sealed class MCArmorModuleActionsTest
             Assert.That(reservoir!.Volume.Float(), Is.EqualTo(30));
 
             RaiseHit(weapon);
-            Assert.That(vali.Resource, Is.GreaterThanOrEqualTo(10));
+            Assert.That(vali.Resource, Is.EqualTo(21));
             Assert.That(indicator.Fill, Is.EqualTo(vali.Resource / vali.ResourceMax));
             stamina.ApplyDamage(wearer, 60);
             Assert.That(stamina.GetLoss(wearer), Is.EqualTo(60));
@@ -367,15 +367,17 @@ public sealed class MCArmorModuleActionsTest
         await server.WaitAssertion(() =>
         {
             var vali = entities.GetComponent<MCModuleValiComponent>(module);
-            Assert.That(vali.Resource, Is.EqualTo(20));
+            Assert.That(vali.Resource, Is.EqualTo(21));
             Assert.That(stamina.GetLoss(wearer), Is.EqualTo(60));
+            // Isolate the module's recovery from passive stamina regeneration.
+            stamina.UpdateTimer(wearer);
         });
 
         await server.WaitRunTicks(40);
         await server.WaitAssertion(() =>
         {
             var vali = entities.GetComponent<MCModuleValiComponent>(module);
-            Assert.That(vali.Resource, Is.EqualTo(10));
+            Assert.That(vali.Resource, Is.EqualTo(11));
             Assert.That(stamina.GetLoss(wearer), Is.InRange(53f, 54f));
             Assert.That(inventory.TryUnequip(wearer, "outerClothing", force: true), Is.True);
             Assert.That(ui.IsUiOpen(module, MCValiUi.Key, wearer), Is.False);

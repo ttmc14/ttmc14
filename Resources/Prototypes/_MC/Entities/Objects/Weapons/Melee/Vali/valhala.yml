@@ -18,10 +18,10 @@
   - type: Clothing
     sprite: _MC/Objects/Weapons/Melee/Vali/valhala.rsi
   - type: MCWeaponVali
-    reagentCapacity: 45
-    harvestAmount: 20
+    harvestAmount: 18
   - type: MeleeWeapon
-    attackRate: 0.65
+    attackRate: 1
+    wieldAttackDelay: 0.8
     range: 2
     damage:
       types:
@@ -31,10 +31,13 @@
       types:
         MCBrute: 45 # Total: 95
   - type: Wieldable
-  - type: WieldDelay
-    baseDelay: 0.8
-  - type: WieldableSpeedModifiers
-    base: 0.5
+  - type: SpeedModifiedOnWield
+    walkModifier: 0.8889
+    sprintModifier: 0.8163
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        MCBrute: 65
 
 - type: Tag
   id: MCMeleeWeaponValiValhala

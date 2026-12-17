@@ -24,6 +24,7 @@ public sealed partial class MCWeaponValiSystem : EntitySystem
 
         InitializeActions();
         InitializeInjection();
+        InitializeHealing();
         InitializeMelee();
         InitializeUsage();
 
@@ -39,9 +40,7 @@ public sealed partial class MCWeaponValiSystem : EntitySystem
             var attackRate = TryComp<MeleeWeaponComponent>(entity, out var melee) ? melee.AttackRate : 1;
 
             stringBuilder.AppendLine(Loc.GetString("mc-weapon-vali-examine-reagent-usage",
-                ("amount", entity.Comp.ReagentUsage),
-                ("perSecond", (entity.Comp.ReagentUsage.Float() * attackRate).ToString("F1"))
-            ));
+                ("amount", entity.Comp.ReagentUsage)));
 
             stringBuilder.AppendLine(Loc.GetString("mc-weapon-vali-examine-harvest-amount",
                 ("amount", entity.Comp.HarvestAmount),
