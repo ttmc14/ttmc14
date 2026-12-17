@@ -33,7 +33,7 @@
       state: mod_chemsystem_a
   - type: MCModuleVali
     resourceMax: 200
-    resourceDrainTime: 1
+    resourceDrainTime: 2
     rechargeTime: 10
     connectTime: 1
     staminaRecovery: 7

@@ -367,6 +367,14 @@ public sealed class MCArmorModuleActionsTest
         await server.WaitAssertion(() =>
         {
             var vali = entities.GetComponent<MCModuleValiComponent>(module);
+            Assert.That(vali.Resource, Is.EqualTo(20));
+            Assert.That(stamina.GetLoss(wearer), Is.EqualTo(60));
+        });
+
+        await server.WaitRunTicks(40);
+        await server.WaitAssertion(() =>
+        {
+            var vali = entities.GetComponent<MCModuleValiComponent>(module);
             Assert.That(vali.Resource, Is.EqualTo(10));
             Assert.That(stamina.GetLoss(wearer), Is.InRange(53f, 54f));
             Assert.That(inventory.TryUnequip(wearer, "outerClothing", force: true), Is.True);
