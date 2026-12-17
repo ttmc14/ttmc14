@@ -1,0 +1,24 @@
+- type: entity
+  id: MCLokiDecoy
+  name: holographic double
+  save: false
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+  - type: MCLokiDecoy
+  - type: TimedDespawn
+    lifetime: 15
+  - type: Damageable
+    damageContainer: MCBiological
+  - type: Physics
+    bodyType: Kinematic
+  - type: Fixtures
+    fixtures:
+      decoy:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 50
+        layer:
+        - BulletImpassable

@@ -50,6 +50,36 @@
   - type: InstantAction
     event: !type:MCModuleAntennaActionEvent
 
+- type: entity
+  parent: ActionMarineBase
+  id: MCActionModuleLoki
+  name: Project doubles
+  description: Deploy three decoys and conceal yourself for four seconds.
+  components:
+  - type: Action
+    useDelay: 30
+    itemIconStyle: BigAction
+    icon:
+      sprite: _MC/Clothing/modular.rsi
+      state: mod_illusion
+  - type: InstantAction
+    event: !type:MCArmorModuleActivateActionEvent
+
+- type: entity
+  parent: ActionMarineBase
+  id: MCActionModuleThor
+  name: Lock armor
+  description: Immobilize yourself and block damage for six seconds.
+  components:
+  - type: Action
+    useDelay: 45
+    itemIconStyle: BigAction
+    icon:
+      sprite: _MC/Clothing/modular.rsi
+      state: mod_armorlock
+  - type: InstantAction
+    event: !type:MCArmorModuleActivateActionEvent
+
 # Pluto & Vali
 - type: entity
   parent: ActionMarineBase

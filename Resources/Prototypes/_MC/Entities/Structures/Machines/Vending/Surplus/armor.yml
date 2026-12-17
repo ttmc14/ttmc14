@@ -68,8 +68,9 @@
       - id: MCArmorModuleBaldur
       - id: MCArmorModuleValiChemical
       - id: MCArmorModuleSvalinEnergyShield
-      # Loki Illusion Module
-      # Thor Armorlock Module
+      - id: MCArmorModuleLoki
+      - id: MCArmorModuleThor
+      - id: MCArmorModulePluto
       # Helmet
       - id: MCArmorModuleHelmetWelding
       - id: MCArmorModuleHelmetBinoculars

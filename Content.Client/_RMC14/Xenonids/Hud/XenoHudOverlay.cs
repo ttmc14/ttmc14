@@ -15,6 +15,7 @@ using Content.Shared._RMC14.Xenonids.Projectile.Spit.Stacks;
 using Content.Shared._RMC14.Xenonids.Rank;
 using Content.Shared.Damage;
 using Content.Shared.Ghost;
+using Content.Shared.HealthExaminable;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -47,6 +48,7 @@ public sealed partial class XenoHudOverlay : Overlay // mc-changes
 
     private readonly ContainerSystem _container;
     private readonly CMHealthIconsSystem _healthIcons;
+    private readonly HealthExaminableSystem _healthExaminable;
     private readonly MobStateSystem _mobState;
     private readonly MobThresholdSystem _mobThresholds;
     private readonly SpriteSystem _sprite;
@@ -80,6 +82,7 @@ public sealed partial class XenoHudOverlay : Overlay // mc-changes
 
         _container = _entity.System<ContainerSystem>();
         _healthIcons = _entity.System<CMHealthIconsSystem>();
+        _healthExaminable = _entity.System<HealthExaminableSystem>();
         _mobState = _entity.System<MobStateSystem>();
         _mobThresholds = _entity.System<MobThresholdSystem>();
         _sprite = _entity.System<SpriteSystem>();
@@ -201,6 +204,9 @@ public sealed partial class XenoHudOverlay : Overlay // mc-changes
                 continue;
 
             if (comp.CurrentState != MobState.Dead)
+                continue;
+
+            if (_players.LocalEntity is { } observer && !_healthExaminable.CanExamineHealth(uid, observer))
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid, xform: xform))

@@ -94,6 +94,9 @@ public sealed class CMExamineSystem : EntitySystem
 
     private void OnHealthExamined(Entity<HealthExaminableComponent> ent, ref ExaminedEvent args)
     {
+        if (!_healthExaminable.CanExamineHealth(ent, args.Examiner))
+            return;
+
         using (args.PushGroup(nameof(CMExamineSystem), -1))
         {
             if (TryComp(ent, out DamageableComponent? damageable))

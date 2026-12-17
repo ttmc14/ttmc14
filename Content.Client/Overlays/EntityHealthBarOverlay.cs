@@ -4,6 +4,7 @@ using Content.Client.UserInterface.Systems;
 using Content.Shared._RMC14.CrashLand;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.HealthExaminable;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -12,6 +13,7 @@ using Content.Shared.StatusIcon;
 using Content.Shared.StatusIcon.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using static Robust.Shared.Maths.Color;
@@ -25,6 +27,8 @@ public sealed class EntityHealthBarOverlay : Overlay
 {
     private readonly IEntityManager _entManager;
     private readonly IPrototypeManager _prototype;
+    private readonly IPlayerManager _players;
+    private readonly HealthExaminableSystem _healthExaminable;
 
     private readonly SharedTransformSystem _transform;
     private readonly MobStateSystem _mobStateSystem;
@@ -41,10 +45,12 @@ public sealed class EntityHealthBarOverlay : Overlay
     public HashSet<string> DamageContainers = new();
     public ProtoId<HealthIconPrototype>? StatusIcon;
 
-    public EntityHealthBarOverlay(IEntityManager entManager, IPrototypeManager prototype)
+    public EntityHealthBarOverlay(IEntityManager entManager, IPrototypeManager prototype, IPlayerManager players)
     {
         _entManager = entManager;
         _prototype = prototype;
+        _players = players;
+        _healthExaminable = entManager.System<HealthExaminableSystem>();
         _transform = _entManager.System<SharedTransformSystem>();
         _mobStateSystem = _entManager.System<MobStateSystem>();
         _mobThresholdSystem = _entManager.System<MobThresholdSystem>();
@@ -92,7 +98,7 @@ public sealed class EntityHealthBarOverlay : Overlay
                 continue;
 
             // we are all progressing towards death every day
-            if (CalcProgress(uid, mobStateComponent, damageableComponent, mobThresholdsComponent) is not { } deathProgress)
+            if (GetHealthBarProgress(uid, mobStateComponent, damageableComponent, mobThresholdsComponent) is not { } deathProgress)
                 continue;
 
             var worldPosition = _transform.GetWorldPosition(xform);
@@ -141,10 +147,14 @@ public sealed class EntityHealthBarOverlay : Overlay
     }
 
     /// <summary>
-    /// Returns a ratio between 0 and 1, and whether the entity is in crit.
+    /// Returns the health bar fill and critical status, or null when the local observer should see no bar.
     /// </summary>
-    private (float ratio, bool inCrit)? CalcProgress(EntityUid uid, MobStateComponent component, DamageableComponent dmg, MobThresholdsComponent thresholds)
+    public (float ratio, bool inCrit)? GetHealthBarProgress(EntityUid uid, MobStateComponent component,
+        DamageableComponent dmg, MobThresholdsComponent thresholds)
     {
+        if (_players.LocalEntity is { } observer && !_healthExaminable.CanExamineHealth(uid, observer))
+            return null;
+
         if (_mobStateSystem.IsAlive(uid, component))
         {
             if (dmg.HealthBarThreshold != null && dmg.TotalDamage < dmg.HealthBarThreshold)

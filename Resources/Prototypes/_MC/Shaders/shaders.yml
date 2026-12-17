@@ -12,3 +12,8 @@
   id: MCValiNecrosis
   kind: source
   path: /Textures/_MC/Shaders/vali_necrosis.swsl
+
+- type: shader
+  id: MCThorArmorLock
+  kind: source
+  path: /Textures/_MC/Shaders/thor_armor_lock.swsl

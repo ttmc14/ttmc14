@@ -20,7 +20,7 @@ public sealed class HealthExaminableSystem : EntitySystem
 
     private void OnGetExamineVerbs(EntityUid uid, HealthExaminableComponent component, GetVerbsEvent<ExamineVerb> args)
     {
-        if (!TryComp<DamageableComponent>(uid, out var damage))
+        if (!CanExamineHealth(uid, args.User) || !TryComp<DamageableComponent>(uid, out var damage))
             return;
 
         var detailsRange = _examineSystem.IsInDetailsRange(args.User, uid);
@@ -29,6 +29,9 @@ public sealed class HealthExaminableSystem : EntitySystem
         {
             Act = () =>
             {
+                if (!CanExamineHealth(uid, args.User))
+                    return;
+
                 var markup = CreateMarkup(uid, component, damage);
                 _examineSystem.SendExamineTooltip(args.User, uid, markup, false, false);
             },
@@ -40,6 +43,16 @@ public sealed class HealthExaminableSystem : EntitySystem
         };
 
         args.Verbs.Add(verb);
+    }
+
+    /// <summary>
+    /// Checks whether the observer can see the target's medical condition without a scanner.
+    /// </summary>
+    public bool CanExamineHealth(EntityUid target, EntityUid observer)
+    {
+        var ev = new HealthExamineAttemptEvent(observer);
+        RaiseLocalEvent(target, ref ev);
+        return !ev.Cancelled;
     }
 
     public FormattedMessage CreateMarkup(EntityUid uid, HealthExaminableComponent component, DamageableComponent damage)

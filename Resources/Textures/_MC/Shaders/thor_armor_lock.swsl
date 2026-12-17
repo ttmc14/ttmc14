@@ -1,0 +1,41 @@
+light_mode unshaded;
+
+highp float ribbon(highp float distance, highp float width)
+{
+    return 1.0 - smoothstep(width * 0.35, width, distance);
+}
+
+void fragment()
+{
+    // Sample a small grid and hold each animation beat like a sprite frame.
+    highp vec2 pixel = floor(((UV2 - 0.5) * 1.25 + 0.5) * 32.0);
+    highp vec2 point = (pixel + 0.5) / 32.0;
+    highp float frame = mod(floor(TIME * 16.0), 12.0);
+    highp float phase = frame / 12.0;
+    highp float height = point.y;
+
+    // The front travels from the boots to the helmet, followed by a fading wake.
+    highp float front = 0.24 + 1.18 * phase;
+    highp float wake = front - height + 0.025 * sin(point.x * 34.0 - phase * 13.0);
+    highp float rise = smoothstep(-0.035, 0.075, wake) * (1.0 - smoothstep(0.35, 0.59, wake));
+    highp float silhouette = smoothstep(0.14, 0.22, height) * (1.0 - smoothstep(0.84, 0.92, height));
+    highp float coverage = rise * silhouette;
+
+    highp float turn = height * 13.0 - phase * 6.0 + 0.95;
+    highp float primary = abs(point.x - (0.5 + 0.21 * sin(turn)));
+    highp float secondary = abs(point.x - (0.5 - 0.19 * sin(turn + 0.7)));
+    highp float noise = fract(sin(dot(pixel, vec2(15.73, 61.37)) + frame * 2.51) * 437.83);
+    highp float width = 0.105 + noise * 0.055;
+    highp float frontRibbon = ribbon(primary, width) * (0.83 + 0.17 * cos(turn));
+    highp float backRibbon = ribbon(secondary, width * 0.76) * (0.59 - 0.18 * cos(turn));
+    highp float energy = max(frontRibbon, backRibbon) * coverage;
+
+    highp float alpha = floor(clamp(energy * 1.24, 0.0, 1.0) * 5.0) / 5.0;
+    if (alpha <= 0.0)
+        discard;
+
+    highp float highlight = energy + noise * 0.2;
+    highp vec3 color = mix(vec3(0.05, 0.32, 0.66), vec3(0.20, 0.73, 0.96), step(0.38, highlight));
+    color = mix(color, vec3(0.79, 0.98, 1.0), step(0.77, highlight));
+    COLOR = vec4(color, alpha);
+}

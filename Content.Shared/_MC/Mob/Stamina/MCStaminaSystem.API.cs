@@ -9,6 +9,14 @@ public sealed partial class MCStaminaSystem
         if (!Resolve(entity, ref entity.Comp, logMissing: false))
             return;
 
+        if (amount > 0)
+        {
+            var attempt = new MCStaminaDamageAttemptEvent();
+            RaiseLocalEvent(entity, ref attempt);
+            if (attempt.Cancelled)
+                return;
+        }
+
         var newStamina = entity.Comp.Stamina - amount;
         if (newStamina <= 0)
         {
@@ -40,3 +48,9 @@ public sealed partial class MCStaminaSystem
             : 0;
     }
 }
+
+/// <summary>
+/// Raised on a mob before it takes MC stamina damage.
+/// </summary>
+[ByRefEvent]
+public record struct MCStaminaDamageAttemptEvent(bool Cancelled = false);

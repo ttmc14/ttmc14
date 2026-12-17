@@ -52,6 +52,7 @@ public sealed class MCArmorModuleRelaySystem : EntitySystem
         SubscribeLocalEvent<MCArmorModularClothingComponent, MCModuleInjectorTransferActionEvent>(RelayEvent);
         SubscribeLocalEvent<MCArmorModularClothingComponent, MCModuleInjectorInjectActionEvent>(RelayEvent);
         SubscribeLocalEvent<MCArmorModularClothingComponent, MCModuleHealthScanActionEvent>(RelayEvent);
+        SubscribeLocalEvent<MCArmorModularClothingComponent, MCArmorModuleActivateActionEvent>(RelayEvent);
         SubscribeLocalEvent<MCArmorComponent, MCArmorModuleRelayedEvent<MCArmorGetEvent>>(OnModuleGetRelayed);
         SubscribeLocalEvent<ClothingSpeedModifierComponent, MCArmorModuleRelayedEvent<RefreshMovementSpeedModifiersEvent>>(OnModuleMovementSpeedModifier);
     }
