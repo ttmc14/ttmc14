@@ -61,6 +61,7 @@ public sealed class MCXenoHealSystem : MCEntitySystemSingleton<MCXenoHealSinglet
             return;
 
         xenoHealComponent.RegenerationTimeNext = _timing.CurTime + TimeSpan.FromSeconds(UpdateFrequency);
+        DirtyField(entity, xenoHealComponent, nameof(MCXenoHealComponent.RegenerationTimeNext));
     }
 
     public override void Update(float frameTime)
@@ -100,20 +101,27 @@ public sealed class MCXenoHealSystem : MCEntitySystemSingleton<MCXenoHealSinglet
         entity.Comp.RegenerationPower = 0;
         DirtyField(entity, entity.Comp, nameof(MCXenoHealComponent.RegenerationPower));
 
-        if (_rmcXenoRecoveryPheromonesQuery.HasComponent(entity))
+        if (GetRecoveryAura(entity) > 0)
             return;
 
         entity.Comp.RegenerationTimeNext = _timing.CurTime + entity.Comp.RegenerationDelay;
         DirtyField(entity, entity.Comp, nameof(MCXenoHealComponent.RegenerationTimeNext));
     }
 
-    public float HealWounds(Entity<MCXenoHealComponent?> entity, float multiplier = XenoRestingHeal, bool powerScaling = false, float baseHeal = 1, float maxHealthMultiplier = 0.0375f)
+    /// <summary>
+    /// Heals wounds and optionally advances the target's regeneration ramp.
+    /// </summary>
+    public float HealWounds(
+        Entity<MCXenoHealComponent?> entity,
+        float multiplier = XenoRestingHeal,
+        bool powerScaling = false,
+        float baseHeal = 1,
+        float maxHealthMultiplier = 0.0375f)
     {
         if (!Resolve(entity, ref entity.Comp))
             return 0;
 
         var recoveryAura = GetRecoveryAura(entity);
-        var hasAura = recoveryAura == 0;
         var maxHealth = GetMaxHealth(entity);
 
         // 1 damage + 3.75% max health, with scaling power.
@@ -122,13 +130,16 @@ public sealed class MCXenoHealSystem : MCEntitySystemSingleton<MCXenoHealSinglet
 
         if (powerScaling)
         {
-            var power = float.Min(entity.Comp.RegenerationPower + entity.Comp.RegenerationRampAmount * 20 , 1);
-            if (hasAura)
-                power = float.Clamp(power + entity.Comp.RegenerationPower * 30, 0, 1);
-
+            var rampMultiplier = recoveryAura > 0 ? 30f : 20f;
+            var increment = entity.Comp.RegenerationRampAmount * rampMultiplier;
+            var power = float.Min(entity.Comp.RegenerationPower + increment, 1);
             amount *= power;
 
-            entity.Comp.RegenerationPower = power;
+            if (entity.Comp.RegenerationPower != power)
+            {
+                entity.Comp.RegenerationPower = power;
+                DirtyField(entity, entity.Comp, nameof(MCXenoHealComponent.RegenerationPower));
+            }
         }
 
         amount *= multiplier * Inst.Comp.GlobalHealBuff;
