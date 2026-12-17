@@ -1,6 +1,7 @@
 - type: entity
   parent: MCDecal
   id: MCDecalDropshipNumber1
+  categories: [ MCShuttleVehicleMapping ]
   components:
   - type: Sprite
     sprite: _MC/Structures/mainship_96.rsi
@@ -9,6 +10,7 @@
 - type: entity
   parent: MCDecal
   id: MCDecalDropshipNumber2
+  categories: [ MCShuttleVehicleMapping ]
   components:
   - type: Sprite
     sprite: _MC/Structures/mainship_96.rsi
@@ -17,6 +19,7 @@
 - type: entity
   parent: MCDecal
   id: MCDecalDropshipNumber3
+  categories: [ MCShuttleVehicleMapping ]
   components:
   - type: Sprite
     sprite: _MC/Structures/mainship_96.rsi

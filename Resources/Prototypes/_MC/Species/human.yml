@@ -376,6 +376,10 @@
   name: Urist McGoida
   suffix: MC
   components:
+  - type: MCParticleBlood
+    spray: MCParticleBloodSpray
+    gibMist: MCParticleGibMist
+    color: "#b33139"
   - type: Vocal
     sounds:
       Male: MCMaleHuman

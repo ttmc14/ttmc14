@@ -1,0 +1,58 @@
+using Content.Shared._MC.AI;
+using Content.Shared._MC.AI.Modules;
+using Content.Shared._MC.Xeno.Evolution;
+using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._MC.AI.Actions;
+
+public sealed partial class MCAIActionEvolve : MCAIAction<MCAIActionEvolve>;
+
+public sealed class MCAIActionEvolveSystem : MCAIActionSystem<MCAIActionEvolve>
+{
+    [Dependency] private readonly XenoEvolutionSystem _evolution = null!;
+    [Dependency] private readonly MobStateSystem _mobs = null!;
+
+    /// <inheritdoc/>
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<MCAIEvolutionComponent, XenoEvolutionDoAfterEvent>(OnEvolutionFinished,
+            after: [typeof(XenoEvolutionSystem)]);
+        SubscribeLocalEvent<MCAIEvolutionComponent, MCXenoResolveAICasteEvent>(OnResolveCaste);
+    }
+
+    protected override MCAIActionStatus OnActionUpdate(Entity<MCAIAgentComponent> entity,
+        MCAIActionEvolve action, float frameTime)
+    {
+        if (!entity.Comp.Memory.ContainerTryGet<EntProtoId>("SuggestedCaste", out var selected) ||
+            !entity.Comp.Memory.ContainerTryGet<EntProtoId>("SuggestedVariant", out var variant) ||
+            !TryComp<XenoEvolutionComponent>(entity, out var evolution))
+            return MCAIActionStatus.Failed;
+
+        var pending = EnsureComp<MCAIEvolutionComponent>(entity);
+        pending.Caste = selected;
+        pending.Variant = variant;
+        if (_evolution.TryStartEvolution((entity.Owner, evolution), selected, autonomous: true))
+            return MCAIActionStatus.Finished;
+
+        RemCompDeferred<MCAIEvolutionComponent>(entity);
+        return MCAIActionStatus.Failed;
+    }
+
+    private void OnResolveCaste(Entity<MCAIEvolutionComponent> entity, ref MCXenoResolveAICasteEvent args)
+    {
+        if (!HasComp<ActiveNPCComponent>(entity) || !_mobs.IsAlive(entity) || args.Caste != entity.Comp.Caste ||
+            !HasComp<MCAIAgentComponent>(entity))
+            return;
+
+        args.Variant = entity.Comp.Variant;
+    }
+
+    private void OnEvolutionFinished(Entity<MCAIEvolutionComponent> entity, ref XenoEvolutionDoAfterEvent args)
+    {
+        RemCompDeferred<MCAIEvolutionComponent>(entity);
+    }
+}

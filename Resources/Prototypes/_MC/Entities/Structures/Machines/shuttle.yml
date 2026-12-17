@@ -1,6 +1,7 @@
 - type: entity
   parent: CMComputerDropship
   id: MCComputerDropshipNavigation
+  categories: [ MCShuttleVehicleMapping ]
   name: dropship navigation computer
   description: A flight computer that can be used for autopilot or long-range flights.
   components:

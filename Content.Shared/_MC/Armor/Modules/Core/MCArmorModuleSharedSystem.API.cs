@@ -38,8 +38,7 @@ public abstract partial class MCArmorModuleSharedSystem
 
         if (duration == TimeSpan.Zero || user is null)
         {
-            AttachModuleToAnySlot(entity, module, user, slot);
-            return true;
+            return AttachModuleToAnySlot(entity, module, user, slot);
         }
 
         var ev = new MCArmorModuleAttachDoAfterEvent();
@@ -53,23 +52,29 @@ public abstract partial class MCArmorModuleSharedSystem
     }
 
     [PublicAPI]
-    public void AttachModuleToAnySlot(
+    public bool AttachModuleToAnySlot(
         Entity<MCArmorModularClothingComponent> entity,
         Entity<MCArmorModuleComponent> module,
         EntityUid? user,
         MCArmorModuleSlot slot)
     {
+        if (slot.Module != null || !_whitelist.IsWhitelistPassOrNull(slot.Whitelist, module))
+            return false;
+
         var container = _container.EnsureContainer<Container>(entity, entity.Comp.ContainerId);
-        if (!_container.Insert(module.Owner, container))
-            return;
 
+        // The insert event also assigns a slot for modules inserted by other systems.
         slot.Module = module;
-        ApplyModuleEffects(entity, module, user);
 
-        _doTransfer.Add((entity, module));
+        if (!_container.Insert(module.Owner, container))
+        {
+            slot.Module = null;
+            return false;
+        }
 
         var ev = new MCArmorModuleAttachedEvent(entity, module, user);
         RaiseLocalEvent(module, ref ev);
+        return true;
     }
 
     [PublicAPI]
@@ -106,30 +111,10 @@ public abstract partial class MCArmorModuleSharedSystem
         if (!_container.TryRemoveFromContainer(module.Owner))
             return;
 
-        foreach (var slot in entity.Comp.Slots)
-        {
-            if (slot.Module != module.Owner)
-                continue;
-
-            slot.Module = null;
-            break;
-        }
-
         _hands.TryPickupAnyHand(user, module);
 
         var ev = new MCArmorModuleDetachedEvent(entity, module, user);
         RaiseLocalEvent(module, ref ev);
-
-        if (StorageQuery.TryComp(entity, out var storage))
-        {
-            foreach (var stored in storage.Container.ContainedEntities.ToArray())
-            {
-                _storage.Insert(module, stored, out _, playSound: false);
-            }
-        }
-
-        RefreshUser(user);
-        RemoveModuleEffects(entity, module, user);
     }
 
     [PublicAPI]
@@ -165,26 +150,26 @@ public abstract partial class MCArmorModuleSharedSystem
         return true;
     }
 
+    /// <summary>
+    /// Gets the wearer of the armor that currently contains the module.
+    /// </summary>
     [PublicAPI]
     public EntityUid? GetUser(EntityUid uid)
     {
-        var parent = Transform(uid).ParentUid;
-        return ArmorModularClothingQuery.TryComp(parent, out var containerComponent)
-            ? containerComponent.CurrentUser
-            : null;
+        if (!_container.TryGetContainingContainer(uid, out var container) ||
+            !ArmorModularClothingQuery.TryComp(container.Owner, out var armor) || armor.ContainerId != container.ID)
+            return null;
+
+        return armor.CurrentUser;
     }
 
     [PublicAPI]
-    public Container GetContainer(Entity<MCArmorModularClothingComponent> entity, EntityUid moduleUid)
-    {
-        return _container.EnsureContainer<Container>(entity, entity.Comp.ContainerId);
-    }
+    public Container GetContainer(Entity<MCArmorModularClothingComponent> entity, EntityUid moduleUid) =>
+        _container.EnsureContainer<Container>(entity, entity.Comp.ContainerId);
 
     [PublicAPI]
-    public bool HasAnyModule(Entity<MCArmorModularClothingComponent> entity)
-    {
-        return EnumerateModules(entity).Any();
-    }
+    public bool HasAnyModule(Entity<MCArmorModularClothingComponent> entity) =>
+        EnumerateModules(entity).Any();
 
     [PublicAPI]
     public bool IsInStorage(EntityUid entity)
@@ -199,13 +184,11 @@ public abstract partial class MCArmorModuleSharedSystem
     [PublicAPI]
     public MCArmorModuleSlot? FindFreeSlotForModule(
         Entity<MCArmorModularClothingComponent> entity,
-        EntityUid module)
-    {
-        return entity.Comp.Slots.FirstOrDefault(slot =>
+        EntityUid module) =>
+        entity.Comp.Slots.FirstOrDefault(slot =>
             slot.Module is null &&
             _whitelist.IsWhitelistPassOrNull(slot.Whitelist, module)
         );
-    }
 
     [PublicAPI]
     public void RefreshUser(EntityUid? uid)
@@ -221,9 +204,7 @@ public abstract partial class MCArmorModuleSharedSystem
     {
         var ev = new MCArmorModuleUserChangedEvent(null, entity.Comp.CurrentUser);
         foreach (var (entityUid, _) in EnumerateModules(entity))
-        {
             RaiseLocalEvent(entityUid, ref ev);
-        }
     }
 
     [PublicAPI]
@@ -231,8 +212,6 @@ public abstract partial class MCArmorModuleSharedSystem
     {
         var ev = new MCArmorModuleUserChangedEvent(oldUser, newUser);
         foreach (var (entityUid, _) in EnumerateModules(entity))
-        {
             RaiseLocalEvent(entityUid, ref ev);
-        }
     }
 }

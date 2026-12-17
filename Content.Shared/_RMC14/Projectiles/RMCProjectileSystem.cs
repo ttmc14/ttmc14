@@ -137,30 +137,53 @@ public sealed class RMCProjectileSystem : EntitySystem
         Dirty(projectile);
     }
 
-    private void OnProjectileAccuracyPreventCollide(Entity<RMCProjectileAccuracyComponent> projectile, ref PreventCollideEvent args)
+    /// <summary>
+    /// Starts a reflected shot's range and accuracy checks at the reflection point, preserving its weapon modifiers.
+    /// </summary>
+    public void ResetReflectedShot(EntityUid projectile, Vector2 origin)
     {
-        if (args.Cancelled)
-            return;
-
-        var netOther = GetNetEntity(args.OtherEntity);
-        if (projectile.Comp.Dodged.Contains(netOther))
+        if (TryComp<RMCProjectileAccuracyComponent>(projectile, out var accuracy))
         {
-            args.Cancelled = true;
-            return;
+            accuracy.ShotFrom = origin;
+            accuracy.Tick = _timing.CurTick.Value;
+            accuracy.Dodged.Clear();
+            Dirty(projectile, accuracy);
         }
 
-        if (projectile.Comp.ForceHit || projectile.Comp.ShotFrom == null)
-            return;
+        if (TryComp<RMCProjectileDamageFalloffComponent>(projectile, out var falloff))
+        {
+            falloff.ShotFrom = origin;
+            Dirty(projectile, falloff);
+        }
+    }
 
-        if (!TryComp(projectile.Owner, out ProjectileComponent? projectileComponent))
-            return;
+    private void OnProjectileAccuracyPreventCollide(Entity<RMCProjectileAccuracyComponent> projectile, ref PreventCollideEvent args)
+    {
+        if (!args.Cancelled && IsDodged(projectile.AsNullable(), args.OtherEntity))
+            args.Cancelled = true;
+    }
 
-        if (!TryComp(args.OtherEntity, out EvasionComponent? evasionComponent))
-            return;
+    /// <summary>
+    /// Checks accuracy against a target and remembers a successful dodge for this projectile.
+    /// A supplied hit position is used for distance and visibility checks on lag-compensated rays.
+    /// </summary>
+    public bool IsDodged(Entity<RMCProjectileAccuracyComponent?> projectile, EntityUid target,
+        MapCoordinates? hitPosition = null)
+    {
+        if (!Resolve(projectile, ref projectile.Comp, false))
+            return false;
+
+        var netTarget = GetNetEntity(target);
+        if (projectile.Comp.Dodged.Contains(netTarget))
+            return true;
+
+        if (projectile.Comp.ForceHit || projectile.Comp.ShotFrom is not { } origin ||
+            !HasComp<ProjectileComponent>(projectile) || !TryComp<EvasionComponent>(target, out var evasion))
+            return false;
 
         var accuracy = projectile.Comp.Accuracy;
-        var targetCoords = _transform.GetWorldPosition(args.OtherEntity);
-        var distance = (targetCoords - projectile.Comp.ShotFrom.Value).Length();
+        var targetCoordinates = hitPosition ?? _transform.GetMapCoordinates(target);
+        var distance = Vector2.Distance(origin, targetCoordinates.Position);
 
         foreach (var threshold in projectile.Comp.Thresholds)
         {
@@ -181,28 +204,25 @@ public sealed class RMCProjectileSystem : EntitySystem
             accuracy -= threshold.Falloff * pastRange;
         }
 
-        var mapId = _transform.GetMapId(args.OtherEntity);
-        var shootCoordinates = new MapCoordinates(projectile.Comp.ShotFrom.Value, mapId);
-        var targetCoordinates = new MapCoordinates(targetCoords, mapId);
+        var shootCoordinates = new MapCoordinates(origin, targetCoordinates.MapId);
         if (!_examine.InRangeUnOccluded(shootCoordinates, targetCoordinates, distance, null))
             accuracy += (int)AccuracyModifiers.TargetOccluded;
 
-        if (!projectile.Comp.IgnoreFriendlyEvasion && IsProjectileTargetFriendly(projectile.Owner, args.OtherEntity))
-            accuracy -= evasionComponent.ModifiedEvasionFriendly;
+        if (!projectile.Comp.IgnoreFriendlyEvasion && IsProjectileTargetFriendly(projectile.Owner, target))
+            accuracy -= evasion.ModifiedEvasionFriendly;
 
-        accuracy -= evasionComponent.ModifiedEvasion;
+        accuracy -= evasion.ModifiedEvasion;
 
         accuracy = accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
 
-        var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(args.OtherEntity).Id).NextFloat(0f, 100f);
+        var seed = (long) projectile.Comp.Tick << 32 | netTarget.Id;
+        var roll = new Xoshiro128P(projectile.Comp.GunSeed, seed).NextFloat(0f, 100f);
+        if (accuracy >= roll)
+            return false;
 
-        if (accuracy >= random)
-            return;
-
-        args.Cancelled = true;
-
-        projectile.Comp.Dodged.Add(netOther);
+        projectile.Comp.Dodged.Add(netTarget);
         Dirty(projectile);
+        return true;
     }
 
     private bool IsProjectileTargetFriendly(EntityUid projectile, EntityUid target)

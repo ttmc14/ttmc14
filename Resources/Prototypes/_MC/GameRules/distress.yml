@@ -1,10 +1,12 @@
 - type: entity
-  parent: BaseGameRule
   id: MCDistressSignal
   categories: [ HideSpawnMenu ]
   components:
   - type: GameRule
     minPlayers: 20
+  - type: MCRuleASRS
+    startingBalances:
+      Default: 500
   - type: MCRuleXenoMarinesSpawn
   - type: MCRuleSpawnNukeDiskGenerators
   - type: MCRuleRecalculatePower

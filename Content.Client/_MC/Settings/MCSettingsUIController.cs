@@ -9,58 +9,36 @@ public sealed class MCSettingsUIController : UIController
 {
     [Dependency] private readonly IConsoleHost _consoleHost = null!;
 
-    private MCSettingsMenu _window = null!;
+    private MCSettingsMenu? _window;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
-        _consoleHost.RegisterCommand("mc_options", Loc.GetString("mc-cmd-options-desc"), Loc.GetString("mc-cmd-options-help"), Command);
+        const string command = "mc_options";
+        _consoleHost.RegisterCommand(
+            command,
+            Loc.GetString("mc-cmd-options-desc"),
+            command,
+            (_, _, _) => ToggleWindow());
     }
 
-    private void Command(IConsoleShell shell, string argStr, string[] args)
+    private void ToggleWindow()
     {
-        if (args.Length == 0)
-        {
-            ToggleWindow();
-            return;
-        }
-        OpenWindow();
-
-        if (!int.TryParse(args[0], out var tab))
-        {
-            shell.WriteError(Loc.GetString("cmd-parse-failure-integer", ("arg", args[0])));
-            return;
-        }
-
-        _window.Tabs.CurrentTab = tab;
-    }
-
-    private void EnsureWindow()
-    {
-        if (_window is { Disposed: false })
-            return;
-
-        _window = UIManager.CreateWindow<MCSettingsMenu>();
-    }
-
-    public void OpenWindow()
-    {
-        EnsureWindow();
-
-        _window.UpdateTabs();
-        _window.OpenCentered();
-        _window.MoveToFront();
-    }
-
-    public void ToggleWindow()
-    {
-        EnsureWindow();
-
-        if (_window.IsOpen)
+        if (_window is { IsOpen: true })
         {
             _window.Close();
             return;
         }
 
-        OpenWindow();
+        if (_window is { Disposed: false })
+        {
+            _window.UpdateTabs();
+        }
+        else
+        {
+            _window = UIManager.CreateWindow<MCSettingsMenu>();
+        }
+
+        _window.OpenCentered();
     }
 }

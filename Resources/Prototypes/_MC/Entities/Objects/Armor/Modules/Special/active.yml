@@ -1,0 +1,82 @@
+- type: entity
+  parent: MCArmorModule
+  id: MCArmorModuleLoki
+  name: Loki illusion projection module
+  description: Projects three moving doubles and conceals the wearer for four seconds.
+  components:
+  - type: Tag
+    tags:
+    - MCArmorModule
+    - MCArmorModuleBody
+  - type: Sprite
+    layers:
+    - state: mod_illusion
+  - type: MCArmorModule
+    visuals:
+      sprite: _MC/Clothing/modular.rsi
+      state: mod_illusion_a
+  - type: MCArmorModuleActivation
+    actionId: MCActionModuleLoki
+  - type: MCModuleLoki
+
+- type: entity
+  parent: MCArmorModule
+  id: MCArmorModuleThor
+  name: Thor armor lock module
+  description: Locks the wearer in place and protects them from damage for six seconds.
+  components:
+  - type: Tag
+    tags:
+    - MCArmorModule
+    - MCArmorModuleBody
+  - type: Sprite
+    layers:
+    - state: mod_armorlock
+  - type: MCArmorModule
+    visuals:
+      sprite: _MC/Clothing/modular.rsi
+      state: mod_armorlock_a
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: MCArmorModuleActivation
+    actionId: MCActionModuleThor
+  - type: MCModuleThor
+
+- type: entity
+  parent: MCArmorModule
+  id: MCArmorModulePluto
+  name: Pluto concealment module
+  description: Conceals the wearer's medical condition from xenomorphs and includes a self-diagnostic scanner and a reagent injector.
+  components:
+  - type: Tag
+    tags:
+    - MCArmorModule
+    - MCArmorModuleBody
+  - type: Sprite
+    state: mod_pluto
+  - type: MCArmorModule
+    visuals:
+      sprite: _MC/Clothing/modular.rsi
+      state: mod_pluto_a
+  - type: MCModulePluto
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: MCModuleInjector
+    transferTime: 0.5
+    transferAmount: 30
+    injectionLimit: 30
+  - type: SolutionContainerManager
+    solutions:
+      medication:
+        maxVol: 30
+  - type: MCModuleHealthScan
+  - type: HealthScanner
+    force: true
+  - type: UserInterface
+    interfaces:
+      enum.HealthScannerUIKey.Key:
+        type: MCHealthScannerBui
+        interactionRange: 0
+        requireInputValidation: false

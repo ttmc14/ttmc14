@@ -38,6 +38,8 @@
           Primed: { state: active }
           Unprimed: { state: icon }
   - type: RMCExplosiveDelete
+  - type: MCBreachingParticles
+    effect: MCParticleBreach
   - type: Tag
     tags:
     - RMCExplosiveBreachingCharge
@@ -103,10 +105,10 @@
       - XenoTunnel
 
 - type: Tag
-  id: RMCExplosiveBreachingCharge
-
-- type: Tag
   id: C4
 
 - type: Tag
   id: PlasticExplosives
+
+- type: Tag
+  id: RMCExplosiveBreachingCharge

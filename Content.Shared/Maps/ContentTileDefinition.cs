@@ -1,3 +1,4 @@
+using Content.Shared._MC.Explosion;
 using Content.Shared.Atmos;
 using Content.Shared.Light.Components;
 using Content.Shared.Movement.Systems;
@@ -32,6 +33,12 @@ namespace Content.Shared.Maps
         [DataField("name")]
         public string Name { get; private set; } = "";
         [DataField("sprite")] public ResPath? Sprite { get; private set; }
+
+        /// <summary>
+        /// Selects the particle material for ordnance impacts on this tile.
+        /// </summary>
+        [DataField]
+        public MCExplosionSurface ExplosionSurface { get; private set; }
 
         [DataField("edgeSprites")] public Dictionary<Direction, ResPath> EdgeSprites { get; private set; } = new();
 

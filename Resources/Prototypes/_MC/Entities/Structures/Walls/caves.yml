@@ -4,6 +4,9 @@
   name: rock
   abstract: true
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactRock
+    destruction: MCParticleDebris
   - type: Sprite
     state: wall-invincible
   - type: Icon
@@ -31,6 +34,9 @@
   id: MCWallBigBlueFrostInvincible
   name: rock
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactIce
+    destruction: MCParticleDebris
   - type: Sprite
     sprite: _MC/Structures/Walls/Caves/blue_frost.rsi
   - type: Icon
@@ -55,6 +61,10 @@
   id: MCWallBigDarkFrostInvincible
   name: rock
   components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactIce
+    tint: "#89aedd"
+    destruction: MCParticleDebris
   - type: Sprite
     sprite: _MC/Structures/Walls/Caves/dark_frost.rsi
   - type: Icon

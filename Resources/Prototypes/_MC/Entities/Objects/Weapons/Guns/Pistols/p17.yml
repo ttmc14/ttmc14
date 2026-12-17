@@ -17,6 +17,8 @@
     damage:
       types:
         MCBrute: 8
+  - type: WieldableSpeedModifiers
+    base: 1
   - type: Gun
     shotsPerBurst: 1
     availableModes:
@@ -112,7 +114,7 @@
     proto: MCBulletPistolP17
 
 - type: entity
-  parent: CMBulletBase
+  parent: MCLegacyPistolBullet
   id: MCBulletPistolP17
   name: bullet (.380 AP)
   components:

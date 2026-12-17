@@ -1,4 +1,5 @@
 ﻿using Content.Shared._MC.Mob.Movement;
+using Content.Shared._MC.Weapon.Laser.Events;
 using Content.Shared._MC.Xeno.Plasma.Systems;
 using Content.Shared.Jittering;
 using Content.Shared.Popups;
@@ -36,6 +37,7 @@ public sealed partial class MCXenoEvasiveManeuversSystem : MCXenoAbilitySystem
         SubscribeLocalEvent<MCXenoEvasiveManeuversComponent, MCMobStepEvent>(OnStep);
         SubscribeLocalEvent<MCXenoEvasiveManeuversComponent, MCXenoEvasiveManeuversActionEvent>(OnAction);
         SubscribeLocalEvent<MCXenoEvasiveManeuversComponent, PreventCollideEvent>(OnPreventCollide);
+        SubscribeLocalEvent<MCXenoEvasiveManeuversComponent, MCLaserHitAttemptEvent>(OnLaserHitAttempt);
     }
 
     private void OnStep(Entity<MCXenoEvasiveManeuversComponent> entity, ref MCMobStepEvent args)
@@ -67,8 +69,22 @@ public sealed partial class MCXenoEvasiveManeuversSystem : MCXenoAbilitySystem
             return;
 
         args.Cancelled = true;
+        PlayEvadeEffects(entity, entity);
+    }
 
-        _audio.PlayPredicted(entity.Comp.EffectSoundEvasion, entity, entity);
+    private void OnLaserHitAttempt(Entity<MCXenoEvasiveManeuversComponent> entity, ref MCLaserHitAttemptEvent args)
+    {
+        if (args.Evaded || !entity.Comp.Active)
+            return;
+
+        args.Evaded = true;
+        if (Net.IsServer)
+            PlayEvadeEffects(entity, null);
+    }
+
+    private void PlayEvadeEffects(Entity<MCXenoEvasiveManeuversComponent> entity, EntityUid? predictingUser)
+    {
+        _audio.PlayPredicted(entity.Comp.EffectSoundEvasion, entity, predictingUser);
         _jittering.DoJitter(entity, TimeSpan.FromSeconds(0.5), true, frequency: 6);
     }
 

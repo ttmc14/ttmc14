@@ -13,49 +13,43 @@
         MCBurn: 14
 
 - type: entity
-  parent: MCXenoAcidSpray
+  abstract: true
+  parent: MCXenoAcidSprayTile
+  id: MCXenoAcidSprayPool
+  components:
+  - type: TimedDespawn
+    lifetime: 10
+  - type: StepTrigger
+    stepOn: true
+    requireSameTile: true
+    requiredTriggeredSpeed: 0
+  - type: MCXenoAcidSprayPool
+    hitEmote: Scream
+    impactDamage:
+      types:
+        MCBurn: 35
+    residualDamage:
+      types:
+        MCBurn: 16
+
+- type: entity
+  parent: MCXenoAcidSprayPool
   id: MCXenoAcidSpraySpitter
-  components:
-  - type: TimedDespawn
-    lifetime: 10
-  - type: DamageOnCollide
-    paralyze: 2
-    damage:
-      types:
-        MCBurn: 35
-    chainDamage:
-      types:
-        MCBurn: 35
 
 - type: entity
-  parent: MCXenoAcidSpray
+  parent: MCXenoAcidSprayPool
   id: MCXenoAcidSprayBoiler
-  components:
-  - type: TimedDespawn
-    lifetime: 10
-  - type: DamageOnCollide
-    paralyze: 2
-    damage:
-      types:
-        MCBurn: 35
-    chainDamage:
-      types:
-        MCBurn: 35
 
 - type: entity
-  parent: MCXenoAcidSpray
+  parent: MCXenoAcidSprayPool
   id: MCXenoAcidSprayPraetorian
   components:
   - type: TimedDespawn
-    lifetime: 10
-  - type: DamageOnCollide
-    paralyze: 2
-    damage:
+    lifetime: 3
+  - type: MCXenoAcidSprayPool
+    impactDamage:
       types:
-        MCBurn: 40
-    chainDamage:
-      types:
-        MCBurn: 40
+        MCBurn: 47
 
 - type: entity
   parent: MCXenoAcidSpray

@@ -25,6 +25,14 @@
   name: Вали
   priority: 1
   text: "/ServerInfo/Guidebook/_MC/Guides/Marine/Weapons/MCGuideVali.xml"
+  children:
+  - MCGuideMarineValiReagents
+
+- type: guideEntry
+  parent: MC
+  id: MCGuideMarineValiReagents
+  name: Реагенты Вали
+  text: "/ServerInfo/Guidebook/_MC/Guides/Marine/Weapons/MCGuideValiReagents.xml"
 
 - type: guideEntry
   parent: MC

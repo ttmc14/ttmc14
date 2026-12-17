@@ -11,7 +11,6 @@ namespace Content.Server.Administration.Commands
     public sealed class SetMindCommand : LocalizedEntityCommands
     {
         [Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Dependency] private readonly SharedMindSystem _mindSystem = default!;
 
         public override string Command => "setmind";
 
@@ -45,6 +44,13 @@ namespace Content.Server.Administration.Commands
                 return;
             }
 
+            var minds = EntityManager.System<SharedMindSystem>();
+            if (!minds.CanControl(eUid.Value))
+            {
+                shell.WriteLine(Loc.GetString("mc-ai-control-denied"));
+                return;
+            }
+
             if (!EntityManager.HasComponent<MindContainerComponent>(eUid))
             {
                 shell.WriteLine(Loc.GetString("cmd-setmind-target-has-no-mind-message"));
@@ -67,9 +73,9 @@ namespace Content.Server.Administration.Commands
 
             var metadata = EntityManager.GetComponent<MetaDataComponent>(eUid.Value);
 
-            var mind = playerCData.Mind ?? _mindSystem.CreateMind(session.UserId, metadata.EntityName);
+            var mind = playerCData.Mind ?? minds.CreateMind(session.UserId, metadata.EntityName);
 
-            _mindSystem.TransferTo(mind, eUid, ghostOverride);
+            minds.TransferTo(mind, eUid, ghostOverride);
         }
 
         public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)

@@ -6,6 +6,9 @@
   id: MCWeaponShotgun
   abstract: true
   components:
+  - type: Tag
+    tags:
+    - MCWeaponShotgun
   - type: Item
     size: Large
   - type: Sprite
@@ -58,9 +61,6 @@
     ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
   - type: RMCNameItemOnVend
     item: PrimaryGun
-  - type: Tag
-    tags:
-    - MCWeaponShotgun
   - type: RMCFireGroup
     group: MCShotgun
     delay: 2.5
@@ -77,9 +77,9 @@
   id: MCWeaponShotgun
 
 - type: entity
-  abstract: true
   parent: MCWeaponShotgun
   id: MCWeaponShotgunBreechloader
+  abstract: true
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Shotguns/db_shotgun.rsi
@@ -94,7 +94,6 @@
           True: { state: bolt-open }
           False: { state: base }
   - type: BallisticAmmoProvider
-    cycleable: true
     capacity: 2
     soundInsert:
       path: /Audio/_RMC14/Weapons/Guns/Reload/grenade_insert.ogg

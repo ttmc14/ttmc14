@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Actions;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Damage;
 using Content.Shared.Mobs;
@@ -27,7 +27,7 @@ public abstract class MCSharedXenoRewindSystem : EntitySystem
         SubscribeLocalEvent<MCXenoRewindComponent, MCXenoRewindActionEvent>(OnAction);
 
         SubscribeLocalEvent<MCXenoRewindTargetComponent, MobStateChangedEvent>(OnTagetChangedState);
-        SubscribeLocalEvent<MCXenoRewindTargetComponent, ComponentStartup>(OnTagetStartup);
+        SubscribeLocalEvent<MCXenoRewindTargetComponent, ComponentStartup>(OnTargetStartup);
         SubscribeLocalEvent<MCXenoRewindTargetComponent, ComponentShutdown>(OnTagetShutdown);
     }
 
@@ -37,8 +37,7 @@ public abstract class MCSharedXenoRewindSystem : EntitySystem
             return;
 
         var target = args.Target;
-        var distance = (Transform(entity).Coordinates - Transform(target).Coordinates).Position.LengthSquared();
-        if (distance > entity.Comp.Range * entity.Comp.Range)
+        if (!_transform.InRange(Transform(entity).Coordinates, Transform(target).Coordinates, entity.Comp.Range))
             return;
 
         if (!HasComp<MobStateComponent>(target))
@@ -76,7 +75,7 @@ public abstract class MCSharedXenoRewindSystem : EntitySystem
         Dirty(entity);
     }
 
-    private void OnTagetStartup(Entity<MCXenoRewindTargetComponent> entity, ref ComponentStartup _)
+    protected virtual void OnTargetStartup(Entity<MCXenoRewindTargetComponent> entity, ref ComponentStartup _)
     {
         if (entity.Comp.Canceled)
             return;

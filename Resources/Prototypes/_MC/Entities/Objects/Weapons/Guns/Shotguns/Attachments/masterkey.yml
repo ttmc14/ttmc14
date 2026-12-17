@@ -14,13 +14,15 @@
   - type: Wieldable
   - type: Item
     size: Large
+  - type: WieldableSpeedModifiers
+    base: 0.833333
   - type: Gun
     soundGunshot:
       path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_shotgun_u7.ogg
       params:
         volume: -2
   - type: RMCFireGroup
-    group: MCShotgun
+    group: MCMasterkey
     delay: 2.5
   - type: RMCSelectiveFire
     baseFireRate: 0.476
@@ -38,7 +40,7 @@
     cycleable: false
     whitelist:
       tags:
-      - MCShellShotgun
+      - MCCartridgeShotgun
     capacity: 3
     soundInsert:
       path: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg

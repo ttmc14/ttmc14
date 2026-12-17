@@ -176,9 +176,3 @@
           Quantity: 200
   - type: Label
     currentLabel: reagent-name-mc-combat-mix
-
-- type: Tag
-  id: MCTankReagent
-
-- type: Tag
-  id: MCTankFuel

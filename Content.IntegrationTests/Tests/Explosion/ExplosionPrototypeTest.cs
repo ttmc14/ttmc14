@@ -7,7 +7,11 @@ public sealed class ExplosionPrototypeTest
     [Test]
     public async Task ValidateExplosionPrototypes()
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Map = "MCTalos",
+            NoLoadTestPrototypes = true,
+        });
         var server = pair.Server;
         var entMan = server.EntMan;
         var protoMan = server.ProtoMan;

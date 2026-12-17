@@ -31,6 +31,7 @@ using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared.Wieldable;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -93,6 +94,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         _configuration.OnValueChanged(RMCCVars.CMMaxHeavyAttackTargets, v => MaxTargets = v, true);
 
         SubscribeLocalEvent<MeleeWeaponComponent, HandSelectedEvent>(OnMeleeSelected);
+        SubscribeLocalEvent<MeleeWeaponComponent, ItemWieldedEvent>(OnMeleeWielded);
         SubscribeLocalEvent<MeleeWeaponComponent, ShotAttemptedEvent>(OnMeleeShotAttempted);
         SubscribeLocalEvent<MeleeWeaponComponent, GunShotEvent>(OnMeleeShot);
         SubscribeLocalEvent<BonusMeleeDamageComponent, GetMeleeDamageEvent>(OnGetBonusMeleeDamage);
@@ -137,6 +139,19 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             component.NextAttack = gun.NextFire;
             DirtyField(uid, component, nameof(MeleeWeaponComponent.NextAttack));
         }
+    }
+
+    private void OnMeleeWielded(Entity<MeleeWeaponComponent> weapon, ref ItemWieldedEvent args)
+    {
+        if (weapon.Comp.WieldAttackDelay <= TimeSpan.Zero)
+            return;
+
+        var readyAt = Timing.CurTime + weapon.Comp.WieldAttackDelay;
+        if (weapon.Comp.NextAttack >= readyAt)
+            return;
+
+        weapon.Comp.NextAttack = readyAt;
+        DirtyField(weapon, weapon.Comp, nameof(MeleeWeaponComponent.NextAttack));
     }
 
     private void OnMeleeSelected(EntityUid uid, MeleeWeaponComponent component, HandSelectedEvent args)

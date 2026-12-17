@@ -1,0 +1,45 @@
+- type: mcParticleEffect
+  id: MCParticleExtinguisherSpray
+  maxTrailGap: 3
+  layers:
+  - count: 2
+    rate: 13
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: haze
+    radius: 0.13
+    emissionAngle: 270
+    spread: 120
+    lifetime: 0.56
+    lifetimeVariation: 0.13
+    speed: 0.9
+    speedVariation: 0.47
+    drag: 2.1
+    acceleration: 0.08, 0.27
+    size: 0.47, 0.38
+    sizeVariation: 0.35
+    endScale: 2.8
+    rotationVariation: 180
+    color: "#e8f8ffb8"
+    endColor: "#c5e5f18a"
+    opacityOverLife: [0.42, 1, 0.72, 0.35, 0]
+  - count: 4
+    rate: 27
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: chip
+    radius: 0.17
+    emissionAngle: 90
+    spread: 85
+    lifetime: 0.29
+    lifetimeVariation: 0.11
+    speed: 2.6
+    speedVariation: 1.27
+    drag: 4.1
+    acceleration: 0, -1
+    size: 0.049, 0.085
+    sizeVariation: 0.52
+    endScale: 0.55
+    faceTravel: true
+    color: "#f3fcffe8"
+    endColor: "#b3d8e800"

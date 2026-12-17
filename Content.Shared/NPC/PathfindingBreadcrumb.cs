@@ -120,4 +120,7 @@ public enum PathfindingBreadcrumbFlag : ushort
     /// Is there climbing involved
     /// </summary>
     Climb = 1 << 4,
+    Barricade = 1 << 5,
+    ResinDoor = 1 << 6,
+    BreakableWindow = 1 << 7,
 }

@@ -1,0 +1,16 @@
+reagent-name-mc-bicaridine = Bicaridine
+reagent-desc-mc-bicaridine = A painkiller used to treat blunt trauma and stabilize patients.
+reagent-name-mc-kelotane = Kelotane
+reagent-desc-mc-kelotane = A medicine used to treat traumatic burns.
+reagent-name-mc-dylovene = Dylovene
+reagent-desc-mc-dylovene = A broad-spectrum antitoxin.
+reagent-name-mc-paracetamol = Paracetamol
+reagent-desc-mc-paracetamol = A mild painkiller.
+reagent-name-mc-meralyne = Meralyne
+reagent-desc-mc-meralyne = A concentrated form of bicaridine used to treat severe blunt trauma.
+reagent-name-mc-dermaline = Dermaline
+reagent-desc-mc-dermaline = A medicine used to treat severe burns.
+reagent-name-mc-neuraline = Neuraline
+reagent-desc-mc-neuraline = Restores stamina and heals physical injuries and burns while causing toxin damage.
+reagent-name-mc-synaptizine = Synaptizine
+reagent-desc-mc-synaptizine = Briefly restores stamina and reduces drowsiness and stuns. Prolonged exposure causes exhaustion.

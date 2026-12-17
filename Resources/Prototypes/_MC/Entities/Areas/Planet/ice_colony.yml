@@ -28,6 +28,7 @@
   id: MCAreaIceColonyGround
   components:
   - type: Area
+    paradropping: true
     CAS: true
     fulton: true
     lasing: true
@@ -41,6 +42,7 @@
   parent: MCAreaIceColony
   id: MCAreaIceColonyUnderground
   components:
+  - type: MCBlockAntennaSignal
   - type: Area
     CAS: false
     fulton: false
@@ -55,6 +57,7 @@
   parent: MCAreaIceColony
   id: MCAreaIceColonyCaves
   components:
+  - type: MCCaveRadioInterference
   - type: Area
     CAS: true
     fulton: false

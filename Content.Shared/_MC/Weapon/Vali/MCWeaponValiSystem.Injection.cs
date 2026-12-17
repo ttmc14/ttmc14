@@ -1,5 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using Content.Shared._MC.Weapon.Vali.Components;
+﻿using Content.Shared._MC.Weapon.Vali.Components;
 using Content.Shared._MC.Weapon.Vali.Events.DoAfter;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
@@ -20,133 +19,88 @@ public sealed partial class MCWeaponValiSystem
 
     private void OnInteractUsing(Entity<MCWeaponValiComponent> entity, ref InteractUsingEvent args)
     {
-        if (!TryGetSolutionId(entity, args.Used, out var solutionId, out _))
+        if (args.Handled
+            || _doAfter.IsRunning(entity.Comp.ReagentFillDoAfterId)
+            || _doAfter.IsRunning(entity.Comp.ReagentSelectDoAfterId)
+            || _doAfter.IsRunning(entity.Comp.HealDoAfterId)
+            || !TryGetFillReagent(entity, args.Used, out _, out _, out _))
             return;
-
-        if (!CanFill(entity, args.Used, solutionId))
-            return;
-
-        args.Handled = true;
 
         var used = args.Used;
-        var ev = new MCWeaponValiFillDoAfterEvent(args.Used, EntityManager);
-        var doAfterArgs = new DoAfterArgs(EntityManager, args.User, entity.Comp.ReagentFillDelay, ev, entity, entity)
+        var ev = new MCWeaponValiFillDoAfterEvent(used, EntityManager);
+        var doAfterArgs = new DoAfterArgs(EntityManager, args.User, entity.Comp.ReagentFillDelay, ev, entity, entity, used)
         {
-            BreakOnMove = false,
-            BreakOnDamage = false,
+            NeedHand = true,
+            BreakOnMove = true,
+            BreakOnDamage = true,
             BreakOnDropItem = true,
             BreakOnHandChange = true,
-            CancelDuplicate = false,
-            AttemptFrequency = AttemptFrequency.EveryTick,
-#pragma warning disable CS0618 // Type or member is obsolete
-            ExtraCheck = () => Transform(entity).ParentUid == Transform(used).ParentUid,
-#pragma warning restore CS0618 // Type or member is obsolete
         };
 
-        _doAfter.TryStartDoAfter(doAfterArgs, out entity.Comp.ReagentFillDoAfterId);
+        args.Handled = _doAfter.TryStartDoAfter(doAfterArgs, out entity.Comp.ReagentFillDoAfterId);
     }
 
     private void OnFillDoAfter(Entity<MCWeaponValiComponent> entity, ref MCWeaponValiFillDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled)
+        if (entity.Comp.ReagentFillDoAfterId != args.DoAfter.Id)
             return;
 
-        if (!TryFill(entity, GetEntity(args.UsedUid)))
+        entity.Comp.ReagentFillDoAfterId = null;
+        if (args.Cancelled || args.Handled
+            || !TryGetEntity(args.UsedUid, out var used)
+            || !TryGetFillReagent(entity, used.Value, out var solution, out var reagent, out var deleteContainer))
             return;
 
-        args.Handled = true;
-    }
+        var current = entity.Comp.Reagents.GetValueOrDefault(reagent.Reagent.Prototype);
+        var amount = FixedPoint2.Min(reagent.Quantity, entity.Comp.ReagentCapacity - current);
+        _solutionContainer.RemoveReagent(solution, new ReagentQuantity(reagent.Reagent, amount));
+        entity.Comp.Reagents[reagent.Reagent.Prototype] = current + amount;
 
-    private bool TryFill(Entity<MCWeaponValiComponent> entity, EntityUid usedUid)
-    {
-        if (!TryGetSolutionId(entity, usedUid, out var solutionId, out var shouldDelete))
-            return false;
-
-        if (!_solutionContainer.TryGetSolution(usedUid, solutionId, out var solutionEntity, out var solution))
-            return false;
-
-        var removedReagents = new List<ReagentQuantity>();
-        var transfer = false;
-
-        foreach (var reagent in solution.Contents)
-        {
-            var reagentId = reagent.Reagent.Prototype;
-            if (!entity.Comp.ReagentData.ContainsKey(reagentId))
-                continue;
-
-            var currentAmount = entity.Comp.Reagents.GetValueOrDefault(reagentId, FixedPoint2.Zero);
-            var spaceLeft = entity.Comp.ReagentCapacity - currentAmount;
-
-            if (spaceLeft <= 0)
-                continue;
-
-            var quantityToTransfer = FixedPoint2.Min(reagent.Quantity, spaceLeft);
-            entity.Comp.Reagents[reagentId] = currentAmount + quantityToTransfer;
-            removedReagents.Add(new ReagentQuantity(reagentId, quantityToTransfer));
-            transfer = true;
-        }
-
-        foreach (var reagent in removedReagents)
-        {
-            _solutionContainer.RemoveReagent(solutionEntity.Value, reagent);
-        }
+        if (entity.Comp.Reagents.Count == 1 && entity.Comp.SelectedReagent == null && entity.Comp.Reagent == null)
+            SelectReagent(entity, reagent.Reagent.Prototype);
 
         Dirty(entity);
-
-        if (!transfer)
-            return false;
-
-        if (!shouldDelete)
-            return true;
-
-        PredictedDel(usedUid);
-        return true;
+        args.Handled = true;
+        if (deleteContainer)
+            PredictedDel(used.Value);
     }
 
-    private bool CanFill(Entity<MCWeaponValiComponent> entity, EntityUid usedUid, string solutionId)
+    private bool TryGetFillReagent(
+        Entity<MCWeaponValiComponent> entity,
+        EntityUid container,
+        out Entity<SolutionComponent> solution,
+        out ReagentQuantity reagent,
+        out bool deleteContainer)
     {
-        if (!_solutionContainer.TryGetSolution(usedUid, solutionId, out _, out var solution))
+        solution = default;
+        reagent = default;
+        deleteContainer = false;
+        string solutionId;
+        if (TryComp<SolutionSpikerComponent>(container, out var spiker))
+        {
+            solutionId = spiker.SourceSolution;
+            deleteContainer = true;
+        }
+        else if (TryComp<HyposprayComponent>(container, out var spray) && !spray.OnlyAffectsMobs)
+        {
+            solutionId = spray.SolutionName;
+        }
+        else if (TryComp<DrawableSolutionComponent>(container, out var drawable))
+        {
+            solutionId = drawable.Solution;
+        }
+        else
+        {
+            return false;
+        }
+
+        if (!_solutionContainer.TryGetSolution(container, solutionId, out var solutionEntity, out var contents)
+            || contents.Contents.Count != 1)
             return false;
 
-        foreach (var reagent in solution.Contents)
-        {
-            var reagentId = reagent.Reagent.Prototype;
-
-            if (!entity.Comp.ReagentData.ContainsKey(reagentId))
-                continue;
-
-            var currentAmount = entity.Comp.Reagents.GetValueOrDefault(reagentId, FixedPoint2.Zero);
-            if (currentAmount < entity.Comp.ReagentCapacity)
-                return true;
-        }
-
-        return false;
-    }
-
-    private bool TryGetSolutionId(Entity<MCWeaponValiComponent> _, EntityUid usedUid, [NotNullWhen(true)] out string? solution, out bool shouldDelete)
-    {
-        solution = null;
-        shouldDelete = false;
-
-        if (TryComp<SolutionSpikerComponent>(usedUid, out var solutionSpikerComponent))
-        {
-            solution = solutionSpikerComponent.SourceSolution;
-            shouldDelete = true;
-            return true;
-        }
-
-        if (TryComp<HyposprayComponent>(usedUid, out var hyposprayComponent) && !hyposprayComponent.OnlyAffectsMobs)
-        {
-            solution = hyposprayComponent.SolutionName;
-            return true;
-        }
-
-        if (TryComp<DrawableSolutionComponent>(usedUid, out var drawableSolutionComponent))
-        {
-            solution = drawableSolutionComponent.Solution;
-            return true;
-        }
-
-        return false;
+        solution = solutionEntity.Value;
+        reagent = contents.Contents[0];
+        return entity.Comp.ReagentData.ContainsKey(reagent.Reagent.Prototype)
+            && entity.Comp.Reagents.GetValueOrDefault(reagent.Reagent.Prototype) < entity.Comp.ReagentCapacity;
     }
 }

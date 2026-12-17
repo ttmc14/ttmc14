@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent:
   # MC
   - MCXenoBase
@@ -104,11 +104,9 @@
     offsetLength: 5
     doAfter: 1
   - type: XenoAcid # TODO: Make MC component
-  - type: XenoSprayAcid # TODO: Make MC component
-    acid: MCXenoAcidSprayBoiler
-    range: 7
-    doAfter: 0.5
-    barricadeDamage:
+  - type: MCXenoAcidSpray
+    pool: MCXenoAcidSprayBoiler
+    structureDamage:
       types:
         MCBurn: 45
   - type: MCXenoBombard

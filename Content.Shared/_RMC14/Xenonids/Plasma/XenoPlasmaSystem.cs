@@ -239,7 +239,10 @@ public sealed class XenoPlasmaSystem : EntitySystem
             return FixedPoint2.Zero;
 
         var old = xeno.Comp.Plasma;
-        xeno.Comp.Plasma = FixedPoint2.Min(xeno.Comp.Plasma + amount, xeno.Comp.MaxPlasma);
+        if (amount >= FixedPoint2.Zero && old >= xeno.Comp.MaxPlasma)
+            return FixedPoint2.Zero;
+
+        xeno.Comp.Plasma = FixedPoint2.Min(old + amount, xeno.Comp.MaxPlasma);
 
         if (old == xeno.Comp.Plasma)
             return FixedPoint2.Zero;

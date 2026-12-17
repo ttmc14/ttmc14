@@ -1,0 +1,19 @@
+- type: shader
+  id: MCWraithWarp
+  kind: source
+  path: /Textures/_MC/Shaders/wraith_warp.swsl
+
+- type: shader
+  id: MCRewindBlur
+  kind: source
+  path: /Textures/_MC/Shaders/rewind_blur.swsl
+
+- type: shader
+  id: MCValiNecrosis
+  kind: source
+  path: /Textures/_MC/Shaders/vali_necrosis.swsl
+
+- type: shader
+  id: MCThorArmorLock
+  kind: source
+  path: /Textures/_MC/Shaders/thor_armor_lock.swsl

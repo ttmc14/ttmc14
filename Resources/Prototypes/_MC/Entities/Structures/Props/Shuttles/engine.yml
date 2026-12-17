@@ -1,6 +1,7 @@
 - type: entity
   parent: MCProp
   id: MCPropShuttleEngine
+  categories: [ MCShuttleVehicleMapping ]
   name: engine
   abstract: true
   components:

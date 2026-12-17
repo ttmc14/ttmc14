@@ -1,6 +1,7 @@
 - type: entity
   parent: MCComputerIndestructible
   id: MCComputerDropshipPicker
+  categories: [ MCShuttleVehicleMapping ]
   name: dropship picker
   description: A computer that lets you choose the model of the shuttle.
   components:
@@ -55,6 +56,7 @@
 - type: entity
   parent: MCMarker
   id: MCMarkerTargetPointDropshipPickerLand
+  categories: [ MCShuttleVehicleMapping ]
   name: dropship picker land
   components:
   - type: MCShuttleTargetPoint

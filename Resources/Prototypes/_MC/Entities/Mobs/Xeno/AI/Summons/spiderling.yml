@@ -1,4 +1,6 @@
 - type: entity
+  abstract: true
+  parent: MCAIXenoSafety
   id: MCAIXenoSummonSpiderling
   components:
   - type: InputMover

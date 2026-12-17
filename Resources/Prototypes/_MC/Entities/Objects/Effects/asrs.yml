@@ -1,0 +1,20 @@
+- type: entity
+  id: MCEffectASRSCrateDescent
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    gridTraversal: false
+  - type: Sprite
+    sprite: _RMC14/Structures/Storage/Crates/basic.rsi
+    drawdepth: Overlays
+    noRot: true
+    layers:
+    - sprite: Objects/Tools/fulton_balloon.rsi
+      state: fulton_balloon
+      offset: 0, 0.95
+    - state: base
+    - state: closed
+  - type: MCASRSDropAnimation
+  - type: Tag
+    tags:
+    - HideContextMenu

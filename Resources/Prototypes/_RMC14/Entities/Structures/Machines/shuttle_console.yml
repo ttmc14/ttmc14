@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: CMBaseStructure
   abstract: true
   id: CMComputerDropship
@@ -232,6 +232,9 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: MCParticleEmitter
+    effect: MCParticleLandingDust
+    enabled: false
   - type: Sprite
     state: green
   - type: FTLBeacon

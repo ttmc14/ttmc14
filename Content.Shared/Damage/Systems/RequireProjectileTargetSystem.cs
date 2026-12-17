@@ -1,14 +1,16 @@
+using Content.Shared._MC.Weapons.Range.Cover;
 using Content.Shared.Projectiles;
-using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Standing;
-using Robust.Shared.Physics.Events;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Containers;
+using Robust.Shared.Physics.Events;
 
 namespace Content.Shared.Damage.Components;
 
 public sealed class RequireProjectileTargetSystem : EntitySystem
 {
     [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly MCProjectileCoverSystem _projectileCover = default!;
 
     public override void Initialize()
     {
@@ -19,29 +21,31 @@ public sealed class RequireProjectileTargetSystem : EntitySystem
 
     private void PreventCollide(Entity<RequireProjectileTargetComponent> ent, ref PreventCollideEvent args)
     {
-        if (args.Cancelled)
-          return;
-
-        if (!ent.Comp.Active)
+        var other = args.OtherEntity;
+        if (args.Cancelled || !ent.Comp.Active || !TryComp<ProjectileComponent>(other, out var projectile))
             return;
 
-        var other = args.OtherEntity;
-        if (TryComp(other, out ProjectileComponent? projectile) &&
-            CompOrNull<TargetedProjectileComponent>(other)?.Target != ent)
+        var targeted = CompOrNull<TargetedProjectileComponent>(other)?.Target == ent.Owner;
+        if (ent.Comp.UntargetedHitChance is { } chance)
         {
-            // Prevents shooting out of while inside of crates
-            var shooter = projectile.Shooter;
-            if (!shooter.HasValue)
+            if (!args.OurFixture.Hard || projectile.Weapon == ent.Owner)
+            {
+                args.Cancelled = true;
                 return;
+            }
 
-            // ProjectileGrenades delete the entity that's shooting the projectile,
-            // so it's impossible to check if the entity is in a container
-            if (TerminatingOrDeleted(shooter.Value))
-                return;
+            if (!targeted)
+                args.Cancelled = !_projectileCover.HitsCover(ent, other, chance);
 
-            if (!_container.IsEntityOrParentInContainer(shooter.Value))
-               args.Cancelled = true;
+            return;
         }
+
+        // Let shooters hit the container they are firing from. Some projectiles no longer have a shooter.
+        if (targeted || projectile.Shooter is not { } shooter || TerminatingOrDeleted(shooter))
+            return;
+
+        if (!_container.IsEntityOrParentInContainer(shooter))
+            args.Cancelled = true;
     }
 
     private void SetActive(Entity<RequireProjectileTargetComponent> ent, bool value)

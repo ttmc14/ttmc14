@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -183,7 +183,10 @@ public sealed class MCXenoPlantingWeedsSystem : EntitySystem
         _actions.SetIcon(entity.Owner, args.Data.Sprite);
     }
 
-    private void Select(Entity<MCXenoPlantingWeedsComponent> entity, EntProtoId id)
+    /// <summary>
+    /// Selects a weed type available to the builder and updates its action icon.
+    /// </summary>
+    public void Select(Entity<MCXenoPlantingWeedsComponent> entity, EntProtoId id)
     {
         if (!entity.Comp.Weeds.ContainsKey(id))
             return;

@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using Content.Shared._MC.AI;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Sentry;
@@ -18,6 +19,7 @@ using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
+using Content.Shared.NPC;
 using Content.Shared.Popups;
 using Content.Shared.Tag;
 using Robust.Shared.Audio.Systems;
@@ -34,7 +36,8 @@ public sealed class MCXenoConstructionSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
-    private static readonly ProtoId<TagPrototype> XenoStcuture = "MCXenoStruct";
+    private static readonly ProtoId<TagPrototype> XenoStructureTag = "MCXenoStruct";
+    private static readonly ProtoId<TagPrototype> WeedNodeTag = "XenoWeedNode";
 
     [Dependency] private readonly SharedMapSystem _mapSystem = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
@@ -75,7 +78,8 @@ public sealed class MCXenoConstructionSystem : EntitySystem
             }
 
             if (HasComp<XenoConstructComponent>(uid) ||
-                _tags.HasAnyTag(uid.Value, StructureTag, AirlockTag, XenoStcuture) ||
+                IsWeedNodeBlockingConstruction(user, uid.Value) ||
+                _tags.HasAnyTag(uid.Value, StructureTag, AirlockTag, XenoStructureTag) ||
                 _xenoTunnelQuery.HasComp(uid) ||
                 _sentryQuery.HasComp(uid) ||
                 _blockXenoConstructionQuery.HasComp(uid))
@@ -99,5 +103,14 @@ public sealed class MCXenoConstructionSystem : EntitySystem
 
         popupType = "rmc-xeno-construction-must-have-weeds";
         return false;
+    }
+
+    /// <summary>
+    /// Checks whether an autonomous xeno must preserve the anchored weed node at its build site.
+    /// </summary>
+    public bool IsWeedNodeBlockingConstruction(EntityUid user, EntityUid anchored)
+    {
+        return _tags.HasTag(anchored, WeedNodeTag) &&
+               HasComp<MCAIAgentComponent>(user) && HasComp<ActiveNPCComponent>(user);
     }
 }

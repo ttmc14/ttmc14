@@ -1,0 +1,64 @@
+- type: entity
+  id: MCXenoWeedProtoStats
+  abstract: true
+  components:
+  - type: MCArmor
+    soft:
+      melee: 80
+      bullet: 0
+      laser: 0
+      energy: 80
+      bomb: 80
+      bio: 200
+      fire: 200
+      acid: 200
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: XenoWeeds
+    spawns: MCXenoWeedsProto
+    range: 7
+    level: 10
+    speedMultiplierXeno: 1.5
+    speedMultiplierOutsider: 0.5
+    speedMultiplierOutsiderArmor: 0.5
+  - type: MCXenoWeedsRegeneration
+    healthModifier: 1.5
+    plasmaModifier: 1.5
+    sunderModifier: 4
+  - type: RMCImmuneToIgnition
+  - type: RMCImmuneToFireTileDamage
+  - type: Sprite
+    sprite: _MC/Structures/Xeno/Weeds/purple.rsi
+
+- type: entity
+  parent:
+  - MCXenoWeedProtoStats
+  - MCXenoWeedsNodeBase
+  id: MCXenoWeedsNodeProto
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - MCXenoWeedProtoStats
+  - MCXenoWeedsBase
+  id: MCXenoWeedsProto
+
+- type: entity
+  parent: MCXenoWeedsProto
+  id: MCXenoWeedsProtoSilo
+  components:
+  - type: XenoWeeds
+    spawns: MCXenoWeedsProtoSilo
+    range: 10

@@ -4,6 +4,8 @@
   name: SFT-575 sentry gun
   description: A deployable, fully automatic turret with AI targeting capabilities. Armed with a heavy flamethrower and a 200-round drum magazine.
   components:
+  - type: MCParticleOnMuzzle
+    effect: MCParticleFlamerMuzzle
   - type: Icon
     sprite: _MC/Objects/Sentries/flamer.rsi
     state: handheld
@@ -31,14 +33,9 @@
         whitelist:
           tags:
           - MCMagazineSentryFlamer
-  - type: HTN
-    rootTask:
-      task: RMCSentryCompound
-    blackboard:
-      SoundTargetInLOS: !type:SoundPathSpecifier
-        path: /Audio/Effects/double_beep.ogg
-      VisionRadius: !type:Single "8.0"
-      AggroVisionRadius: !type:Single "8.0"
+  - type: MCSentryRadial
+    radius: 8
+    radiusReduced: 6
 
 - type: entity
   parent: MCSentryFlamer

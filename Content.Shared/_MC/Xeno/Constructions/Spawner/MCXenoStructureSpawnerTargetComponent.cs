@@ -2,9 +2,13 @@
 
 namespace Content.Shared._MC.Xeno.Constructions.Spawner;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+/// <summary>
+/// Links the current body of a spawned xeno to the structure that counts it towards its population limit.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+[Access(typeof(MCXenoStructureSpawnerSystem))]
 public sealed partial class MCXenoStructureSpawnerTargetComponent : Component
 {
-    [ViewVariables, AutoNetworkedField]
+    [ViewVariables(VVAccess.ReadWrite)]
     public EntityUid Origin;
 }

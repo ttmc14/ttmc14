@@ -1,3 +1,4 @@
+using Content.Shared._MC.Audio;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared._RMC14.Dropship.Weapon;
@@ -13,7 +14,6 @@ using Content.Shared.Popups;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -23,10 +23,10 @@ namespace Content.Shared._RMC14.Weapons.Ranged;
 
 public sealed class RMCAirShotSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly AreaSystem _area = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedCombatModeSystem _combat = default!;
@@ -95,7 +95,7 @@ public sealed class RMCAirShotSystem : EntitySystem
             }
         }
 
-        _audio.PlayPredicted(gun.SoundGunshotModified, ent, args.User);
+        _gunshotAudio.PlayPredicted(gun.SoundGunshotModified, ent, args.User);
 
         if (ent.Comp.ShakeAmount > 0)
         {

@@ -8,6 +8,7 @@ using Content.Client.Gameplay;
 using Content.Client.Items;
 using Content.Client.Weapons.Ranged.Components;
 using Content.Shared._MC.Weapons.Range.Delayed.Components;
+using Content.Shared._MC.Weapons.Range.Effects.Events;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.CombatMode;
@@ -272,44 +273,8 @@ public sealed partial class GunSystem : SharedGunSystem
             return;
         }
 
-        var ent = Spawn(message.Prototype, coordinates);
-        TransformSystem.SetWorldRotationNoLerp(ent, message.Angle);
-
-        if (tracked != null)
-        {
-            var track = EnsureComp<TrackUserComponent>(ent);
-            track.User = tracked;
-            track.Offset = offset; // RMC14
-            track.OriginOffset = originOffset; // RMC14
-        }
-
-        var lifetime = 0.4f;
-
-        if (TryComp<TimedDespawnComponent>(gunUid, out var despawn))
-        {
-            lifetime = despawn.Lifetime;
-        }
-
-        var anim = new Animation()
-        {
-            Length = TimeSpan.FromSeconds(lifetime),
-            AnimationTracks =
-            {
-                new AnimationTrackComponentProperty
-                {
-                    ComponentType = typeof(SpriteComponent),
-                    Property = nameof(SpriteComponent.Color),
-                    InterpolationMode = AnimationInterpolationMode.Linear,
-                    KeyFrames =
-                    {
-                        new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(1f), 0),
-                        new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(0f), lifetime)
-                    }
-                }
-            }
-        };
-
-        _animPlayer.Play(ent, anim, "muzzle-flash");
+        var lifetime = TryComp<TimedDespawnComponent>(gunUid, out var despawn) ? despawn.Lifetime : 0.4f;
+        DrawMuzzleFlash(gunUid, message, coordinates, tracked, offset, originOffset, lifetime);
         if (!TryComp(gunUid, out PointLightComponent? light))
         {
             light = Factory.GetComponent<PointLightComponent>();
@@ -356,6 +321,60 @@ public sealed partial class GunSystem : SharedGunSystem
 
         _animPlayer.Stop(gunUid, uidPlayer, "muzzle-flash-light");
         _animPlayer.Play((gunUid, uidPlayer), animTwo, "muzzle-flash-light");
+    }
+
+    private void DrawMuzzleFlash(
+        EntityUid gun,
+        MuzzleFlashEvent message,
+        EntityCoordinates coordinates,
+        EntityUid? tracked,
+        Vector2 offset,
+        Vector2 originOffset,
+        float lifetime)
+    {
+        var position = TransformSystem.ToMapCoordinates(coordinates);
+        if (TryComp(tracked, out TransformComponent? trackedTransform))
+        {
+            var muzzle = TransformSystem.GetWorldPosition(trackedTransform) + message.Angle.RotateVec(offset) +
+                TransformSystem.GetWorldRotation(trackedTransform).RotateVec(originOffset);
+            position = new MapCoordinates(muzzle, trackedTransform.MapID);
+        }
+
+        var flash = new GunMuzzleFlashRenderEvent(position, message.Angle.ToVec().ToWorldAngle());
+        RaiseLocalEvent(gun, ref flash);
+        if (flash.Handled)
+            return;
+
+        var ent = Spawn(message.Prototype, coordinates);
+        TransformSystem.SetWorldRotationNoLerp(ent, message.Angle);
+        if (tracked is { } user)
+        {
+            var track = EnsureComp<TrackUserComponent>(ent);
+            track.User = user;
+            track.Offset = offset;
+            track.OriginOffset = originOffset;
+        }
+
+        var animation = new Animation
+        {
+            Length = TimeSpan.FromSeconds(lifetime),
+            AnimationTracks =
+            {
+                new AnimationTrackComponentProperty
+                {
+                    ComponentType = typeof(SpriteComponent),
+                    Property = nameof(SpriteComponent.Color),
+                    InterpolationMode = AnimationInterpolationMode.Linear,
+                    KeyFrames =
+                    {
+                        new AnimationTrackProperty.KeyFrame(Color.White, 0),
+                        new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(0f), lifetime),
+                    },
+                },
+            },
+        };
+
+        _animPlayer.Play(ent, animation, "muzzle-flash");
     }
 
     public override void ShootProjectile(EntityUid uid,

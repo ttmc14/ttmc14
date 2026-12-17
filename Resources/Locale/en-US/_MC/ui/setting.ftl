@@ -1,0 +1,16 @@
+mc-ui-options-tab-audio = Sound
+mc-ui-options-audio-gunshot-volume = Gunshot volume
+mc-ui-options-tab-graphics = Graphics
+mc-ui-options-graphics-particle-quality = Particle quality
+mc-ui-options-graphics-particles-off = Off
+mc-ui-options-graphics-particles-low = Low
+mc-ui-options-graphics-particles-medium = Medium
+mc-ui-options-graphics-particles-high = High
+mc-ui-options-graphics-particles-custom = Custom
+mc-ui-options-graphics-particle-density = Particle density
+mc-ui-options-graphics-particle-density-tip = Adjusts burst counts and emission rates. 100% matches High quality.
+mc-ui-options-graphics-particle-limit = Total particle limit
+mc-ui-options-graphics-particle-limit-tip = Maximum number of live particles, including those off screen. Lower this if FPS drops during combat.
+mc-ui-options-graphics-particle-emitter-share = Maximum emitter share
+mc-ui-options-graphics-particle-emitter-share-tip = Limits fire, smoke and trails. Set to 0% to disable emitters. At least 10% remains available for bursts.
+mc-ui-options-graphics-particle-reserve = Emitters can use up to { $emitters } particles, leaving at least { $reserve } for shots and explosions.

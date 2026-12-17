@@ -71,6 +71,8 @@
   # Wield
   - type: GunRequiresWield
   - type: Wieldable
+  - type: WieldableSpeedModifiers
+    base: 0.784314
   - type: WieldDelay
     baseDelay: 0.85
   # Skills
@@ -146,8 +148,8 @@
   #   zeroVisible: true
   - type: ContainerContainer
     containers:
-      gun_magazine: !type:ContainerSlot ""
-      gun_chamber: !type:ContainerSlot ""
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
   - type: ItemSlots
     slots:
       gun_magazine:
@@ -499,7 +501,7 @@
 
 # Bullets SG-62
 - type: entity
-  parent: RMCBaseBullet
+  parent: MCLegacyBullet
   id: MCBulletSmartGunSG62
   name: smart marksman bullet
   categories: [ HideSpawnMenu ]
@@ -532,7 +534,7 @@
 
 # Bullets SG-153
 - type: entity
-  parent: RMCBaseBullet
+  parent: MCLegacyBullet
   id: MCBulletSmartGunSG153
   name: smart marksman bullet
   categories: [ HideSpawnMenu ]

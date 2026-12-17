@@ -169,6 +169,7 @@
 
 - type: construction
   id: RedComfBench
+  hide: true # The target node was removed from the construction graph.
   name: construction-recipe-red-comf-bench
   graph: Seat
   startNode: start
@@ -182,6 +183,7 @@
 
 - type: construction
   id: BlueComfBench
+  hide: true # The target node was removed from the construction graph.
   name: construction-recipe-blue-comf-bench
   graph: Seat
   startNode: start
@@ -280,126 +282,10 @@
 
 - type: construction
   id: TableCarpet
+  hide: true # The target node was removed from the construction graph.
   graph: Table
   startNode: start
   targetNode: TableCarpet
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyBlack
-  name: construction-recipe-table-fancy-black
-  graph: Table
-  startNode: start
-  targetNode: TableFancyBlack
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyBlue
-  name: construction-recipe-table-fancy-blue
-  graph: Table
-  startNode: start
-  targetNode: TableFancyBlue
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyCyan
-  name: construction-recipe-table-fancy-cyan
-  graph: Table
-  startNode: start
-  targetNode: TableFancyCyan
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyGreen
-  name: construction-recipe-table-fancy-green
-  graph: Table
-  startNode: start
-  targetNode: TableFancyGreen
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyOrange
-  name: construction-recipe-table-fancy-orange
-  graph: Table
-  startNode: start
-  targetNode: TableFancyOrange
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyPurple
-  name: construction-recipe-table-fancy-purple
-  graph: Table
-  startNode: start
-  targetNode: TableFancyPurple
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyPink
-  name: construction-recipe-table-fancy-pink
-  graph: Table
-  startNode: start
-  targetNode: TableFancyPink
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyRed
-  name: construction-recipe-table-fancy-red
-  graph: Table
-  startNode: start
-  targetNode: TableFancyRed
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: TableFancyWhite
-  name: construction-recipe-table-fancy-white
-  graph: Table
-  startNode: start
-  targetNode: TableFancyWhite
   category: construction-category-furniture
   objectType: Structure
   placementMode: SnapgridCenter
@@ -447,6 +333,7 @@
 #bedroom
 - type: construction
   id: Bed
+  hide: true # The target node was removed from the construction graph.
   graph: bed
   startNode: start
   targetNode: bed
@@ -474,18 +361,6 @@
   graph: bed
   startNode: start
   targetNode: dogbed
-  category: construction-category-furniture
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-
-- type: construction
-  id: Dresser
-  graph: Dresser
-  startNode: start
-  targetNode: dresser
   category: construction-category-furniture
   objectType: Structure
   placementMode: SnapgridCenter
@@ -521,6 +396,7 @@
 
 - type: construction
   id: Curtains
+  hide: true # The target node was removed from the construction graph.
   name: construction-recipe-curtains-cloth
   graph: Curtains
   startNode: start

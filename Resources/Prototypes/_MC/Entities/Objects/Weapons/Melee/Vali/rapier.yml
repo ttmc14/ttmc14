@@ -15,13 +15,15 @@
     sprite: _MC/Objects/Weapons/Melee/Vali/rapier.rsi
   - type: Item
     sprite: _MC/Objects/Weapons/Melee/Vali/rapier.rsi
-  - type: MCWeaponVali
-    harvestAmount: 10
   - type: MeleeWeapon
-    attackRate: 2.6
+    attackRate: 2
     damage:
       types:
-        MCBrute: 40
+        MCBrute: 60
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        MCBrute: 10
 
 - type: Tag
   id: MCMeleeWeaponValiRapier

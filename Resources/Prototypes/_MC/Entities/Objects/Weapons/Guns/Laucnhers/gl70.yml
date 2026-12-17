@@ -4,6 +4,8 @@
   name: GL-70 grenade launcher
   description: The GL-70 is the standard grenade launcher used by the TerraGov Marine Corps for area denial and big explosions.
   components:
+  - type: WieldableSpeedModifiers
+    base: 0.625
   - type: Sprite
     sprite: _MC/Objects/Weapons/Guns/Launchers/gl70.rsi
     layers:
@@ -12,7 +14,7 @@
   - type: Clothing
     sprite: _MC/Objects/Weapons/Guns/Launchers/gl70.rsi
   - type: RMCSelectiveFire
-    baseFireRate: 0.833
+    baseFireRate: 0.8
   - type: BallisticAmmoProvider
     capacity: 6
   - type: AttachableHolder

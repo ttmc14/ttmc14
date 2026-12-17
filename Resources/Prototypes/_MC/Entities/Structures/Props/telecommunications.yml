@@ -1,0 +1,53 @@
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropTelecomBroadcaster
+  name: subspace broadcaster
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/telecomms.rsi
+    state: broadcaster
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropTelecomReceiver
+  name: subspace receiver
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/telecomms.rsi
+    state: broadcast receiver
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropTelecomHub
+  name: telecommunications hub
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/telecomms.rsi
+    state: hub
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropTelecomBus
+  name: bus mainframe
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/telecomms.rsi
+    state: bus
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropTelecomProcessor
+  name: signal processor
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/telecomms.rsi
+    state: processor
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropTelecomRelay
+  name: telecommunications relay
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/telecomms.rsi
+    state: relay

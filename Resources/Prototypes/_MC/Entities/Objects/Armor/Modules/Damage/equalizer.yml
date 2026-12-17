@@ -1,0 +1,89 @@
+- type: Tag
+  id: MCArmorModuleEqualizer
+
+- type: entity
+  parent: MCArmorModule
+  id: MCArmorModuleEqualizerLight
+  name: Light Armor Equalizer
+  description: Changes the protection and mobility of supported clothing.
+  components:
+  - type: Tag
+    tags:
+    - MCArmorModule
+    - MCArmorModuleEqualizer
+  - type: Sprite
+    state: style_light
+  - type: MCArmorModule
+    visuals:
+      sprite: _MC/Clothing/modular.rsi
+      state: style_light_a
+    components:
+    - type: MCModuleEqualizer
+      softArmor:
+        melee: 35
+        bullet: 50
+        laser: 50
+        energy: 40
+        bomb: 10
+        bio: 40
+        fire: 5
+        acid: 40
+      speedModifier: 0.91
+
+- type: entity
+  parent: MCArmorModule
+  id: MCArmorModuleEqualizerMedium
+  name: Medium Armor Equalizer
+  description: Changes the protection and mobility of supported clothing.
+  components:
+  - type: Tag
+    tags:
+    - MCArmorModule
+    - MCArmorModuleEqualizer
+  - type: Sprite
+    state: style_medium
+  - type: MCArmorModule
+    visuals:
+      sprite: _MC/Clothing/modular.rsi
+      state: style_medium_a
+    components:
+    - type: MCModuleEqualizer
+      softArmor:
+        melee: 45
+        bullet: 60
+        laser: 60
+        energy: 50
+        bomb: 20
+        bio: 45
+        fire: 10
+        acid: 50
+      speedModifier: 0.83
+
+- type: entity
+  parent: MCArmorModule
+  id: MCArmorModuleEqualizerHeavy
+  name: Heavy Armor Equalizer
+  description: Changes the protection and mobility of supported clothing.
+  components:
+  - type: Tag
+    tags:
+    - MCArmorModule
+    - MCArmorModuleEqualizer
+  - type: Sprite
+    state: style_heavy
+  - type: MCArmorModule
+    visuals:
+      sprite: _MC/Clothing/modular.rsi
+      state: style_heavy_a
+    components:
+    - type: MCModuleEqualizer
+      softArmor:
+        melee: 55
+        bullet: 70
+        laser: 70
+        energy: 60
+        bomb: 30
+        bio: 50
+        fire: 15
+        acid: 60
+      speedModifier: 0.77

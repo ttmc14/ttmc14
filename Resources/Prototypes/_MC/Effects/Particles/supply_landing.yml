@@ -1,0 +1,74 @@
+- type: mcParticleEffect
+  id: MCParticleSupplyLandingDust
+  layers:
+  - count: 18
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    lifetime: 0.72
+    lifetimeVariation: 0.14
+    radius: 0.36
+    speed: 2.55
+    speedVariation: 0.5
+    drag: 2.1
+    size: 0.56, 0.56
+    sizeVariation: 0.28
+    endScale: 1.65
+    spin: 42
+    rotationVariation: 180
+    color: "#c9b8a2cb"
+    endColor: "#8d817500"
+    opacityOverLife: [0.85, 1, 0.72, 0.36, 0]
+  - count: 10
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: rock
+    lifetime: 0.38
+    lifetimeVariation: 0.1
+    radius: 0.3
+    speed: 3.5
+    speedVariation: 0.85
+    drag: 2
+    size: 0.11, 0.09
+    sizeVariation: 0.4
+    spin: 180
+    rotationVariation: 180
+    color: "#d3b896f0"
+    endColor: "#92806f00"
+
+- type: mcParticleEffect
+  id: MCParticleSupplyLandingSnow
+  layers:
+  - count: 15
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    lifetime: 0.65
+    lifetimeVariation: 0.13
+    radius: 0.36
+    speed: 2.4
+    speedVariation: 0.55
+    drag: 2
+    size: 0.49, 0.49
+    sizeVariation: 0.22
+    endScale: 1.6
+    rotationVariation: 180
+    color: "#e2effcda"
+    endColor: "#b6cbdc00"
+    opacityOverLife: [0.85, 1, 0.72, 0.36, 0]
+  - count: 20
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: snow
+    lifetime: 0.48
+    lifetimeVariation: 0.11
+    radius: 0.32
+    speed: 3.4
+    speedVariation: 0.75
+    drag: 1.7
+    size: 0.11, 0.12
+    sizeVariation: 0.4
+    spin: 180
+    rotationVariation: 180
+    color: "#f4f9fff5"
+    endColor: "#bdd5ec00"

@@ -30,6 +30,7 @@
   abstract: true
   components:
   - type: Area
+    paradropping: true
     CAS: true
     fulton: true
     lasing: true
@@ -44,6 +45,7 @@
   id: MCAreaOutpostOrionUnderground
   abstract: true
   components:
+  - type: MCBlockAntennaSignal
   - type: Area
     CAS: false
     fulton: false
@@ -59,6 +61,8 @@
   id: MCAreaOutpostOrionCaves
   abstract: true
   components:
+  - type: MCCaveRadioInterference
+  - type: MCBlockAntennaSignal
   - type: Area
     CAS: false
     fulton: false

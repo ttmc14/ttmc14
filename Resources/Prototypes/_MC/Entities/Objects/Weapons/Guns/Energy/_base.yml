@@ -55,3 +55,12 @@
     head:
       sprite: _MC/Effects/Beams/warlock.rsi
       state: base_head
+
+- type: entity
+  id: MCEffectDropshipLaserImpact
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: MCParticleEmitter
+    effect: MCParticleDropshipLaserImpact
+  - type: TimedDespawn
+    lifetime: 0.6

@@ -1,6 +1,7 @@
 - type: entity
   parent: MCPodlockShipIndestructible
   id: MCPodlockShipCanterbury
+  categories: [ MCShuttleVehicleMapping ]
   name: umbillical airlock
   suffix: Canterbury
   abstract: true
@@ -30,6 +31,7 @@
 - type: entity
   parent: MCShutterShip
   id: MCShutterShipCanterbury
+  categories: [ MCShuttleVehicleMapping ]
   name: transit shutters
   suffix: Canterbury
   abstract: true

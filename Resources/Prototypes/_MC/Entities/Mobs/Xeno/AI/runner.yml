@@ -1,75 +1,82 @@
 - type: entity
+  abstract: true
+  parent: MCAIXenoTier1
   id: MCAIXenoRunner
   components:
+  - type: MCHiveMember
+    canRaid: false
+    evolutions:
+      MCXenoBull: MCXenoBullAI
+      MCXenoPanther: MCXenoPantherAI
+      MCXenoHivelord: MCXenoHivelordAI
+      MCXenoWarrior: MCXenoWarriorAI
   - type: MCAIAgent
+    presets:
+      survival: MCXenoScoutSurvivalSenses
+      combat: MCXenoCombatSenses
     goals:
-
     - desiredState:
         EnemyDead: true
       preconditions:
         Enemy: true
+        IsolatedEnemy: true
+        Retreat: false
       priority: 10
 
     - desiredState:
-        Explore: true
-      priority: 1
+        Evade: true
+      preconditions:
+        Enemy: true
+        EnemyInRange: false
+      priority: 15
+
+    - desiredState:
+        Hide: true
+      preconditions:
+        Enemy: false
+      priority: 12
+
+    - desiredState:
+        Emerge: true
+      preconditions:
+        Enemy: true
+      priority: 16
+
+    - desiredState:
+        SectorScouted: true
+      preconditions:
+        Threatened: false
+        Retreat: false
+        Enemy: false
+      priority: 4
 
     sensors:
-
-    - !type:MCAISensorNearestHostile
-      conditionKey: Enemy
-      outputTargetKey: hostile
-
-    - !type:MCAISensorTargetDead
-      conditionKey: EnemyDead
+    - !type:MCAISensorXenoAbilityTarget
+      conditionKey: CanPounce
       targetKey: hostile
-
-    - !type:MCAISensorRangeToTarget
-      conditionKey: EnemyInRange
-      targetKey: hostile
-      range: 1.3
-
-    - !type:MCAISensorRangeToTarget
-      conditionKey: EnemyInRangeClose
-      targetKey: hostile
-      range: 0.95
-
-    - !type:MCAISensorRangeToTarget
-      conditionKey: EnemyInRangeFar
-      targetKey: hostile
-      range: 6.75
-
-    - !type:MCAISensorCheckHealthLevel
-      conditionKey: LowHealth
-      threshold: 0.5
-
-    - !type:MCAISensorCheckPlasmaLevel
-      conditionKey: LowPlasma
-      threshold: 0.25
-
-    - !type:MCAISensorCheckPlasmaLevel
-      conditionKey: HighPlasma
-      threshold: 0.95
+      chargeRange: 6
+      filter:
+        Enemy: true
 
     actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoPounce
+      targetKey: hostile
+      preconditions:
+        CanPounce: true
+        EnemyInRange: false
+      effects:
+        EnemyDead: true
+      cost: 0.3
 
     - !type:MCAIActionMoveToTarget
       targetKey: hostile
+      avoidBreaching: true
       preconditions:
         Enemy: true
+        Resting: false
       effects:
         EnemyInRange: true
-
-    - !type:MCAIActionUse
-      targetKey: hostile
-      preconditions:
-        Enemy: true
-        EnemyInRangeFar: true
-      effects:
-        EnemyDead: true
-        EnemyInRange: true
-      cost: 0.5
-      actionPrototype: MCActionXenoPounce
 
     - !type:MCAIActionMeleeAttack
       targetKey: hostile
@@ -78,16 +85,36 @@
         EnemyInRange: true
       effects:
         EnemyDead: true
-      cost: 1.0
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoEvasion
+      effects:
+        Evade: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoHide
+      toggled: true
+      effects:
+        Hide: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoHide
+      toggled: false
+      effects:
+        Emerge: true
 
     - !type:MCAIActionFindExplorePoint
-      outputTargetKey: ExplorePoint
+      scope: Scout
+      exploreRadius: 16
+      outputTargetKey: ScoutSite
       effects:
-        FoundExplorePoint: true
+        ScoutSiteFound: true
 
     - !type:MCAIActionMoveToTarget
-      targetKey: ExplorePoint
+      targetKey: ScoutSite
+      avoidBreaching: true
       preconditions:
-        FoundExplorePoint: true
+        ScoutSiteFound: true
+        Resting: false
       effects:
-        Explore: true
+        SectorScouted: true

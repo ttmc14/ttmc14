@@ -40,7 +40,7 @@
   - type: WieldDelay
     baseDelay: 0.5
   - type: WieldableSpeedModifiers
-    base: 0.8
+    base: 0.909091
     light: 1
     medium: 1
     heavy: 1
@@ -115,21 +115,27 @@
     zeroOnlyOnEmpty: true
   - type: Appearance
 
+- type: Tag
+  id: MCMagazineSMG90
+
 - type: entity
-  parent: CMCartridge10x20mm
+  parent: MCCartridge
   id: MCCartridgeSMG90
   name: патрон (10x20mm)
   description: 10x20mm
   components:
   - type: Tag
     tags:
-    - Cartridge
+    - MCCartridge
     - MCCartridgeSMG90
   - type: CartridgeAmmo
     proto: MCBulletSMG90
 
+- type: Tag
+  id: MCCartridgeSMG90
+
 - type: entity
-  parent: Bullet10x20mm
+  parent: MCBullet
   id: MCBulletSMG90
   categories: [ HideSpawnMenu ]
   components:
@@ -153,9 +159,3 @@
     thresholds:
     - range: 5
       falloff: 5
-
-- type: Tag
-  id: MCMagazineSMG90
-
-- type: Tag
-  id: MCCartridgeSMG90

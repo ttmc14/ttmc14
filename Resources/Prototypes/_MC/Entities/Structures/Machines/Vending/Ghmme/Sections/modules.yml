@@ -17,8 +17,9 @@
         recommended: true
       - id: MCVendorBundleModuleValiChemical
       - id: MCVendorBundleModuleSvalinnEnergyShield
-      # Loki Illusion Module
-      # Thor Armorlock Module
+      - id: MCArmorModuleLoki
+      - id: MCArmorModuleThor
+      - id: MCArmorModulePluto
 
 - type: entity
   id: MCVendingSectionsArmorModulesStorage
@@ -35,6 +36,8 @@
       - id: MCArmorModuleStorageGeneral
       - id: MCArmorModuleStorageEngineering
       - id: MCArmorModuleStorageGrenade
+      - id: MCArmorModuleStorageMagazine
+      - id: MCArmorModuleStorageIntegrated
 
 - type: entity
   id: MCVendingSectionsArmorModulesHelmet
@@ -48,5 +51,6 @@
       entries:
       - id: MCArmorModuleHelmetWelding
       - id: MCArmorModuleHelmetBinoculars
-      #- id: MCArmorModuleHelmetArtemisMk1
-      #- id: MCArmorModuleHelmetAntenna
+      - id: MCArmorModuleHelmetAntenna
+      - id: MCArmorModuleHelmetArtemisMk1
+      - id: MCArmorModuleHelmetMotionDetector

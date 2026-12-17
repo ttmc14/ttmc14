@@ -1,6 +1,7 @@
 - type: entity
   parent: MCPropNoFixture
   id: MCPropShuttleEngineTadpole
+  categories: [ MCShuttleVehicleMapping ]
   name: engine tadpole
   components:
   - type: Sprite

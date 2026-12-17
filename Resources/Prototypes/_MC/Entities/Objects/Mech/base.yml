@@ -51,6 +51,13 @@
       rmc-mech-pilot: !type:ContainerSlot
   - type: Damageable
     damageContainer: Inorganic
+  - type: MCParticleVehicleDamage
+    maximumDamage: 400
+    lightSmoke: MCParticleVehicleSmoke
+    heavySmoke: MCParticleVehicleSmokeHeavy
+  - type: MCParticleSurface
+    impact: MCParticleImpactMetal
+    destruction: MCParticleDebris
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg

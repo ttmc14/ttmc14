@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from https://github.com/UngaCo/UngaMarines-13/commit/4393675af57677a89e941e124b4cf911ed835e81 (icons/obj/machines/telecomms.dmi, icons/obj/structures/mainship_props.dmi, icons/obj/structures/structures.dmi). Original artwork: https://github.com/cmss13-devs/cmss13/blob/7cb618c69b75873f3ce893022fe08d1233b3152d/icons/obj/items/lighting.dmi, https://github.com/cmss13-devs/cmss13/blob/7cb618c69b75873f3ce893022fe08d1233b3152d/icons/obj/pipes/power_cond_heavy.dmi, https://github.com/cmss13-devs/cmss13/blob/7cb618c69b75873f3ce893022fe08d1233b3152d/icons/obj/structures/props/ice_colony/props.dmi, https://github.com/cmss13-devs/cmss13/blob/7cb618c69b75873f3ce893022fe08d1233b3152d/icons/obj/structures/props/mining.dmi, https://github.com/cmss13-devs/cmss13/blob/b5a595ce32f9bb4fc8abde0efe21196b3862d8bf/icons/obj/objects.dmi, https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/obj/machines/telecomms.dmi, https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/obj/structures.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "small_wire",
+      "directions": 4
+    },
+    {
+      "name": "lightstick_spoke1"
+    },
+    {
+      "name": "planter_box_soil",
+      "directions": 8
+    },
+    {
+      "name": "soil_grid"
+    },
+    {
+      "name": "barrier0"
+    },
+    {
+      "name": "rail",
+      "directions": 8
+    },
+    {
+      "name": "rail_bumpers",
+      "directions": 8
+    },
+    {
+      "name": "powercableheavy",
+      "directions": 4
+    },
+    {
+      "name": "powerconnectortwoside",
+      "directions": 4
+    },
+    {
+      "name": "powerconnectorfourside"
+    },
+    {
+      "name": "ladder11"
+    },
+    {
+      "name": "comm_server_off"
+    }
+  ]
+}

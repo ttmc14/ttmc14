@@ -90,7 +90,6 @@
     damage:
       types:
         MCBurn: 4.8
-  - type: MCAIPathfindingIgnore # ALERT
 
 - type: entity
   parent: MCDoorXenoResin

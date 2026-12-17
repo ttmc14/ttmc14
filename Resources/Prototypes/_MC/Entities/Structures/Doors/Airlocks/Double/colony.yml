@@ -1,0 +1,19 @@
+# Place two leaves facing each other, as for the other MC double airlocks.
+
+- type: entity
+  parent: MCAirlockColonyGlass
+  id: MCDoubleDoorColonyGlass
+  name: double glass colony airlock
+  components:
+  - type: CMDoubleDoor
+  - type: Sprite
+    sprite: _MC/Structures/Doors/Airlocks/double_glass.rsi
+
+- type: entity
+  parent: MCAirlockColony
+  id: MCDoubleDoorColonySolid
+  name: double colony airlock
+  components:
+  - type: CMDoubleDoor
+  - type: Sprite
+    sprite: _MC/Structures/Doors/Airlocks/double_solid.rsi

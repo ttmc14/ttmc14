@@ -1,12 +1,9 @@
-﻿namespace Content.Server._MC.AI.Planner.Objects;
+namespace Content.Server._MC.AI.Planner.Objects;
 
-public struct ActionData
-{
-    public int PrecMask;
-    public int PrecValue;
-
-    public int EffMask;
-    public int EffValue;
-
-    public float Cost;
-}
+internal readonly record struct ActionData(
+    MCAIState Preconditions,
+    MCAIState Required,
+    MCAIState Effects,
+    MCAIState Preserved,
+    MCAIState Values,
+    float Cost);

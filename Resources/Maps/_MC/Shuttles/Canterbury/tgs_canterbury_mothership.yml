@@ -101,6 +101,7 @@ entities:
   - uid: 1
     components:
     - type: MCShuttlePreventCollide
+    - type: MCBlockAntennaSignal
     - type: MetaData
       name: ТГК Кентбери "Мазершип"
     - type: Transform
@@ -1635,7 +1636,7 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-- proto: MCCaseSentryST571
+- proto: MCStorageCaseSentryFilledBase
   entities:
   - uid: 103
     components:

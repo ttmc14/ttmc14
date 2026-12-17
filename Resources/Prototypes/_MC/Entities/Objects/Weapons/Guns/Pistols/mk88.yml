@@ -17,9 +17,12 @@
     damage:
       types:
         MCBrute: 8
+  - type: WieldableSpeedModifiers
+    base: 0.909091
   - type: Gun
     selectedMode: FullAuto
     shotsPerBurst: 3
+    burstCooldown: 0.48
     availableModes:
     - FullAuto
     - Burst
@@ -36,14 +39,14 @@
     scatterWielded: -8
     scatterUnwielded: 26
     baseFireRate: 5
-    burstFireRateMultiplier: 2
+    burstFireRateMultiplier: 2.4
     modifiers:
       Burst:
-        fireDelay: 0.1665
-        maxScatterModifier: 10
+        fireDelay: 0
+        maxScatterModifier: 6.67
         useBurstScatterMult: true
         unwieldedScatterMultiplier: 2
-        shotsToMaxScatter: 6
+        shotsToMaxScatter: 4
       FullAuto:
         fireDelay: 0
         maxScatterModifier: 8
@@ -126,7 +129,7 @@
     proto: MCBulletPistolMK88
 
 - type: entity
-  parent: CMBulletBase
+  parent: MCLegacyPistolBullet
   id: MCBulletPistolMK88
   name: bullet (.9mm AP)
   components:

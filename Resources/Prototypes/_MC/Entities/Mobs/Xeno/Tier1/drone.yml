@@ -114,6 +114,8 @@
 - type: entity
   parent:
   - MCXenoDrone
-  - MCAIXenoNymph
+  - MCAIXenoDrone
   id: MCXenoDroneAI
   suffix: AI
+  components:
+  - type: XenoHidden

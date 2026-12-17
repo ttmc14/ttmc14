@@ -7,6 +7,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._MC.Engineering.Deploy.Components;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(MCDeploySystem))]
 public sealed partial class MCDeployComponent : Component
 {
     /// <summary>
@@ -41,6 +42,12 @@ public sealed partial class MCDeployComponent : Component
     /// </remarks>
     [DataField, AutoNetworkedField]
     public bool DeployAllowed = true;
+
+    /// <summary>
+    /// An empty-hand click in combat mode strikes this item.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool AttackInCombatMode;
 
     /// <summary>
     /// Allows you to undeploy an entity manually.

@@ -57,6 +57,8 @@
       path: /Audio/_RMC14/Effects/laser_cannon.ogg
       params:
         volume: -6
+    impactEffects:
+    - MCEffectDropshipLaserImpact
     fire:
       type: RMCTileFireLaser
       range: 3

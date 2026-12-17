@@ -39,8 +39,9 @@
 
 - type: entity
   parent: MCItem
-  id: MCCartridge
+  id: MCCartridgeNoVisuals
   name: cartridge
+  categories: [ HideSpawnMenu ]
   abstract: true
   components:
   - type: Tag
@@ -85,6 +86,12 @@
       params:
         volume: -1
   - type: Appearance
+
+- type: entity
+  parent: MCCartridgeNoVisuals
+  id: MCCartridge
+  abstract: true
+  components:
   - type: SpentAmmoVisuals
 
 - type: Tag

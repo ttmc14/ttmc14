@@ -63,6 +63,12 @@ public sealed partial class MeleeWeaponComponent : Component
     public float AttackRate = 1f;
 
     /// <summary>
+    /// Minimum time before this weapon can attack after it is wielded in both hands.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan WieldAttackDelay;
+
+    /// <summary>
     /// Are we currently holding down the mouse for an attack.
     /// Used so we can't just hold the mouse button and attack constantly.
     /// </summary>

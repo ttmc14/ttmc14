@@ -36,7 +36,6 @@ public sealed class FailAndStartPresetTest
 
 - type: entity
   id: TestRule
-  parent: BaseGameRule
   categories: [ GameRules ]
   components:
   - type: GameRule
@@ -45,7 +44,6 @@ public sealed class FailAndStartPresetTest
 
 - type: entity
   id: TestRuleTenPlayers
-  parent: BaseGameRule
   categories: [ GameRules ]
   components:
   - type: GameRule

@@ -33,6 +33,9 @@
   - type: PointLight
     radius: 5
     color: "#bf6d02"
+  - type: MCParticleEmitter
+    effect: MCParticleTileFire
+    useLightColor: true
   - type: EffectVisuals
   - type: RMCIgniteOnCollide
     maxStacks: 20

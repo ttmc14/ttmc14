@@ -130,11 +130,11 @@
       # Albedo
       - name: mc-asrs-albedo-case
         icon:
-          sprite: _MC/Objects/Items/case.rsi
-          state: case_med
+          sprite: _MC/Objects/Items/Cases/r312.rsi
+          state: base
         cost: 500
         entities:
-        - MCCaseR312SpecCase
+        - MCStorageCaseR312Filled
       - name: mc-asrs-albedo
         icon:
           sprite: _MC/Objects/Weapons/Guns/Revolvers/r312.rsi

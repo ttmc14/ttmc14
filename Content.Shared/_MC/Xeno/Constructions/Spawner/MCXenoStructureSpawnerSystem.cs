@@ -1,4 +1,5 @@
-﻿using Content.Shared._MC.Xeno.Hive.Systems.Main;
+using Content.Shared._MC.Xeno.Hive.Systems.Main;
+using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Coordinates;
 using Content.Shared.Mobs;
@@ -22,6 +23,7 @@ public sealed class MCXenoStructureSpawnerSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<NewXenoEvolvedEvent>(OnEvolved);
         SubscribeLocalEvent<MCXenoStructureSpawnerTargetComponent, MobStateChangedEvent>(RemoveFromSpawner);
         SubscribeLocalEvent<MCXenoStructureSpawnerTargetComponent, ComponentShutdown>(RemoveFromSpawner);
     }
@@ -54,6 +56,18 @@ public sealed class MCXenoStructureSpawnerSystem : EntitySystem
         }
     }
 
+    private void OnEvolved(ref NewXenoEvolvedEvent args)
+    {
+        if (_net.IsClient || !TryComp<MCXenoStructureSpawnerTargetComponent>(args.OldXeno.Owner, out var old) ||
+            !TryComp<MCXenoStructureSpawnerComponent>(old.Origin, out var spawner) ||
+            !spawner.Entities.Remove(args.OldXeno.Owner))
+            return;
+
+        EnsureComp<MCXenoStructureSpawnerTargetComponent>(args.NewXeno).Origin = old.Origin;
+        spawner.Entities.Add(args.NewXeno);
+        Dirty(old.Origin, spawner);
+    }
+
     private void RemoveFromSpawner<TEvent>(Entity<MCXenoStructureSpawnerTargetComponent> entity, ref TEvent args) where TEvent : notnull
     {
         if (!TryComp<MCXenoStructureSpawnerComponent>(entity.Comp.Origin, out var spawnerComponent))
@@ -80,12 +94,9 @@ public sealed class MCXenoStructureSpawnerSystem : EntitySystem
 
         _mcXenoHive.SetSameHive(entity.Owner, instance);
 
-        var taget = EnsureComp<MCXenoStructureSpawnerTargetComponent>(instance);
-
-        taget.Origin = entity.Owner;
+        var target = EnsureComp<MCXenoStructureSpawnerTargetComponent>(instance);
+        target.Origin = entity.Owner;
         entity.Comp.Entities.Add(instance);
-
-        Dirty(instance, taget);
         Dirty(entity);
     }
 }

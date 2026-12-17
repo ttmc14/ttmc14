@@ -2,12 +2,15 @@
 using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
+using Content.Shared.HealthExaminable;
 using Content.Shared.IdentityManagement;
 
 namespace Content.Shared._RMC14.HealthExaminable;
 
 public sealed class RMCHealthExaminableSystem : EntitySystem
 {
+    [Dependency] private readonly HealthExaminableSystem _healthExaminable = default!;
+
     private readonly ImmutableArray<FixedPoint2> _thresholds = ImmutableArray.Create<FixedPoint2>(25, 50, 75);
 
     public override void Initialize()
@@ -17,7 +20,8 @@ public sealed class RMCHealthExaminableSystem : EntitySystem
 
     private void OnExamined(Entity<RMCHealthExaminableComponent> ent, ref ExaminedEvent args)
     {
-        if (!TryComp(ent, out DamageableComponent? damageable))
+        if (!_healthExaminable.CanExamineHealth(ent, args.Examiner) ||
+            !TryComp(ent, out DamageableComponent? damageable))
             return;
 
         using (args.PushGroup(nameof(RMCHealthExaminableSystem), -1))

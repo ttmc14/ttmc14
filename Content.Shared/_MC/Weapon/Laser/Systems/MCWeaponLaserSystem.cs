@@ -1,41 +1,29 @@
-﻿using Content.Shared._MC.Line;
-using Content.Shared._MC.Power.Systems.Providing;
 using Content.Shared._MC.Weapon.Laser.Components;
 using Content.Shared._MC.Weapons.AttackModeSelection.Core.Events;
-using Content.Shared.Popups;
-using Content.Shared.Projectiles;
+using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
-using Robust.Shared.Audio.Systems;
-using Robust.Shared.Containers;
-using Robust.Shared.Physics.Systems;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._MC.Weapon.Laser.Systems;
 
+/// <summary>
+/// Applies the selected laser firing mode to the gun and its cell ammunition supply.
+/// </summary>
 public sealed partial class MCWeaponLaserSystem : EntitySystem
 {
-    public static readonly VerbCategory Modes =
+    private static readonly VerbCategory Modes =
         new("mc-verb-categories-weapon-laser-modes", "/Textures/Interface/AdminActions/tricks.png", iconsOnly: false) { Columns = 1 };
 
-    [Dependency] private readonly SharedAudioSystem _audio = null!;
-    [Dependency] private readonly SharedContainerSystem _container = null!;
-    [Dependency] private readonly SharedTransformSystem _transform = null!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = null!;
-    [Dependency] private readonly SharedPopupSystem _popup = null!;
-    [Dependency] private readonly SharedProjectileSystem _projectile = null!;
-
+    [Dependency] private readonly RMCSelectiveFireSystem _selectiveFire = null!;
     [Dependency] private readonly SharedGunSystem _gun = null!;
 
-    [Dependency] private readonly MCLineSystem _mcLine = null!;
-    [Dependency] private readonly MCProvidingSharedBatterySystem _mcProvidingBattery = null!;
-
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
 
+        InitializeAmmunition();
         InitializeAppearance();
 
         SubscribeLocalEvent<MCWeaponLaserComponent, ComponentStartup>(OnStartup);
@@ -43,8 +31,7 @@ public sealed partial class MCWeaponLaserSystem : EntitySystem
         SubscribeLocalEvent<MCWeaponLaserComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
         SubscribeLocalEvent<MCWeaponLaserComponent, MCAttackModeSelectionEvent>(OnModeSelect);
 
-        SubscribeLocalEvent<MCWeaponLaserComponent, TakeAmmoEvent>(OnTakeAmmo);
-        SubscribeLocalEvent<MCWeaponLaserComponent, GetAmmoCountEvent>(OnGetAmmoCount);
+        SubscribeLocalEvent<MCWeaponLaserComponent, GetFireModesEvent>(OnGetFireModes);
     }
 
     private void OnStartup(Entity<MCWeaponLaserComponent> entity, ref ComponentStartup args)
@@ -65,44 +52,21 @@ public sealed partial class MCWeaponLaserSystem : EntitySystem
                 Text = key,
                 Icon = mode.Icon,
                 Category = Modes,
-                Act = () =>
-                {
-                    SetMode(entity, key);
-                },
+                Act = () => SetMode(entity, key),
             });
         }
     }
 
-    private void OnModeSelect(Entity<MCWeaponLaserComponent> entity, ref MCAttackModeSelectionEvent args)
-    {
+    private void OnModeSelect(Entity<MCWeaponLaserComponent> entity, ref MCAttackModeSelectionEvent args) =>
         SetMode(entity, args.Id);
-    }
 
-    private void OnTakeAmmo(Entity<MCWeaponLaserComponent> entity, ref TakeAmmoEvent args)
+    private static void OnGetFireModes(Entity<MCWeaponLaserComponent> entity, ref GetFireModesEvent args)
     {
-        args.Ammo.Add((entity, entity.Comp));
-    }
+        if (entity.Comp.Mode?.Trigger is not { } trigger)
+            return;
 
-    private void OnGetAmmoCount(Entity<MCWeaponLaserComponent> entity, ref GetAmmoCountEvent args)
-    {
-        UpdateShots(entity);
-
-        args.Count = entity.Comp.Shots;
-        args.Capacity = entity.Comp.Shots;
-    }
-
-    private bool TryGetAmmo(Entity<MCWeaponLaserComponent> entity, out Entity<MCWeaponLaserAmmoComponent> ammoEntity)
-    {
-        ammoEntity = default;
-
-        if (!_container.TryGetContainer(entity, entity.Comp.ContainerId, out var container))
-            return false;
-
-        if (!container.ContainedEntities.TryFirstOrNull(out var uid) || !TryComp<MCWeaponLaserAmmoComponent>(uid, out var component))
-            return false;
-
-        ammoEntity = (uid.Value, component);
-        return true;
+        args.Modes = trigger;
+        args.Set = trigger;
     }
 
     private void SetMode(Entity<MCWeaponLaserComponent> entity, string modeKey)
@@ -114,6 +78,9 @@ public sealed partial class MCWeaponLaserSystem : EntitySystem
         }
 
         entity.Comp.Mode = mode;
+        DirtyField(entity, entity.Comp, nameof(MCWeaponLaserComponent.Mode));
+
+        UpdateShots(entity);
 
         if (!TryComp<GunComponent>(entity, out var gunComponent))
         {
@@ -121,28 +88,15 @@ public sealed partial class MCWeaponLaserSystem : EntitySystem
             return;
         }
 
+        if (TryComp<RMCSelectiveFireComponent>(entity, out var selective))
+        {
+            _selectiveFire.SetBaseFireRate((entity, selective), mode.FireRate);
+            return;
+        }
+
         gunComponent.FireRate = mode.FireRate;
+        Dirty(entity, gunComponent);
 
         _gun.RefreshModifiers(entity.Owner);
-    }
-
-    private void UpdateShots(Entity<MCWeaponLaserComponent> entity)
-    {
-        if (!TryGetAmmo(entity, out var ammoEntity))
-            return;
-
-        if (entity.Comp.Mode is not { } mode)
-            return;
-
-        if (!_mcProvidingBattery.Supported)
-            return;
-
-        var count = _mcProvidingBattery.GetCharge(ammoEntity) / mode.Shots;
-        var capacity = _mcProvidingBattery.GetMaxCharge(ammoEntity) / mode.Shots;
-
-        entity.Comp.Shots = (int) count;
-        entity.Comp.Capacity = (int) capacity;
-
-        DirtyFields(entity, entity.Comp, null, nameof(MCWeaponLaserComponent.Shots), nameof(MCWeaponLaserComponent.Capacity));
     }
 }

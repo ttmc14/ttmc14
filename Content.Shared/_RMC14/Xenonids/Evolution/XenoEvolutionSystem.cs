@@ -150,17 +150,31 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (!CanEvolvePopup(xeno, args.Choice))
+        TryStartEvolution(xeno, args.Choice, autonomous: false);
+    }
+
+    /// <summary>
+    /// Starts the delay for the chosen caste. The controller confirms its caste again on completion.
+    /// </summary>
+    public bool TryStartEvolution(Entity<XenoEvolutionComponent> xeno, EntProtoId choiceId, bool autonomous)
+    {
+        if (_net.IsClient)
+            return false;
+
+        if (!CanEvolvePopup(xeno, choiceId, !autonomous))
         {
-            Log.Warning($"{ToPrettyString(actor)} sent an invalid evolution choice: {args.Choice}.");
-            return;
+            if (!autonomous)
+            {
+                Log.Warning($"{ToPrettyString(xeno)} sent an invalid evolution choice: {choiceId}.");
+            }
+            return false;
         }
 
-        if (!DamagedCheckPopup(xeno, false))
-            return;
+        if (!DamagedCheckPopup(xeno, false, !autonomous))
+            return false;
 
         var time = _timing.CurTime;
-        if (_prototypes.TryIndex(args.Choice, out var choice) &&
+        if (_prototypes.TryIndex(choiceId, out var choice) &&
             choice.HasComponent<XenoEvolutionGranterComponent>(_compFactory) &&
             _xenoHive.GetHive(xeno.Owner) is { } hive &&
             hive.Comp.LastQueenDeath is { } lastQueenDeath &&
@@ -177,10 +191,10 @@ public sealed class XenoEvolutionSystem : EntitySystem
             }
 
             _popup.PopupEntity(msg, xeno, xeno, PopupType.MediumCaution);
-            return;
+            return false;
         }
 
-        var ev = new XenoEvolutionDoAfterEvent(args.Choice);
+        var ev = new XenoEvolutionDoAfterEvent(choiceId) { Autonomous = autonomous };
         var doAfter = new DoAfterArgs(EntityManager, xeno, xeno.Comp.EvolutionDelay, ev, xeno)
         {
             BreakOnRest = false,
@@ -189,16 +203,17 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (xeno.Comp.EvolutionDelay > TimeSpan.Zero)
             _popup.PopupClient(Loc.GetString("cm-xeno-evolution-start"), xeno, xeno);
 
-        if (_doAfter.TryStartDoAfter(doAfter))
-        {
-            _jitter.DoJitter(xeno, xeno.Comp.EvolutionDelay, true, 80, 8, true);
+        if (!_doAfter.TryStartDoAfter(doAfter))
+            return false;
 
-            var popupOthers = Loc.GetString("rmc-xeno-evolution-start-others", ("xeno", xeno));
-            _popup.PopupEntity(popupOthers, xeno, Filter.PvsExcept(xeno), true, PopupType.Medium);
+        _jitter.DoJitter(xeno, xeno.Comp.EvolutionDelay, true, 80, 8, true);
 
-            var popupSelf = Loc.GetString("rmc-xeno-evolution-start-self");
-            _popup.PopupEntity(popupSelf, xeno, xeno, PopupType.Medium);
-        }
+        var popupOthers = Loc.GetString("rmc-xeno-evolution-start-others", ("xeno", xeno));
+        _popup.PopupEntity(popupOthers, xeno, Filter.PvsExcept(xeno), true, PopupType.Medium);
+
+        var popupSelf = Loc.GetString("rmc-xeno-evolution-start-self");
+        _popup.PopupEntity(popupSelf, xeno, xeno, PopupType.Medium);
+        return true;
     }
 
     private void OnXenoStrainBui(Entity<XenoEvolutionComponent> xeno, ref XenoStrainBuiMsg args)
@@ -244,16 +259,31 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (_net.IsClient ||
             args.Handled ||
             args.Cancelled ||
-            !_mind.TryGetMind(xeno, out _, out _) ||
-            !CanEvolvePopup(xeno, args.Choice))
+            !CanEvolvePopup(xeno, args.Choice, !args.Autonomous))
         {
             return;
         }
 
-        args.Handled = true;
+        var prototype = args.Choice;
+        if (args.Autonomous)
+        {
+            if (_mind.TryGetMind(xeno, out _, out _) || !DamagedCheckPopup(xeno, false, false))
+                return;
 
-        var newXeno = TransferXeno(xeno, args.Choice);
-        var ev = new NewXenoEvolvedEvent(xeno, newXeno, true);
+            var confirm = new MCXenoResolveAICasteEvent(args.Choice);
+            RaiseLocalEvent(xeno, ref confirm);
+            if (confirm.Variant is not { } variant)
+                return;
+
+            prototype = variant;
+        }
+        else if (!_mind.TryGetMind(xeno, out _, out _))
+            return;
+
+        args.Handled = true;
+        var newXeno = TransferXeno(xeno, prototype);
+        var subtractPoints = !xeno.Comp.EvolvesToWithoutPoints.Contains(args.Choice);
+        var ev = new NewXenoEvolvedEvent(xeno, newXeno, subtractPoints);
         RaiseLocalEvent(newXeno, ref ev, true);
 
         _adminLog.Add(LogType.RMCEvolve, $"Xenonid {ToPrettyString(xeno)} evolved into {ToPrettyString(newXeno)}");
@@ -327,6 +357,9 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (!TryComp(xeno, out DamageableComponent? damageable) ||
             damageable.TotalDamage <= 1)
             return true;
+
+        if (!doPopup)
+            return false;
 
         if (predicted)
             _popup.PopupClient(Loc.GetString("rmc-xeno-evolution-cant-evolve-damaged"), xeno, xeno, PopupType.MediumCaution);

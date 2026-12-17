@@ -14,6 +14,8 @@
     sprite: _MC/Objects/Weapons/Guns/Revolvers/r312.rsi
   - type: Clothing
     sprite: _MC/Objects/Weapons/Guns/Revolvers/r312.rsi
+  - type: WieldableSpeedModifiers
+    base: 1
   - type: Gun
     soundGunshot:
       path: /Audio/_MC/Weapons/Guns/Fire/t312.ogg
@@ -100,7 +102,7 @@
     magState: adrenaline
   - type: Sprite
     layers:
-    - state: adrenaline
+    - state: adrenaline-0
       map: [ "enum.GunVisualLayers.Base" ]
     - state: adrenaline-1
       map: [ "enum.GunVisualLayers.Mag" ]
@@ -119,7 +121,7 @@
     magState: russian_red
   - type: Sprite
     layers:
-    - state: russian_red
+    - state: russian_red-0
       map: [ "enum.GunVisualLayers.Base" ]
     - state: russian_red-1
       map: [ "enum.GunVisualLayers.Mag" ]
@@ -138,7 +140,7 @@
     magState: meraderm
   - type: Sprite
     layers:
-    - state: meraderm
+    - state: meraderm-0
       map: [ "enum.GunVisualLayers.Base" ]
     - state: meraderm-1
       map: [ "enum.GunVisualLayers.Mag" ]
@@ -157,7 +159,7 @@
     magState: neuraline
   - type: Sprite
     layers:
-    - state: neuraline
+    - state: neuraline-0
       map: [ "enum.GunVisualLayers.Base" ]
     - state: neuraline-1
       map: [ "enum.GunVisualLayers.Mag" ]
@@ -176,7 +178,7 @@
     magState: hypervene
   - type: Sprite
     layers:
-    - state: hypervene
+    - state: hypervene-0
       map: [ "enum.GunVisualLayers.Base" ]
     - state: hypervene-1
       map: [ "enum.GunVisualLayers.Mag" ]
@@ -195,7 +197,7 @@
     magState: combat
   - type: Sprite
     layers:
-    - state: combat
+    - state: combat-0
       map: [ "enum.GunVisualLayers.Base" ]
     - state: combat-1
       map: [ "enum.GunVisualLayers.Mag" ]
@@ -673,73 +675,3 @@
     - ReagentId: MCTricordrazine
       Quantity: 2.5
 
-# Case
-- type: entity
-  parent: MCCase
-  id: MCCaseAlbedoBase
-  abstract: true
-  components:
-  - type: Sprite
-    sprite: _MC/Objects/Items/case.rsi
-    layers:
-    - map: [ "full" ]
-      state: case_med
-    - map: [ "empty" ]
-      state: empty_case
-      visible: false
-  - type: Icon
-    sprite: _MC/Objects/Items/case.rsi
-    state: case_med
-  - type: Storage
-    maxItemSize: Normal
-    grid:
-    - 0,0,1,3 # 8 slots
-
-- type: entity
-  parent: MCCaseAlbedoBase
-  id: MCCaseR312SpecCase
-  name: R-312 'Albedo' Revolver special case
-  description: High-tech case made by BMSS for delivery their special weapons. Label on this case says 'Since we have already called Nigredo death, within the same metaphor we can call Albedo life. It is time to shoot at people legally.'
-  components:
-  - type: Tag
-    tags:
-    - MCCaseR312SpecCase
-  - type: Sprite
-    sprite: _MC/Objects/Items/case.rsi
-    state: case_med
-  - type: Icon
-    sprite: _MC/Objects/Items/case.rsi
-    state: case_med
-  - type: Storage
-    maxItemSize: Normal
-    grid:
-    - 0,0,1,3 # 8 slots
-    whitelist:
-      tags:
-      - MCWeaponRevolverR312
-      - MCSpeedloaderR312
-      - MCCartridgeRevolverR312
-      - MCBoxHandfulR312
-  - type: StorageFill
-    contents:
-    - id: MCWeaponRevolverR312
-      amount: 1
-    - id: MCSpeedloaderR312MedicalAdrenaline
-      amount: 1
-    - id: MCBoxHandfulR312MedicalAdrenaline
-      amount: 1
-    - id: MCBoxHandfulR312MedicalRussianRed
-      amount: 1
-    - id: MCBoxHandfulR312MedicalMeraderm
-      amount: 1
-    - id: MCBoxHandfulR312MedicalHypervene
-      amount: 1
-    - id: MCBoxHandfulR312MedicalNeuraline
-      amount: 1
-    - id: MCBoxHandfulR312MedicalCombat
-      amount: 1
-    - id: MCPouchR312
-      amount: 1
-
-- type: Tag
-  id: MCCaseR312SpecCase

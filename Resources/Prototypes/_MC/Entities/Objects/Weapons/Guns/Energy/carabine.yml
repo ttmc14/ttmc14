@@ -4,7 +4,7 @@
   - MCWeaponMagazineVisuals
   id: MCWeaponEnergyCarbine
   name: Terra Experimental laser carbine (TE-C)
-  description: "A TerraGov standard issue laser carbine, otherwise known as TE-C for short. It has an integrated charge selector for burst and scatter settings. Uses standard Terra Experimental (abbreviated as TE) power cells. As with all TE Laser weapons, they use a lightweight alloy combined without the need for bullets any longer decreases their weight and aiming speed quite some vs their ballistic counterparts. Has four firing modes: Auto Burst Standard, Spread, Impact, and Cripple."
+  description: "A TerraGov standard issue laser carbine, otherwise known as TE-C for short. It has an integrated charge selector for burst and scatter settings. Uses standard Terra Experimental (abbreviated as TE) power cells. As with all TE Laser weapons, they use a lightweight alloy combined without the need for bullets any longer decreases their weight and aiming speed quite some vs their ballistic counterparts. Its charge selector offers automatic fire, a three-beam spread and an impact pulse."
   components:
   - type: Sprite
     sprite: _MC/Objects/Weapons/Guns/Energy/carabine.rsi
@@ -25,23 +25,25 @@
   - type: RMCSelectiveFire
     baseFireModes:
     - FullAuto
-    scatterWielded: 10
-    scatterUnwielded: 1
+    scatterWielded: 1
+    scatterUnwielded: 10
     baseFireRate: 6.667 # 1 / 0.15
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 1
     accuracyMultiplierUnwielded: 0.65
   - type: RMCWeaponDamageFalloff
     falloffMultiplier: 0.5
+  - type: WieldableSpeedModifiers
+    base: 0.909091
   - type: WieldDelay
     baseDelay: 0.5
   - type: AttachableHolder
     slots:
-      rmc-aslot-barrel:
+      mc-attachment-barrel:
         whitelist:
           tags:
           - MCAttachmentBayonet
-      rmc-aslot-rail:
+      mc-attachment-rail:
         whitelist:
           tags:
           - MCAttachmentMagneticHarness
@@ -51,7 +53,7 @@
           - MCAttachmentT47RailScope
           # - TODO: Tactical Sensor
           # - TODO: Build a Sentry
-      rmc-aslot-underbarrel:
+      mc-attachment-underbarrel:
         whitelist:
           tags:
           - MCAttachmentLaserSight
@@ -60,23 +62,34 @@
           - MCAttachmentGyroscopicStabilizer
           - MCAttachmentMiniFlamethrower
           - MCAttachmentUnderbarrelShotgun
-          # - TODO: Underbarrel Pepper Gun
-  - type: AttachableHolderVisuals # I dont wanna do that :(
+          - MCAttachmentUnderbarrelWeaponPepperball
+  - type: AttachableHolderVisuals
     offsets:
-      rmc-aslot-barrel: 0.46875, 0.03125
-      rmc-aslot-rail: -0.3125, 0.125
-      rmc-aslot-underbarrel: 0.125, -0.125
+      mc-attachment-barrel: 0.500000, 0.031250
+      mc-attachment-underbarrel: 0.125000, -0.093750
+      mc-attachment-stock: -0.375000, 0.031250
+      mc-attachment-rail: 0.125000, 0.187500
   - type: MCWeaponLaser
     startingMode: Auto
     modes:
       Auto:
+        trigger: FullAuto
         shots: 40
         fireRate: 5
         projectileId: MCLaserCarabineAuto
         icon:
           sprite: _MC/Effects/Beams/base.rsi
           state: muzzle_beam
+      Spread:
+        trigger: SemiAuto
+        shots: 12
+        fireRate: 0.666667
+        projectileId: MCLaserCarabineSpread
+        icon:
+          sprite: _MC/Effects/Beams/blast.rsi
+          state: muzzle_beam
       Impact:
+        trigger: SemiAuto
         shots: 12
         fireRate: 5
         projectileId: MCLaserCarabineImpact
@@ -111,6 +124,8 @@
   parent: MCLaser
   id: MCLaserCarabineImpact
   components:
+  - type: MCParticleOnLaser
+    tint: "#ff7557"
   - type: MCLine
     tail:
       sprite: _MC/Effects/Beams/overcharge.rsi
@@ -133,3 +148,32 @@
     knockback: 3
     knockbackSpeed: 20
     maxDistance: 6
+
+- type: entity
+  parent: MCLaserCarabineAuto
+  id: MCLaserCarabineSpread
+  components:
+  - type: MCParticleOnLaser
+    tint: "#a272ff"
+  - type: MCLine
+    tail:
+      sprite: _MC/Effects/Beams/blast.rsi
+      state: impact_beam
+    body:
+      sprite: _MC/Effects/Beams/blast.rsi
+      state: beam
+    head:
+      sprite: _MC/Effects/Beams/blast.rsi
+      state: muzzle_beam
+  - type: MCLaserProjectile
+    maxLength: 8
+  - type: ProjectileSpread
+    proto: MCLaserCarabineSpread
+    count: 3
+    spread: 10
+  - type: Projectile
+    damage:
+      types:
+        MCBurn: 35
+  - type: CMArmorPiercing
+    amount: 20

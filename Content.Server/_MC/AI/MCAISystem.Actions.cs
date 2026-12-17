@@ -5,7 +5,7 @@ namespace Content.Server._MC.AI;
 
 public sealed partial class MCAISystem
 {
-private void ActionCurrentExecute(Entity<MCAIAgentComponent> entity, float frameTime)
+    private void ActionCurrentExecute(Entity<MCAIAgentComponent> entity, float frameTime)
     {
         var action = entity.Comp.Plan.CurrentAction;
         if (entity.Comp.Plan.CurrentActionState == MCAIActionState.Starting)

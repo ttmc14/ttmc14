@@ -1,12 +1,14 @@
 - type: entity
   parent: MCComputerIndestructible
   id: MCComputerShuttleControl
+  categories: [ MCShuttleVehicleMapping ]
   name: shuttle control console
   components:
   - type: Sprite
     layers:
     - state: terminal1_old
     - state: shuttle
+      shader: unshaded
   - type: ActivatableUI
     key: enum.MCShuttleConsoleUi.Key
   - type: UserInterface

@@ -15,12 +15,18 @@
     sprite: _MC/Objects/Weapons/Melee/Vali/sword.rsi
   - type: Item
     sprite: _MC/Objects/Weapons/Melee/Vali/sword.rsi
+  - type: MCWeaponVali
+    harvestAmount: 21
   - type: MeleeWeapon
     wideAnimationRotation: -90
-    attackRate: 0.8
+    attackRate: 0.8333333
     damage:
       types:
         MCBrute: 60
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        MCBrute: 10
 
 - type: Tag
   id: MCMeleeWeaponValiSword

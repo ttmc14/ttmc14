@@ -365,6 +365,7 @@ public sealed class ActionButton : Control, IEntityControl
 
         Label.Visible = Action != null;
         UpdateIcons();
+        DrawModeChanged();
     }
 
     public void ClearData()
@@ -447,8 +448,14 @@ public sealed class ActionButton : Control, IEntityControl
             return;
         }
 
-        // show a hover only if the action is usable or another action is being dragged on top of this
-        if (_beingHovered && (_controller.IsDragging || action.Enabled))
+        if (!action.Enabled)
+        {
+            _depressed = false;
+            SetOnlyStylePseudoClass(ContainerButton.StylePseudoClassDisabled);
+            return;
+        }
+
+        if (_beingHovered)
         {
             SetOnlyStylePseudoClass(ContainerButton.StylePseudoClassHover);
         }
@@ -469,12 +476,6 @@ public sealed class ActionButton : Control, IEntityControl
             SetOnlyStylePseudoClass(action.IconOn != null
                 ? ContainerButton.StylePseudoClassNormal
                 : ContainerButton.StylePseudoClassPressed);
-            return;
-        }
-
-        if (!action.Enabled)
-        {
-            SetOnlyStylePseudoClass(ContainerButton.StylePseudoClassDisabled);
             return;
         }
 

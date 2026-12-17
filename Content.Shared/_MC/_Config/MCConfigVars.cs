@@ -12,6 +12,36 @@ public sealed partial class MCConfigVars : CVars
     public static readonly CVarDef<bool> ChatEmoji =
         CVarDef.Create("mc.chat.emoji", true, CVar.ARCHIVE | CVar.CLIENT);
 
+    /// <summary>
+    /// Gain applied to gunshots on the listening client.
+    /// </summary>
+    public static readonly CVarDef<float> GunshotVolume =
+        CVarDef.Create("mc.audio.gunshot_volume", 1f, CVar.ARCHIVE | CVar.CLIENT);
+
+    /// <summary>
+    /// Selects the client particle preset. Values 0 through 3 retain the original presets and 4 uses custom values.
+    /// </summary>
+    public static readonly CVarDef<int> ParticleQuality =
+        CVarDef.Create("mc.graphics.particle_quality", 3, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    /// <summary>
+    /// Scales particle burst counts and stream rates as a percentage of full quality.
+    /// </summary>
+    public static readonly CVarDef<int> ParticleDensity =
+        CVarDef.Create("mc.graphics.particle_density", 100, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    /// <summary>
+    /// Limits the total number of live particles in the custom preset.
+    /// </summary>
+    public static readonly CVarDef<int> ParticleLimit =
+        CVarDef.Create("mc.graphics.particle_limit", 4096, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    /// <summary>
+    /// Maximum percentage of the custom particle limit available to attached emitters.
+    /// </summary>
+    public static readonly CVarDef<int> ParticleEmitterShare =
+        CVarDef.Create("mc.graphics.particle_emitter_share", 50, CVar.ARCHIVE | CVar.CLIENTONLY);
+
     /**
      * UI
      */
@@ -62,8 +92,11 @@ public sealed partial class MCConfigVars : CVars
      * ASRS
      */
 
-    public static readonly CVarDef<int> AsrsStartingBalance =
-        CVarDef.Create("mc.asrs_starting_balance", 500, CVar.REPLICATED | CVar.SERVER);
+    /// <summary>
+    /// Allows ASRS deliveries to active supply beacons on any map.
+    /// </summary>
+    public static readonly CVarDef<bool> AsrsAllowDeliveryAnywhere =
+        CVarDef.Create("mc.asrs.allow_delivery_anywhere", false, CVar.SERVERONLY);
 
     /**
      * Fire

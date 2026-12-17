@@ -57,7 +57,7 @@
   - type: ShootAtFixedPoint
     maxFixedRange: 30
   - type: WieldableSpeedModifiers
-    base: 0.75
+    base: 0.666667
 
 # Rocket shells
 - type: Tag
@@ -158,11 +158,13 @@
   description: Uh oh.
   categories: [ HideSpawnMenu ]
   components:
+  - type: MCParticleEmitter
+    effect: MCParticleRocketTrail
   - type: Tag
     tags:
     - MCDamageBomb
   - type: Projectile
-    impactEffect: BulletImpactEffect
+    impactEffect: null
     deleteOnCollide: false
     queueDeletion: true
     damage:
@@ -176,7 +178,6 @@
     rotation: 270
     layers:
     - state: shell
-  - type: CMExplosionEffect
   - type: ExplodeOnTrigger
   - type: MCExplosive
     power: 200

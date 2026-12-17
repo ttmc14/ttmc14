@@ -16,6 +16,7 @@
   - type: Item
     sprite: _MC/Objects/Weapons/Melee/Vali/spear.rsi
   - type: MeleeWeapon
+    attackRate: 0.9090909
     wideAnimationRotation: -135
     range: 2
     damage:

@@ -1,3 +1,4 @@
+using Content.Shared._MC.Explosion;
 using Content.Shared.Damage;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -67,6 +68,12 @@ public sealed partial class ExplosionPrototype : IPrototype
     /// </summary>
     [DataField("fireColor")]
     public Color? FireColor;
+
+    /// <summary>
+    /// Replaces the standard explosion overlay with a particle profile when configured.
+    /// </summary>
+    [DataField]
+    public ProtoId<MCExplosionParticleProfilePrototype>? ParticleProfile;
 
     /// <summary>
     ///     If an explosion finishes in less than this many iterations, play a small sound instead.

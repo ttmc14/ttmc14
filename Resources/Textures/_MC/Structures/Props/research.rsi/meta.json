@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from https://github.com/UngaCo/UngaMarines-13/commit/4393675af57677a89e941e124b4cf911ed835e81 (icons/obj/machines/research.dmi). Original artwork: https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/obj/machines/research.dmi, https://github.com/tgstation/tgstation/blob/e50cce0a59d598d1fa102dfb900942eab7dcd4d5/icons/obj/stationobjs.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "circuit_imprinter"
+    },
+    {
+      "name": "mechfab1"
+    },
+    {
+      "name": "d_analyzer"
+    },
+    {
+      "name": "tdoppler",
+      "directions": 4,
+      "delays": [
+        [
+          0.8,
+          0.2
+        ],
+        [
+          0.8,
+          0.2
+        ],
+        [
+          0.8,
+          0.2
+        ],
+        [
+          0.8,
+          0.2
+        ]
+      ]
+    },
+    {
+      "name": "explosive_compressor",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "tank_compressor-open"
+    },
+    {
+      "name": "protolathe"
+    }
+  ]
+}

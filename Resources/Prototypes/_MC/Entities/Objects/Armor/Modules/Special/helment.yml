@@ -2,7 +2,7 @@
   parent: MCArmorModule
   id: MCArmorModuleHelmetAntenna
   name: HM-9 antenna helmet module
-  description: Designed for mounting on a modular Helmet. This module is able to provide a readout of the user's coordinates and connect to the shipside supply console and shield against the interference of caves, allowing for normal messaging in shallow caves, and only minor interference when deep.
+  description: Reduces underground radio interference when worn. Activate it to read your coordinates and mark a supply drop for ASRS.
   components:
   - type: Tag
     tags:
@@ -10,6 +10,7 @@
     - MCArmorModuleHead
   - type: Sprite
     state: antenna_head
+  - type: MCModuleAntenna
   - type: MCArmorModule
     visuals:
       sprite: _MC/Clothing/modular.rsi
@@ -31,12 +32,14 @@
     visuals:
       sprite: _MC/Clothing/modular.rsi
       state: artemis_head_a
+    components:
+    - type: MCFreyrVisor
 
 - type: entity
   parent: MCArmorModule
   id: MCArmorModuleHelmetArtemisMk2
   name: freyr Mk.2 visual assistance helmet system
-  description: gned for mounting on a modular helmet. The Freyr module is designed with an overlay visor that clarifies the user's vision, allowing them to see clearly even in the harshest of circumstances. This version is enhanced and allows the marine to peer through the visor, akin to binoculars.
+  description: A modular visor that counters blurred vision and can zoom like binoculars.
   components:
   - type: Tag
     tags:
@@ -48,6 +51,11 @@
     visuals:
       sprite: _MC/Clothing/modular.rsi
       state: artemis_head_mk2_a
+    components:
+    - type: MCFreyrVisor
+    - type: EyeProtection
+      protectionTime: 1
+  - type: MCModuleBinocular
 
 - type: entity
   parent: MCArmorModule
@@ -83,6 +91,14 @@
     visuals:
       sprite: _MC/Clothing/modular.rsi
       state: mod_head_scanner_a
+    components:
+    - type: MotionDetector
+      short: true
+      shortRange: 16
+      handToggleable: false
+      canToggleRange: false
+    - type: ToggleableMotionDetector
+      slots: HEAD
 
 - type: entity
   parent: MCArmorModule
@@ -97,9 +113,14 @@
   - type: Sprite
     state: night_vision
   - type: MCArmorModule
-    visuals:
-      sprite: _MC/Clothing/modular.rsi
-      state: mod_head_scanner_a
+    components:
+    - type: NightVisionItem
+      slotFlags: HEAD
+      green: true
+      blockScopes: true
+  - type: ClothingSpeedModifier
+    walkModifier: 0.97
+    sprintModifier: 0.97
 
 - type: entity
   parent: MCArmorModule
@@ -118,3 +139,12 @@
       sprite: _MC/Clothing/modular.rsi
       state: welding_head_a
   - type: MCModuleEyeProtection
+
+- type: entity
+  parent: MCArmorModuleHelmetWelding
+  id: MCArmorModuleHelmetWeldingSuperior
+  name: HM-33 superior welding visor helmet module
+  description: A modular welding visor with additional protection against bright flashes.
+  components:
+  - type: MCModuleEyeProtection
+    protectionTime: 20

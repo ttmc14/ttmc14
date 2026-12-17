@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._MC.Audio;
 using Content.Shared._MC.Marine.Equipment.BackpackTank;
+using Content.Shared._MC.Weapon.Events;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -35,6 +37,7 @@ namespace Content.Shared._RMC14.Weapons.Ranged.Flamer;
 
 public abstract class SharedRMCFlamerSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly SharedActionsSystem _action = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
@@ -313,7 +316,7 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
         if (!CanShootFlamer(flamer, fromCoordinates, toCoordinates, out var tiles, out var solution, out var reagent, out var tank))
             return;
 
-        _audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
+        _gunshotAudio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
 
         //  333456
         // 1233456
@@ -327,6 +330,12 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
 
         if (_net.IsClient)
             return;
+
+        var origin = _transform.ToMapCoordinates(fromCoordinates);
+        var target = _transform.ToMapCoordinates(toCoordinates);
+        var direction = (target.Position - origin.Position).ToWorldAngle();
+        var discharged = new MCWeaponDischargedEvent(origin, direction);
+        RaiseLocalEvent(flamer, ref discharged);
 
         var chain = Spawn();
         var chainComp = EnsureComp<RMCFlamerChainComponent>(chain);

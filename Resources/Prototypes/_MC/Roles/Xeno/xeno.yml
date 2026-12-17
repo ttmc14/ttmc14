@@ -285,6 +285,17 @@
   name: mc-job-name-xeno-chimera-clone
   playTimeTracker: MCXenoChimera
 
+# Behemoth
+- type: job
+  parent: MCJobXeno
+  id: MCXenoBehemoth
+  name: mc-job-name-xeno-behemoth
+  playTimeTracker: MCXenoBehemoth
+
+- type: playTimeTracker
+  id: MCXenoBehemoth
+  isXeno: true
+
 # Crusher
 - type: job
   parent: MCJobXeno

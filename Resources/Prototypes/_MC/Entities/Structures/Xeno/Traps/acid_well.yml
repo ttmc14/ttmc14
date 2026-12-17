@@ -1,3 +1,6 @@
+- type: Tag
+  id: MCXenoStruct
+
 - type: entity
   parent: MCXenoTrap
   id: MCXenoAcidWell
@@ -39,6 +42,3 @@
     castShadows: false
     color: "#64C864"
   - type: RequireProjectileTarget
-
-- type: Tag
-  id: MCXenoStruct

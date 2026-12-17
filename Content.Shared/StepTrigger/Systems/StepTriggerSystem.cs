@@ -84,32 +84,30 @@ public sealed class StepTriggerSystem : EntitySystem
         return false;
     }
 
-    private void UpdateColliding(EntityUid uid, StepTriggerComponent component, TransformComponent ownerXform, EntityUid otherUid, EntityQuery<PhysicsComponent> query)
+    private void UpdateColliding(
+        EntityUid uid,
+        StepTriggerComponent component,
+        TransformComponent ownerXform,
+        EntityUid otherUid,
+        EntityQuery<PhysicsComponent> query)
     {
         if (!query.TryGetComponent(otherUid, out var otherPhysics))
             return;
 
-        var otherXform = Transform(otherUid);
-        // TODO: This shouldn't be calculating based on world AABBs.
-        var ourAabb = _entityLookup.GetAABBNoContainer(uid, ownerXform.LocalPosition, ownerXform.LocalRotation);
-        var otherAabb = _entityLookup.GetAABBNoContainer(otherUid, otherXform.LocalPosition, otherXform.LocalRotation);
-
-        if (!ourAabb.Intersects(otherAabb))
+        if (!IsStepContact(uid, component, ownerXform, otherUid, out var meetsThreshold))
         {
             if (component.CurrentlySteppedOn.Remove(otherUid))
             {
                 Dirty(uid, component);
+                if (component.RequireSameTile && component.StepOn)
+                    RaiseStepOff(uid, otherUid);
             }
             return;
         }
 
-        // max 'area of enclosure' between the two aabbs
-        // this is hard to explain
-        var intersect = Box2.Area(otherAabb.Intersect(ourAabb));
-        var ratio = Math.Max(intersect / Box2.Area(otherAabb), intersect / Box2.Area(ourAabb));
         if (otherPhysics.LinearVelocity.Length() < component.RequiredTriggeredSpeed
             || component.CurrentlySteppedOn.Contains(otherUid)
-            || ratio < component.IntersectRatio
+            || !meetsThreshold
             || !CanTrigger(uid, otherUid, component))
         {
             return;
@@ -122,12 +120,43 @@ public sealed class StepTriggerSystem : EntitySystem
         }
         else
         {
-            var evStep = new StepTriggeredOffEvent(uid, otherUid);
-            RaiseLocalEvent(uid, ref evStep);
+            RaiseStepOff(uid, otherUid);
         }
 
         component.CurrentlySteppedOn.Add(otherUid);
         Dirty(uid, component);
+    }
+
+    private bool IsStepContact(
+        EntityUid uid,
+        StepTriggerComponent component,
+        TransformComponent ownerXform,
+        EntityUid otherUid,
+        out bool meetsThreshold)
+    {
+        var otherXform = Transform(otherUid);
+        if (component.RequireSameTile)
+        {
+            meetsThreshold = true;
+            return ownerXform.GridUid is { } gridUid &&
+                   otherXform.GridUid == gridUid &&
+                   TryComp<MapGridComponent>(gridUid, out var grid) &&
+                   _map.TileIndicesFor(gridUid, grid, ownerXform.Coordinates) ==
+                   _map.TileIndicesFor(gridUid, grid, otherXform.Coordinates);
+        }
+
+        var ourAabb = _entityLookup.GetAABBNoContainer(uid, ownerXform.LocalPosition, ownerXform.LocalRotation);
+        var otherAabb = _entityLookup.GetAABBNoContainer(otherUid, otherXform.LocalPosition, otherXform.LocalRotation);
+        if (!ourAabb.Intersects(otherAabb))
+        {
+            meetsThreshold = false;
+            return false;
+        }
+
+        var intersect = Box2.Area(otherAabb.Intersect(ourAabb));
+        var ratio = Math.Max(intersect / Box2.Area(otherAabb), intersect / Box2.Area(ourAabb));
+        meetsThreshold = !(ratio < component.IntersectRatio);
+        return true;
     }
 
     private bool CanTrigger(EntityUid uid, EntityUid otherUid, StepTriggerComponent component)
@@ -174,19 +203,22 @@ public sealed class StepTriggerSystem : EntitySystem
         if (!component.Colliding.Remove(otherUid))
             return;
 
-        component.CurrentlySteppedOn.Remove(otherUid);
+        var wasSteppedOn = component.CurrentlySteppedOn.Remove(otherUid);
         Dirty(uid, component);
 
-        if (component.StepOn)
-        {
-            var evStepOff = new StepTriggeredOffEvent(uid, otherUid);
-            RaiseLocalEvent(uid, ref evStepOff);
-        }
+        if (component.StepOn && (!component.RequireSameTile || wasSteppedOn))
+            RaiseStepOff(uid, otherUid);
 
         if (component.Colliding.Count == 0)
         {
             RemCompDeferred<StepTriggerActiveComponent>(uid);
         }
+    }
+
+    private void RaiseStepOff(EntityUid uid, EntityUid otherUid)
+    {
+        var ev = new StepTriggeredOffEvent(uid, otherUid);
+        RaiseLocalEvent(uid, ref ev);
     }
 
     private void TriggerHandleState(EntityUid uid, StepTriggerComponent component, ref AfterAutoHandleStateEvent args)

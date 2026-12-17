@@ -37,6 +37,8 @@ namespace Content.Client.Mapping;
 
 public sealed class MappingState : GameplayStateBase
 {
+    private static readonly ProtoId<EntityCategoryPrototype> ShuttleVehicleMapping = "MCShuttleVehicleMapping";
+
     [Dependency] private readonly IClientAdminManager _admin = default!;
     [Dependency] private readonly IEntityManager _entityManager = default!;
     [Dependency] private readonly IEntityNetworkManager _entityNetwork = default!;
@@ -135,6 +137,7 @@ public sealed class MappingState : GameplayStateBase
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs obj)
     {
         if (!obj.WasModified<EntityPrototype>() &&
+            !obj.WasModified<EntityCategoryPrototype>() &&
             !obj.WasModified<ContentTileDefinition>() &&
             !obj.WasModified<DecalPrototype>())
         {
@@ -142,6 +145,8 @@ public sealed class MappingState : GameplayStateBase
         }
 
         ReloadPrototypes();
+        Screen.Prototypes.UpdateVisible(_prototypes);
+        OnSearch(new LineEditEventArgs(Screen.Prototypes.SearchBar, Screen.Prototypes.SearchBar.Text));
     }
 
     private bool HandleOpenContextMenu(in PointerInputCmdArgs args)
@@ -211,10 +216,26 @@ public sealed class MappingState : GameplayStateBase
 
     private void ReloadPrototypes()
     {
+        _prototypes.Clear();
+        _idDict.Clear();
+        _allPrototypes.Clear();
+        _allPrototypesDict.Clear();
+
         var entities = new MappingPrototype(null, Loc.GetString("mapping-entities")) { Children = new List<MappingPrototype>() };
         _prototypes.Add(entities);
 
         var mappings = new Dictionary<string, MappingPrototype>();
+        var category = _prototypeManager.Index(ShuttleVehicleMapping);
+        var shuttleVehicles = new MappingPrototype(null, Loc.GetString(category.Name!));
+        _prototypes.Add(shuttleVehicles);
+
+        foreach (var entity in _prototypeManager.Categories[ShuttleVehicleMapping])
+        {
+            Register(entity, entity.ID, shuttleVehicles, groupByParent: false);
+        }
+
+        Sort(mappings, shuttleVehicles);
+
         foreach (var entity in _prototypeManager.EnumeratePrototypes<EntityPrototype>())
         {
             Register(entity, entity.ID, entities);
@@ -270,7 +291,8 @@ public sealed class MappingState : GameplayStateBase
         topLevel.Children.Sort(Compare);
     }
 
-    private MappingPrototype? Register<T>(T? prototype, string id, MappingPrototype topLevel) where T : class, IPrototype, IInheritingPrototype
+    private MappingPrototype? Register<T>(T? prototype, string id, MappingPrototype topLevel, bool groupByParent = true)
+        where T : class, IPrototype, IInheritingPrototype
     {
         {
             if (prototype == null &&
@@ -367,7 +389,7 @@ public sealed class MappingState : GameplayStateBase
                 ids.Add(prototype.ID, mapping);
             }
 
-            if (prototype.Parents == null)
+            if (!groupByParent || prototype.Parents == null)
             {
                 topLevel.Children ??= new List<MappingPrototype>();
                 topLevel.Children.Add(mapping);

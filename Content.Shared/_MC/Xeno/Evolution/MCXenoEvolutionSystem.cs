@@ -72,6 +72,9 @@ public sealed partial class MCXenoEvolutionSystem : EntitySystem
         return list;
     }
 
+    /// <summary>
+    /// Checks whether the xenomorph and its hive meet the requirements for the target caste.
+    /// </summary>
     public bool CanEvolve(Entity<XenoEvolutionComponent> xeno, EntProtoId target, bool doPopup = true)
     {
         if (!_prototype.TryIndex(target, out var targetPrototype))
@@ -80,7 +83,7 @@ public sealed partial class MCXenoEvolutionSystem : EntitySystem
         if (!TryGetHive(xeno, out var hive, doPopup))
             return false;
 
-        if (!CheckEvoPointer(xeno, hive, target, targetPrototype, doPopup))
+        if (xeno.Comp.Points < xeno.Comp.Max && !xeno.Comp.EvolvesToWithoutPoints.Contains(target))
             return false;
 
         if (!CheckBlockedRequirement(xeno, hive, target, targetPrototype, doPopup))
@@ -129,19 +132,6 @@ public sealed partial class MCXenoEvolutionSystem : EntitySystem
         }
 
         hive = foundHive;
-        return true;
-    }
-
-    private bool CheckEvoPointer(
-        Entity<XenoEvolutionComponent> xeno,
-        Entity<MCXenoHiveComponent> hive,
-        EntProtoId target,
-        EntityPrototype targetPrototype,
-        bool doPopup)
-    {
-        if (xeno.Comp.Points < xeno.Comp.Max)
-            return false;
-
         return true;
     }
 

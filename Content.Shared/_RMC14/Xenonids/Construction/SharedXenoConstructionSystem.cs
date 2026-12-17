@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._MC.Xeno.Construction;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.CCVar;
@@ -82,6 +83,7 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
     [Dependency] private readonly XenoNestSystem _xenoNest = default!;
     [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private readonly SharedXenoWeedsSystem _xenoWeeds = default!;
+    [Dependency] private readonly MCXenoConstructionSystem _mcConstruction = default!;
     [Dependency] private readonly ITileDefinitionManager _tile = default!;
 
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
@@ -390,10 +392,18 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
 
     private void OnXenoChooseStructureBui(Entity<XenoConstructionComponent> xeno, ref XenoChooseStructureBuiMsg args)
     {
-        if (!xeno.Comp.CanBuild.Contains(args.StructureId))
-            return;
+        TrySelectStructure(xeno, args.StructureId);
+    }
 
-        xeno.Comp.BuildChoice = args.StructureId;
+    /// <summary>
+    /// Selects a permitted resin blueprint and updates the construction actions on this xeno.
+    /// </summary>
+    public bool TrySelectStructure(Entity<XenoConstructionComponent> xeno, EntProtoId structure)
+    {
+        if (!xeno.Comp.CanBuild.Contains(structure))
+            return false;
+
+        xeno.Comp.BuildChoice = structure;
 
         if (xeno.Comp.OrderConstructionTargeting)
         {
@@ -406,11 +416,12 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
 
         Dirty(xeno);
 
-        var ev = new XenoConstructionChosenEvent(args.StructureId, xeno.Owner);
+        var ev = new XenoConstructionChosenEvent(structure, xeno.Owner);
         foreach (var (id, _) in _actions.GetActions(xeno))
         {
             RaiseLocalEvent(id, ref ev);
         }
+        return true;
     }
 
     private void OnXenoSecreteStructureAction(Entity<XenoConstructionComponent> xeno, ref XenoSecreteStructureActionEvent args)
@@ -528,7 +539,6 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
         }
 
         var ev = new XenoSecreteStructureDoAfterEvent(coordinates, choice, GetNetEntity(effect));
-        args.Handled = true;
         var doAfter = new DoAfterArgs(EntityManager, xeno, finalBuildTime, ev, xeno)
         {
             BreakOnMove = true,
@@ -536,10 +546,15 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
             CancelDuplicate = false
         };
 
-        if (!_doAfter.TryStartDoAfter(doAfter))
+        if (_doAfter.TryStartDoAfter(doAfter))
         {
-            if (effect != null && _net.IsServer)
-                QueueDel(effect);
+            args.Handled = true;
+            return;
+        }
+
+        if (effect != null && _net.IsServer)
+        {
+            QueueDel(effect);
         }
     }
 
@@ -1379,6 +1394,7 @@ public sealed class SharedXenoConstructionSystem : EntitySystem
             }
 
             if (_xenoConstructQuery.HasComp(uid) ||
+                _mcConstruction.IsWeedNodeBlockingConstruction(xeno, uid.Value) ||
                 _xenoEggQuery.HasComp(uid) ||
                 _xenoTunnelQuery.HasComp(uid) ||
                 _sentryQuery.HasComp(uid) ||

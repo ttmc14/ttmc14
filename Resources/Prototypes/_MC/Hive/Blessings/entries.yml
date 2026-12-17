@@ -89,6 +89,19 @@
 
 # Defences
 - type: MCXenoBlessingsEntry
+  id: ProtoWeedNode
+  name: Proto weed node
+  description: Strong resin.
+  icon:
+    sprite: _MC/Structures/Xeno/Weeds/purple.rsi
+    state: weednode
+  group: Defences
+  costType: Tactical
+  entity: MCXenoWeedsNodeProto
+  cost: 45
+  time: 1
+
+- type: MCXenoBlessingsEntry
   id: AcidTurret
   name: mc-hive-acid-turret-name
   description: mc-hive-acid-turret-description

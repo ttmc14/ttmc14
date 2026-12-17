@@ -3,6 +3,7 @@ using Content.Shared._MC.Engineering.Deploy.Events;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.NPC;
 using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Maps;
@@ -45,7 +46,9 @@ public sealed class MCDeploySystem : EntitySystem
 
         SubscribeLocalEvent<MCDeployComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<MCDeployComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
+        SubscribeLocalEvent<MCDeployComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<MCDeployComponent, PickupAttemptEvent>(OnPickupAttempt);
+        SubscribeLocalEvent<MCDeployComponent, CombatModeShouldHandInteractEvent>(OnCombatModeShouldHandInteract);
         SubscribeLocalEvent<MCDeployComponent, AttemptShootEvent>(OnAttemptShoot);
         SubscribeLocalEvent<MCDeployComponent, UseInHandEvent>(OnUseInHand);
 
@@ -93,7 +96,7 @@ public sealed class MCDeploySystem : EntitySystem
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
         {
-            Text = Loc.GetString("Disassemble"),
+            Text = Loc.GetString("disassemble-system-verb-disassemble"),
             Act = () =>
             {
                 Disassemble(entity, user);
@@ -103,7 +106,22 @@ public sealed class MCDeploySystem : EntitySystem
 
     }
 
-    private void OnPickupAttempt(Entity<MCDeployComponent> entity, ref PickupAttemptEvent args)
+    private void OnInteractUsing(Entity<MCDeployComponent> entity, ref InteractUsingEvent args)
+    {
+        if (entity.Comp.State != MCDeployState.Deployed)
+            return;
+
+        if (HasComp<StackComponent>(entity) && HasComp<StackComponent>(args.Used))
+            args.Handled = true;
+    }
+
+    private static void OnCombatModeShouldHandInteract(Entity<MCDeployComponent> entity, ref CombatModeShouldHandInteractEvent args)
+    {
+        if (entity.Comp.AttackInCombatMode)
+            args.Cancelled = true;
+    }
+
+    private static void OnPickupAttempt(Entity<MCDeployComponent> entity, ref PickupAttemptEvent args)
     {
         if (args.Cancelled)
             return;
@@ -170,7 +188,7 @@ public sealed class MCDeploySystem : EntitySystem
         }
 
         _transform.SetCoordinates(targetEntity, Transform(targetEntity), coordinates, angle);
-        SetState(targetEntity, MCDeployState.Deployed);
+        SetState(targetEntity, MCDeployState.Deployed, args.User);
     }
 
     private void OnDisassembleDoAfter(Entity<MCDeployComponent> entity, ref MCDeployDisassembleDoAfterEvent args)
@@ -181,7 +199,7 @@ public sealed class MCDeploySystem : EntitySystem
 
         args.Handled = true;
 
-        SetState(entity, MCDeployState.Item);
+        SetState(entity, MCDeployState.Item, user);
 
         var selfMsg = Loc.GetString("rmc-sentry-disassemble-finish-self", ("sentry", entity));
         var othersMsg = Loc.GetString("rmc-sentry-disassemble-finish-others", ("user", user), ("sentry", entity));
@@ -204,14 +222,14 @@ public sealed class MCDeploySystem : EntitySystem
         _doAfter.TryStartDoAfter(doAfter);
     }
 
-    private void SetState(Entity<MCDeployComponent> entity, MCDeployState state)
+    private void SetState(Entity<MCDeployComponent> entity, MCDeployState state, EntityUid? user)
     {
         var previousState = entity.Comp.State;
 
         entity.Comp.State = state;
         Dirty(entity);
 
-        var ev  = new MCDeployChangedStateEvent(state, previousState);
+        var ev = new MCDeployChangedStateEvent(state, previousState, user);
         RaiseLocalEvent(entity, ref ev);
 
         UpdateState(entity);
@@ -240,7 +258,8 @@ public sealed class MCDeploySystem : EntitySystem
 
                 _rmcNpc.WakeNPC(entity);
                 _appearance.SetData(entity, MCDeployLayers.Layer, MCDeployState.Deployed);
-                _transform.AnchorEntity(entity);
+                if (!Transform(entity).Anchored)
+                    _transform.AnchorEntity(entity);
                 break;
 
             default:

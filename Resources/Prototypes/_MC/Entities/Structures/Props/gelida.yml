@@ -1,0 +1,133 @@
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropBarrierWire
+  name: wire cordon
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: small_wire
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropSnowMarker
+  name: snow marker light
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: lightstick_spoke1
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropGelidaMiningDrill
+  name: idle mining drill
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/mainship_96.rsi
+    state: thumper
+    offset: 1,1
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropSoilPlanter
+  name: soil planter
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: planter_box_soil
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropSoilWalkway
+  name: soil walkway
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: planter_box_soil
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropSoilGrate
+  name: walkway grate
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: soil_grid
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropSecurityBarrier
+  name: security barrier
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: barrier0
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropMinecartRails
+  name: minecart rails
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: rail
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropRailBumper
+  name: rail stop
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: rail_bumpers
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropHeavyCable
+  name: heavy cable
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: powercableheavy
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropCableSplice
+  name: heavy cable splice
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: powerconnectortwoside
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: MCPropColonyDestructible
+  id: MCPropCableJunction
+  name: four-way cable junction
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: powerconnectorfourside
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropSeveredLadder
+  name: damaged ladder
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: ladder11
+
+- type: entity
+  parent: MCPropColonyObstacle
+  id: MCPropColonyResearchServer
+  name: idle research server
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Props/gelida.rsi
+    state: comm_server_off

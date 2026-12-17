@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "From CMSS13 PvE, contributed by tyeagg in https://github.com/cmss13-devs/cmss13-pve/pull/733. Imported from https://github.com/RMC-14/RMC-14/pull/11402 (commit e6e26cc74617daa2825a7588cae889ecbc2966df).",
+  "size": {
+    "x": 96,
+    "y": 157
+  },
+  "states": [
+    {
+      "name": "dirt"
+    },
+    {
+      "name": "water"
+    }
+  ]
+}

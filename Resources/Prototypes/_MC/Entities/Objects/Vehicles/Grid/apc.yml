@@ -15,7 +15,7 @@
   parent: CMSeatBase
   id: MCVehicleApcSeat
   name: driver seat
-  categories: [ MCContent ]
+  categories: [ MCShuttleVehicleMapping ]
   components:
   - type: Sprite
     sprite: _MC/Objects/Vehicles/APC/interior.rsi
@@ -30,7 +30,7 @@
 - type: entity
   id: MCVehicleApcChassis
   name: apc interior chassis
-  categories: [ MCContent ]
+  categories: [ MCShuttleVehicleMapping ]
   placement:
     mode: PlaceFree
   components:

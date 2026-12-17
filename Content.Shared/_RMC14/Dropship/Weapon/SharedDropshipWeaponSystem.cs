@@ -1,5 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Content.Shared._MC.Audio;
+using Content.Shared._MC.Weapon.Events;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Camera;
@@ -62,6 +64,7 @@ namespace Content.Shared._RMC14.Dropship.Weapon;
 
 public abstract class SharedDropshipWeaponSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly AreaSystem _area = default!;
@@ -95,6 +98,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
     [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
 
     private static readonly EntProtoId DropshipTargetMarker = "RMCLaserDropshipTarget";
+    private static readonly TimeSpan MarkerDuration = TimeSpan.FromSeconds(1);
     private const string SpotlightState = "spotlights_";
 
     public bool CasDebug { get; private set; }
@@ -676,7 +680,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         _powerloader.SyncAppearance(Transform(weapon.Value).ParentUid);
         Dirty(ammo);
 
-        _audio.PlayPvs(ev.SoundCockpit, weapon.Value);
+        _gunshotAudio.MarkGunshot(_audio.PlayPvs(ev.SoundCockpit, weapon.Value));
         weaponComp.NextFireAt = time + weaponComp.FireDelay;
         Dirty(weapon.Value, weaponComp);
 
@@ -710,6 +714,9 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         };
 
         AddComp(inFlight, inFlightComp, true);
+        var scheduled = new MCOrdnanceScheduledEvent(inFlight, inFlightComp.Target,
+            inFlightComp.MarkerAt + MarkerDuration);
+        RaiseLocalEvent(ammo, ref scheduled);
 
         if (ammo.Comp.DeleteOnEmpty && ammo.Comp.Rounds <= 0)
             QueueDel(ammo);
@@ -749,6 +756,9 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         };
 
         AddComp(inFlight, inFlightComp, true);
+        var scheduled = new MCOrdnanceScheduledEvent(inFlight, inFlightComp.Target,
+            inFlightComp.MarkerAt + MarkerDuration);
+        RaiseLocalEvent(active, ref scheduled);
         QueueDel(active);
     }
 
@@ -1361,14 +1371,13 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                 Dirty(uid, flight);
 
                 _audio.PlayPvs(flight.SoundMarker, flight.Marker.Value);
-
                 if (_net.IsServer)
                     QueueDel(flight.WarningMarker);
 
                 flight.WarningMarker = null;
             }
 
-            if (flight.MarkerAt.Add(TimeSpan.FromSeconds(1)) > time)
+            if (flight.MarkerAt + MarkerDuration > time)
                 continue;
 
             if (flight.Marker != null)
@@ -1505,7 +1514,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
             if (time >= flight.PlayGroundSoundAt)
             {
-                _audio.PlayPvs(flight.SoundGround, flight.Target);
+                _gunshotAudio.MarkGunshot(_audio.PlayPvs(flight.SoundGround, flight.Target));
                 if (_net.IsServer)
                     QueueDel(uid);
             }

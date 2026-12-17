@@ -46,7 +46,7 @@
   - type: WieldDelay
     baseDelay: 2.5
   - type: WieldableSpeedModifiers
-    base: 0.5
+    base: 0.666667
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 1.2
     accuracyMultiplierUnwielded: 0.7
@@ -83,6 +83,10 @@
     aimSpeedModifier: 0.85
     aimFireModifier: 0.85
   - type: PumpAction
+    sound:
+      path: /Audio/_MC/Weapons/Guns/Pump/working_the_bolt.ogg
+  - type: RMCGunChamber
+    enabled: false
     sound:
       path: /Audio/_MC/Weapons/Guns/Pump/ak47_cocked.ogg
 
@@ -201,6 +205,7 @@
   parent: MCBullet
   id: MCBulletSR127Base
   components:
+  - type: MCSniperProjectile
   - type: RMCProjectileAccuracy
     thresholds:
     - range: 25

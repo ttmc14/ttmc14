@@ -149,13 +149,26 @@ public abstract partial class SharedMindSystem : EntitySystem
             UnVisit(component.MindId.Value);
     }
 
+    /// <summary>
+    /// Checks whether an entity may receive player control or be offered as a ghost role.
+    /// </summary>
+    public bool CanControl(EntityUid uid)
+    {
+        if (TerminatingOrDeleted(uid))
+            return false;
+
+        var attempt = new MindControlAttemptEvent();
+        RaiseLocalEvent(uid, ref attempt);
+        return !attempt.Cancelled;
+    }
+
     private void OnExamined(EntityUid uid, MindContainerComponent mindContainer, ExaminedEvent args)
     {
         if (!mindContainer.ShowExamineInfo || !args.IsInDetailsRange)
             return;
 
         // TODO: Move this out of the SharedMindSystem into its own comp and predict it
-        if (_net.IsClient)
+        if (_net.IsClient || !CanControl(uid))
             return;
 
         var dead = _mobState.IsDead(uid);

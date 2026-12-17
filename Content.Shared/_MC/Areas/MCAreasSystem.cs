@@ -10,6 +10,18 @@ public sealed class MCAreasSystem : EntitySystem
 
     [Dependency] private readonly AreaSystem _rmcArea = null!;
 
+    /// <summary>
+    /// Gets the radio interference level at an entity's location.
+    /// </summary>
+    public int GetRadioInterference(EntityUid entity)
+    {
+        if (!_rmcArea.TryGetArea(entity, out var area, out _) ||
+            !TryComp<MCCaveRadioInterferenceComponent>(area, out var interference))
+            return 0;
+
+        return interference.Level;
+    }
+
     public string GetAreaName(EntityUid coordinates)
     {
         return _rmcArea.TryGetArea(coordinates, out _, out var areaPrototype) ? areaPrototype.Name : Loc.GetString(UnknownAreaLocId);

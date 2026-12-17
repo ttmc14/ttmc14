@@ -27,6 +27,7 @@
   parent: MCAreaSpecial
   id: MCAreaSpecialCaves
   components:
+  - type: MCCaveRadioInterference
   - type: Area
     CAS: false
     fulton: false

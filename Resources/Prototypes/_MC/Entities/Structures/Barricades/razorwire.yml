@@ -8,11 +8,11 @@
 
 # TODO: Xeno acid smoke x2 damage
 - type: entity
+  parent: MCItem
   id: MCRazorwire
   name: razorwire obstacle
   description: A bundle of barbed wire supported by metal rods. Used to deny access to areas under (literal) pain of entanglement and injury. A classic fortification since the 1900s.
   suffix: Full (10)
-  parent: MCItem
   components:
   # Visuals
   - type: Tag
@@ -53,6 +53,7 @@
   - type: Item
     size: Normal
   - type: MCDeploy
+    attackInCombatMode: true
     deployFixture: razorwire
     deployTime: 2.5
     deployedPrototype: MCRazorwire1
@@ -77,11 +78,12 @@
         layer:
         - TableLayer
         - BarricadeImpassable
-        # - BulletImpassable
+        - ProjectileCover
         hard: false
   - type: CollisionWake
     enabled: false
   # Durability
+  - type: MCXenoAreaDamageTarget
   - type: Damageable
     damageContainer: MCStructural
   - type: Destructible
@@ -106,6 +108,8 @@
       components:
       - Xeno
   # Gameplay
+  - type: RequireProjectileTarget
+    untargetedHitChance: 0.05
   - type: DamageOnAttacked
     damage:
       types:

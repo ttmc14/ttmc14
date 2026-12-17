@@ -10,6 +10,9 @@ public sealed partial class XenoEvolutionDoAfterEvent : DoAfterEvent
     [DataField]
     public EntProtoId Choice = "CMXenoDrone";
 
+    [DataField]
+    public bool Autonomous;
+
     public XenoEvolutionDoAfterEvent(EntProtoId choice)
     {
         Choice = choice;

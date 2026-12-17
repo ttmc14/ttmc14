@@ -1,6 +1,7 @@
 - type: entity
   parent: MCMarker
   id: MCSpawnGridAlamo
+  categories: [ MCShuttleVehicleMapping ]
   name: alamo spawner
   components:
   - type: MCGridLoader
@@ -12,6 +13,7 @@
 - type: entity
   parent: MCMarker
   id: MCSpawnGridAlamoAutoFtl
+  categories: [ MCShuttleVehicleMapping ]
   name: alamo spawner (auto FTL)
   components:
   - type: MCGridLoader
@@ -24,6 +26,7 @@
 - type: entity
   parent: MCMarker
   id: MCSpawnGridDebugAlamo
+  categories: [ MCShuttleVehicleMapping ]
   name: debug alamo spawner
   components:
   - type: MCGridLoader

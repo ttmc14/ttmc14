@@ -87,6 +87,7 @@
 - type: entity
   parent: MCProp
   id: MCPropThruster
+  categories: [ MCShuttleVehicleMapping ]
   name: thruster
   components:
   - type: Sprite

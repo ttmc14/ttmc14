@@ -17,9 +17,10 @@
     sprite: _MC/Objects/Weapons/Melee/Vali/knife.rsi
     size: Small
   - type: MCWeaponVali
-    reagentCapacity: 15
+    reagentCapacity: 5
+    harvestAmount: 14
   - type: MeleeWeapon
-    attackRate: 2
+    attackRate: 1.25
     damage:
       types:
         MCBrute: 25

@@ -1,4 +1,5 @@
 ﻿using Content.Shared._MC.Damage;
+using Content.Shared._MC.Mob.Stamina;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 
@@ -9,9 +10,13 @@ public sealed partial class MCWeaponReagentAdjustBruteLossUserEffect : MCWeaponR
     [DataField]
     public float Amount;
 
+    [DataField]
+    public float StaminaRecovery;
+
+    /// <inheritdoc />
     public override void Apply(EntityUid target, EntityUid user, FixedPoint2 damageAmount, DamageSpecifier damageSpecifier, EntityManager entityManager)
     {
-        var damageable = entityManager.System<MCDamageableSystem>();
-        damageable.AdjustBruteLoss(user, Amount);
+        entityManager.System<MCDamageableSystem>().AdjustBruteLoss(user, Amount);
+        entityManager.System<MCStaminaSystem>().ApplyDamage(user, -StaminaRecovery);
     }
 }

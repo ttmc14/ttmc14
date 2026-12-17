@@ -5,6 +5,8 @@
   suffix: Classic
   description: A manual, crew-operated mortar system intended to rain down 80mm goodness on anything it's aimed at. Uses an advanced targeting computer, which can toggle between coordinate and laser targeting. Needs to be set down first.
   components:
+  - type: MCParticleOnDischarge
+    effect: MCParticleMortarLaunch
   - type: GuideHelp
     guides:
     - RMCGuideRoleMortar
@@ -110,6 +112,9 @@
   name: 80mm mortar shell
   description: An unlabeled 80mm mortar shell, probably a casing.
   components:
+  - type: MCParticleOnApproach
+    effect: MCParticleMortarDescent
+    leadTime: 0.36
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/mortar.rsi
     state: mortar_ammo_cas

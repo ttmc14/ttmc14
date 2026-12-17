@@ -31,12 +31,17 @@ public sealed partial class MCWeaponValiSystem
     {
         _userInterface.CloseUi(entity.Owner, MCWeaponValiSelectReagentUi.Key);
 
-        if (args.ReagentId is null)
-        {
-            DeselectReagent(entity);
+        if (!_hands.IsHolding(args.Actor, entity)
+            || args.ReagentId is { } reagent && !HasUsageAmount(entity, reagent))
             return;
+
+        if (entity.Comp.SelectedReagent != args.ReagentId)
+        {
+            _doAfter.Cancel(entity.Comp.ReagentSelectDoAfterId);
+            SetPrimedReagent(entity, null);
+            SelectReagent(entity, args.ReagentId);
         }
 
-        StartSelectReagentDoAfter(entity, args.Actor, args.ReagentId.Value);
+        StartPriming(entity, args.Actor);
     }
 }

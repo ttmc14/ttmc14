@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared.Physics;
@@ -133,5 +134,9 @@ public sealed class RMCPenetratingProjectileSystem : EntitySystem
 ///     Raised on a projectile after it has hit an entity.
 /// </summary>
 [ByRefEvent]
-public record struct AfterProjectileHitEvent(Entity<ProjectileComponent> Projectile, EntityUid Target);
+public record struct AfterProjectileHitEvent(
+    Entity<ProjectileComponent> Projectile,
+    EntityUid Target,
+    Vector2 Position,
+    Vector2 Normal);
 

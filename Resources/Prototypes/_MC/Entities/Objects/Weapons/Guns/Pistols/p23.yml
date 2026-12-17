@@ -122,7 +122,7 @@
     proto: MCBulletPistolP23
 
 - type: entity
-  parent: CMBulletBase
+  parent: MCLegacyPistolBullet
   id: MCBulletPistolP23
   name: bullet (.45)
   components:

@@ -11,6 +11,8 @@ namespace Content.IntegrationTests.Tests.Vending;
 
 public sealed class VendingInteractionTest : InteractionTest
 {
+    private const string PowerSourceProtoId = "InteractionTestApc";
+
     private const string VendingMachineProtoId = "InteractionTestVendingMachine";
 
     private const string VendedItemProtoId = "InteractionTestItem";
@@ -18,10 +20,18 @@ public sealed class VendingInteractionTest : InteractionTest
     private const string RestockBoxProtoId = "InteractionTestRestockBox";
 
     private const string RestockBoxOtherProtoId = "InteractionTestRestockBoxOther";
-    private static readonly ProtoId<DamageTypePrototype> TestDamageType = "Blunt";
+    private static readonly ProtoId<DamageTypePrototype> TestDamageType = "MCBrute";
 
     [TestPrototypes]
     private const string TestPrototypes = $@"
+- type: entity
+  parent: ApcDummy
+  id: {PowerSourceProtoId}
+  components:
+  - type: PowerProvider
+    voltage: Apc
+  - type: ExtensionCableProvider
+
 - type: entity
   parent: BaseItem
   id: {VendedItemProtoId}
@@ -38,7 +48,7 @@ public sealed class VendingInteractionTest : InteractionTest
     {VendedItemProtoId}: 5
 
 - type: entity
-  parent: BaseVendingMachineRestock
+  parent: BaseItem
   id: {RestockBoxProtoId}
   components:
   - type: VendingMachineRestock
@@ -46,7 +56,7 @@ public sealed class VendingInteractionTest : InteractionTest
     - InteractionTestVendingInventory
 
 - type: entity
-  parent: BaseVendingMachineRestock
+  parent: BaseItem
   id: {RestockBoxOtherProtoId}
   components:
   - type: VendingMachineRestock
@@ -77,7 +87,7 @@ public sealed class VendingInteractionTest : InteractionTest
         Assert.That(IsUiOpen(VendingMachineUiKey.Key), Is.False, "BUI opened without power.");
 
         // Power the vending machine
-        var apc = await SpawnEntity("APCBasic", SEntMan.GetCoordinates(TargetCoords));
+        var apc = await SpawnEntity(PowerSourceProtoId, SEntMan.GetCoordinates(TargetCoords));
         await RunTicks(1);
 
         // Interacting with powered vending machine opens BUI
@@ -114,7 +124,7 @@ public sealed class VendingInteractionTest : InteractionTest
         Assert.That(items.First().Amount, Is.EqualTo(5), $"{VendingMachineProtoId} spawned with unexpected item count.");
 
         // Power the vending machine
-        await SpawnEntity("APCBasic", SEntMan.GetCoordinates(TargetCoords));
+        await SpawnEntity(PowerSourceProtoId, SEntMan.GetCoordinates(TargetCoords));
         await RunTicks(1);
 
         // Open the BUI
@@ -129,7 +139,7 @@ public sealed class VendingInteractionTest : InteractionTest
         Assert.That(items.First().Amount, Is.EqualTo(4), "Stocked item count did not decrease.");
         // Make sure the dispensed item was spawned in to the world
         await AssertEntityLookup(
-            ("APCBasic", 1),
+            (PowerSourceProtoId, 1),
             (VendedItemProtoId, 1)
         );
     }
@@ -172,7 +182,7 @@ public sealed class VendingInteractionTest : InteractionTest
         await SpawnTarget(VendingMachineProtoId);
 
         // Power the vending machine
-        await SpawnEntity("APCBasic", SEntMan.GetCoordinates(TargetCoords));
+        await SpawnEntity(PowerSourceProtoId, SEntMan.GetCoordinates(TargetCoords));
         await RunTicks(1);
 
         // Break it

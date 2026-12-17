@@ -1,0 +1,50 @@
+- type: mcParticleEffect
+  id: MCParticleTileFire
+  layers:
+  - count: 0
+    rate: 2.8
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, 0.13
+    radius: 0.3
+    emissionAngle: 180
+    spread: 60
+    lifetime: 1.28
+    lifetimeVariation: 0.3
+    speed: 0.65
+    speedVariation: 0.27
+    drag: 1.25
+    acceleration: 0.12, 0.46
+    size: 0.45, 0.4
+    sizeVariation: 0.4
+    endScale: 2.15
+    rotationVariation: 180
+    spin: 25
+    applyTint: false
+    color: "#625c55a0"
+    endColor: "#8b878084"
+    opacityOverLife: [0.16, 0.92, 0.7, 0.33, 0]
+  - count: 0
+    rate: 6.8
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    offset: 0, 0.06
+    radius: 0.35
+    emissionAngle: 180
+    spread: 73
+    lifetime: 0.81
+    lifetimeVariation: 0.29
+    speed: 1.23
+    speedVariation: 0.52
+    drag: 1.35
+    acceleration: 0.15, 0.95
+    size: 0.11, 0.19
+    sizeVariation: 0.49
+    endScale: 0.32
+    faceTravel: true
+    unshaded: true
+    color: "#fffaf0"
+    endColor: "#ffffffb0"
+    opacityOverLife: [0.72, 1, 0.8, 0.43, 0]

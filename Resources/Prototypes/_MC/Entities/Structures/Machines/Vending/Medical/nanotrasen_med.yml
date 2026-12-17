@@ -14,58 +14,19 @@
     - state: med
       map: [ "enum.VendingMachineVisualLayers.BaseUnshaded" ]
   - type: CMAutomatedVendor
+    categoryTabs: true
     sections:
-    - name: Pill Bottles
+    - name: mc-vendor-category-misc
       entries:
-      - id: MCPillCanisterBicaridine
-      - id: MCPillCanisterKelotane
-      - id: MCPillCanisterTramadol
-      - id: MCPillCanisterTricordrazine
-      - id: MCPillCanisterDylovene
-      - id: MCPillCanisterInaprovaline
-      - id: MCPillCanisterIsotonic
-      - id: MCPillCanisterParacetamol
-      - id: MCPillCanisterDexalin
+      - id: MCRollerBedSpawnFolded
         amount: 6
-      # spaceacillin = 6
-      # alkysine = 6
-      - id: MCPillCanisterImidazoline
-        amount: 6
-      - id: MCPillCanisterQuickClot
-        amount: 6
-      - id: MCPillCanisterHypervene
-        amount: 6
-    - name: Hypospray
-      entries:
-      - id: MCAutoInjectorDexalinPlus
-        amount: 10
-      - id: MCAutoInjectorSleepToxin
-        amount: 10
-      - id: MCHypospray
-        amount: 30
-    - name: Reagent Bottle
-      entries:
-      - id: MCBottleBicaridine
-      - id: MCBottleKelotane
-      - id: MCBottleTramadol
-      - id: MCBottleTricordrazine
-      - id: MCBottleDylovene
-      - id: MCBottleInaprovaline
-      - id: MCBottleParacetamol
-      - id: MCBottleSalineGlucose
-      - id: MCBottleLeporazine
-      - id: MCBottleDexalin
-        amount: 6
-      - id: MCBottleImidazoline
-        amount: 6
-      # spaceacillin = 6
-      - id: MCBottleOxycodone
-        amount: 6
-      - id: MCBottleSleepToxin
-        amount: 6
-      - id: MCBottleSteralizine
-        amount: 6
-    - name: Chemistry Equipment
+      - id: MCDefibrillator
+        amount: 8
+      - id: MCHealthAnalyzer
+        amount: 16
+      - id: CMStasisBagFolded
+        amount: 24
+    - name: mc-vendor-category-chemistry-equipment
       entries:
       - id: MCSyringe
       - id: MCCaseSyringe
@@ -76,7 +37,7 @@
       - id: MCBeakerLarge
         name: Beaker, Large (120 units)
       - id: MCDropper
-    - name: Reagent tanks
+    - name: mc-vendor-category-reagent-tanks
       entries:
       - id: MCTankReagentEmpty
         name: пустой # TODO: Locale
@@ -96,8 +57,11 @@
       - id: MCTankReagentCombatMix
         name: боевой микс # TODO: Locale
         amount: 1
-    - name: Misc
+    - name: mc-vendor-category-misc
       entries:
+      - id: MCHypospray
+        amount: 30
+      - id: MCPillCanister
       - id: MCToolResearcherXenoAnalyzer
       - id: MCToolResearcherExcavationTool
       - id: MCSprayBottleSterilizingFill
@@ -106,11 +70,11 @@
         amount: 6
       - id: MCHealthAnalyzer
         amount: 6
-    - name: Storages
+    - name: mc-vendor-category-storages
       entries:
       - id: MCPouchSurgeryFilled
       - id: MCWebbingSurgeryFilled
-    - name: Surgery
+    - name: mc-vendor-category-surgery
       entries:
       - id: MCScalpelManager
       - id: MCScalpel

@@ -350,6 +350,24 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
 
     #region Query
     /// <summary>
+    /// Returns a running do-after started by the user, excluding completed and cancelled work.
+    /// </summary>
+    public DoAfter? GetRunningDoAfter(EntityUid user, bool breakOnMoveOnly = false)
+    {
+        if (!HasComp<ActiveDoAfterComponent>(user) || !TryComp<DoAfterComponent>(user, out var component))
+            return null;
+
+        foreach (var doAfter in component.DoAfters.Values)
+        {
+            if (doAfter.Args.User == user && !doAfter.Completed && !doAfter.Cancelled &&
+                (!breakOnMoveOnly || doAfter.Args.BreakOnMove))
+                return doAfter;
+        }
+
+        return null;
+    }
+
+    /// <summary>
     ///     Returns the current status of a DoAfter
     /// </summary>
     public DoAfterStatus GetStatus(DoAfterId? id, DoAfterComponent? comp = null)

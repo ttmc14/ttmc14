@@ -14,8 +14,10 @@ public sealed partial class MCAimedShootSystem
 
     private void OnAmmoShotModifiers(Entity<MCAimedShootComponent> entity, ref AmmoShotEvent args)
     {
-        if (entity.Comp.Active)
-            _gunIFF.GiveAmmoIFF(entity, ref args, false, true);
+        if (!entity.Comp.Active)
+            return;
+
+        _gunIff.GiveAmmoIFF(entity, ref args, false, true);
     }
 
     private static void OnRefreshMovementSpeedModifiers(Entity<MCAimedShootComponent> entity, ref HeldRelayedEvent<RefreshMovementSpeedModifiersEvent> args)

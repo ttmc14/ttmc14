@@ -1,4 +1,5 @@
-﻿using Content.Shared._RMC14.Medical.Unrevivable;
+﻿using Content.Shared._MC.Audio;
+using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage;
 using Content.Shared.Database;
@@ -19,6 +20,7 @@ namespace Content.Shared._RMC14.Suicide;
 // this ignores the suicide cvar since we don't want upstream suicides
 public sealed class RMCSuicideSystem : EntitySystem
 {
+    [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly ISharedAdminLogManager _admin = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
@@ -129,7 +131,7 @@ public sealed class RMCSuicideSystem : EntitySystem
         _damageable.TryChangeDamage(user, ent.Comp.Damage, true);
         _mobState.ChangeMobState(user, MobState.Dead);
         _unrevivable.MakeUnrevivable(user);
-        _audio.PlayPredicted(gun.SoundGunshot, held, ent);
+        _gunshotAudio.PlayPredicted(gun.SoundGunshot, held, ent);
         _unrevivable.MakeUnrevivable(user, false);
         EnsureComp<RMCHasSuicidedComponent>(user);
     }

@@ -1,0 +1,100 @@
+- type: mcParticleEffect
+  id: MCParticleRocketLaunch
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    lifetime: 0.075
+    speed: 0
+    size: 0.38, 0.53
+    unshaded: true
+    color: "#fff0c2"
+    endColor: "#ff833800"
+  - count: 16
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    offset: 0, 1.08
+    emissionAngle: 180
+    spread: 38
+    lifetime: 0.21
+    lifetimeVariation: 0.057
+    speed: 9.2
+    speedVariation: 3.1
+    drag: 5.9
+    size: 0.46, 0.53
+    sizeVariation: 0.3
+    endScale: 2
+    rotationVariation: 180
+    unshaded: true
+    color: "#fff4cf"
+    endColor: "#e97a3100"
+  - count: 38
+    delay: 0.02
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke5
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke4
+    offset: 0, 1.08
+    emissionAngle: 180
+    spread: 65
+    lifetime: 1.57
+    lifetimeVariation: 0.38
+    radius: 0.19
+    speed: 10.6
+    speedVariation: 4.7
+    drag: 4.1
+    acceleration: 0, 0.29
+    size: 0.65, 0.62
+    sizeVariation: 0.37
+    endScale: 2.65
+    rotationVariation: 180
+    spin: 78
+    color: "#c9bfb0cd"
+    endColor: "#92908b91"
+    opacityOverLife: [0.59, 1, 0.72, 0.29, 0]
+
+- type: mcParticleEffect
+  id: MCParticleRocketTrail
+  maxTrailGap: 9
+  layers:
+  - count: 0
+    rate: 120
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    lifetime: 1.58
+    lifetimeVariation: 0.37
+    radius: 0.1
+    offset: 0, 0.34
+    speed: 0.19
+    speedVariation: 0.11
+    drag: 1.6
+    acceleration: 0, 0.31
+    size: 0.34, 0.34
+    sizeVariation: 0.29
+    endScale: 2.2
+    rotationVariation: 180
+    spin: 49
+    color: "#a4a09bc4"
+    endColor: "#807d7886"
+    opacityOverLife: [0.66, 1, 0.69, 0.28, 0]
+  - count: 0
+    rate: 138
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    lifetime: 0.145
+    lifetimeVariation: 0.045
+    radius: 0.09
+    offset: 0, 0.25
+    speed: 0.23
+    speedVariation: 0.14
+    size: 0.31, 0.31
+    sizeVariation: 0.24
+    endScale: 1.18
+    rotationVariation: 180
+    unshaded: true
+    color: "#fff3c8"
+    endColor: "#ef7a2500"

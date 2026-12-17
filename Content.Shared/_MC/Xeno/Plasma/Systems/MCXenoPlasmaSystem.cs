@@ -24,14 +24,15 @@ public sealed class MCXenoPlasmaSystem : EntitySystem
         if (!CanTransferPlasma(sourceUid, targetUid, amount))
             return false;
 
-        RemovePlasma(sourceUid, amount);
-        RegenPlasma(targetUid, amount);
+        var transferred = MathF.Min(amount, GetMaxPlasma(targetUid) - GetPlasma(targetUid));
+        RemovePlasma(sourceUid, transferred);
+        RegenPlasma(targetUid, transferred);
         return true;
     }
 
     public bool CanTransferPlasma(EntityUid sourceUid, EntityUid targetUid, float amount)
     {
-        if (!_query.TryComp(sourceUid, out _))
+        if (sourceUid == targetUid || amount <= 0)
             return false;
 
         if (!_query.TryComp(targetUid, out _) || !_mcQuery.TryComp(targetUid, out var mcTargetComponent))
@@ -78,6 +79,17 @@ public sealed class MCXenoPlasmaSystem : EntitySystem
     #endregion
 
     #region Remove
+
+    /// <summary>
+    /// Removes plasma through a hostile drain unless the target is immune.
+    /// </summary>
+    public void DrainPlasma(EntityUid uid, float amount)
+    {
+        if (_mcQuery.TryComp(uid, out var component) && component.ImmuneToPlasmaDrain)
+            return;
+
+        RemovePlasma(uid, amount);
+    }
 
     public void RemovePlasma(EntityUid uid, float amount)
     {
@@ -128,6 +140,20 @@ public sealed class MCXenoPlasmaSystem : EntitySystem
             : component.MaxPlasma;
     }
 
+    /// <summary>
+    /// Checks the plasma regeneration cap for this caste on weeds.
+    /// </summary>
+    /// <returns>The reachable plasma level, or zero if this caste cannot regenerate on weeds.</returns>
+    public float GetWeedRegenLimit(EntityUid uid)
+    {
+        if (!_query.TryComp(uid, out var plasma) || plasma.PlasmaRegenOnWeeds <= 0)
+            return 0;
+
+        return plasma.PlasmaRegenLimit < 0
+            ? plasma.MaxPlasma
+            : Math.Min(plasma.MaxPlasma, plasma.PlasmaRegenLimit);
+    }
+
     public float GetPlasmaNormalized(EntityUid uid)
     {
         if (!_query.TryComp(uid, out var component))
@@ -144,13 +170,6 @@ public sealed class MCXenoPlasmaSystem : EntitySystem
 
     public bool IsFullPlasma(EntityUid uid)
     {
-        if (!_query.TryComp(uid, out var component))
-            return false;
-
-        var plasmaFixed = component.Plasma;
-        var plasma = plasmaFixed.Float();
-        var plasmaMax = component.MaxPlasma;
-
-        return plasmaMax - plasma <= -1e4;
+        return _query.TryComp(uid, out var component) && component.Plasma >= component.MaxPlasma;
     }
 }

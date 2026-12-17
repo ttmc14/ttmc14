@@ -6,6 +6,7 @@ using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.Explosion;
 using Content.Shared.Inventory;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
 
@@ -24,6 +25,8 @@ public sealed partial class MCArmorSystem : EntitySystem
 
         SubscribeLocalEvent<MCArmorComponent, MCArmorGetEvent>(OnGet);
         SubscribeLocalEvent<MCArmorComponent, InventoryRelayedEvent<MCArmorGetEvent>>(OnInventoryGetRelayed);
+        SubscribeLocalEvent<MCModuleEqualizerComponent,
+            InventoryRelayedEvent<RefreshMovementSpeedModifiersEvent>>(OnEqualizerSpeed);
 
         SubscribeLocalEvent<MCArmorComponent, GetExplosionResistanceEvent>(OnGetExplosionResistance);
         SubscribeLocalEvent<MCArmorComponent, InventoryRelayedEvent<GetExplosionResistanceEvent>>(OnGetExplosionResistanceRelayed);

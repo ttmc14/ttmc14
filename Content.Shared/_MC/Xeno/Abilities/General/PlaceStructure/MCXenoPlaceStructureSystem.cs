@@ -30,6 +30,7 @@ public sealed class MCXenoPlaceStructureSystem : MCXenoAbilitySystem
         if (args.Structure.Delay == TimeSpan.Zero)
         {
             Place(entity, args.Structure);
+            args.Handled = true;
             return;
         }
 
@@ -53,6 +54,7 @@ public sealed class MCXenoPlaceStructureSystem : MCXenoAbilitySystem
             return;
 
         Place(entity, args.Structure);
+        args.Handled = true;
     }
 
     private void Place(Entity<MCXenoPlaceStructureComponent> entity, MCXenoPlaceStructurePayload structure)

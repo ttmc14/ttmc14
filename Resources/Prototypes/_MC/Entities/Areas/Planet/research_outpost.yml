@@ -50,6 +50,7 @@
   id: MCAreaCave
   name: South Western cave
   components:
+  - type: MCCaveRadioInterference
   - type: Sprite
     state: cave
   - type: Area
@@ -60,6 +61,7 @@
   id: MCAreaCaveSouth
   name: South Cave
   components:
+  - type: MCCaveRadioInterference
   - type: Sprite
     state: cave
   - type: Area
@@ -100,6 +102,7 @@
   name: Alamo Landing Zone
   components:
   - type: Area
+    paradropping: true
     linkedLz: dropship_lz1
   - type: Sprite
     state: red
@@ -113,6 +116,7 @@
   - type: Sprite
     state: purple
   - type: Area
+    paradropping: true
     minimapColor: "#6c6767d0"
 
 - type: entity
@@ -123,6 +127,7 @@
   - type: Sprite
     state: purple
   - type: Area
+    paradropping: true
     minimapColor: "#6c6767d0"
 
 - type: entity
@@ -139,6 +144,7 @@
   id: MCAreaWesternCave
   name: Western cave
   components:
+  - type: MCCaveRadioInterference
   - type: Sprite
     state: cave
   - type: Area
@@ -149,6 +155,7 @@
   id: MCAreaNorthWesternCave
   name: North Western Cave
   components:
+  - type: MCBlockAntennaSignal
   - type: Sprite
     state: cave
   - type: Area
@@ -159,6 +166,7 @@
   id: MCAreaNorthernCave
   name: Northern Cave
   components:
+  - type: MCBlockAntennaSignal
   - type: Sprite
     state: cave
   - type: Area
@@ -169,6 +177,7 @@
   id: MCAreaNorthEasternCaves
   name: NorthEasternCaves
   components:
+  - type: MCBlockAntennaSignal
   - type: Sprite
     state: cave
   - type: Area
@@ -200,6 +209,7 @@
   name: Landing Zone
   components:
   - type: Area
+    paradropping: true
     linkedLz: dropship_lz2
   - type: Sprite
     state: red
@@ -241,6 +251,7 @@
   - type: Sprite
     state: purple
   - type: Area
+    paradropping: true
     minimapColor: "#6c6767d0"
 
 - type: entity
@@ -251,6 +262,7 @@
   - type: Sprite
     state: purple
   - type: Area
+    paradropping: true
     minimapColor: "#6c6767d0"
 
 - type: entity
@@ -261,6 +273,7 @@
   - type: Sprite
     state: purple
   - type: Area
+    paradropping: true
     minimapColor: "#6c6767d0"
 
 - type: entity
@@ -311,6 +324,7 @@
   - type: Sprite
     state: purple
   - type: Area
+    paradropping: true
 
 - type: entity
   parent: MCAreaResearch
@@ -320,6 +334,7 @@
   - type: Sprite
     state: purple
   - type: Area
+    paradropping: true
 
 - type: entity
   parent: MCAreaResearch

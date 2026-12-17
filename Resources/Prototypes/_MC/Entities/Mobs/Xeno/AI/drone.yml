@@ -1,0 +1,250 @@
+- type: entity
+  abstract: true
+  parent:
+  - MCAIXenoBuilder
+  - MCAIXenoTier1
+  id: MCAIXenoSupport
+  components:
+  - type: MCAIAgent
+    presets:
+      demolition: MCXenoDroneDemolition
+      fire: MCXenoStockistFireResponse
+      patrol: MCXenoPatrol
+      pheromones: MCXenoPheromones
+    goals:
+    - desiredState:
+        Recycled: true
+      preconditions:
+        DeadMinion: true
+        Enemy: false
+        Threatened: false
+        Recover: false
+      priority: 6
+    - desiredState:
+        AllyProtected: true
+      preconditions:
+        BurningAlly: true
+        OnFire: false
+        NearFire: false
+        Retreat: false
+      priority: 85
+      interruptsAction: true
+    - desiredState:
+        JellyStocked: true
+      preconditions:
+        JellyReady: true
+      priority: 44.3
+    - desiredState:
+        BuildWellComplete: true
+      preconditions:
+        BuildWell: true
+      priority: 44.5
+    - desiredState:
+        HealAlly: true
+      preconditions:
+        HealReady: true
+        WoundedAlly: true
+        Enemy: false
+      priority: 46
+      interruptsAction: true
+
+    - desiredState:
+        HealAlly: true
+      preconditions:
+        HealReady: true
+        WoundedAllyInRange: true
+      priority: 46
+      interruptsAction: true
+
+    - desiredState:
+        SupplyAlly: true
+      preconditions:
+        DrainedAlly: true
+        Enemy: false
+        LowPlasma: false
+      priority: 41
+
+    sensors:
+    - !type:MCAISensorXenoAlly
+      conditionKey: DeadMinion
+      outputTargetKey: remains
+      visionRadius: 4
+      recycle: true
+    - !type:MCAISensorRangeToTarget
+      conditionKey: RemainsInRange
+      targetKey: remains
+      range: 1.3
+    - !type:MCAISensorXenoAlly
+      conditionKey: BurningAlly
+      outputTargetKey: burningAlly
+      visionRadius: 6
+      burning: true
+    - !type:MCAISensorRangeToTarget
+      conditionKey: AllyInReach
+      targetKey: burningAlly
+      range: 1.4
+    - !type:MCAISensorJellyDepot
+      conditionKey: JellyReady
+      destinationKey: JellySite
+      inRangeKey: JellyInRange
+    - !type:MCAISensorHiveOrder
+      conditionKey: BuildWell
+      order: BuildWell
+      destinationKey: BuildWellSite
+      inRangeKey: BuildWellInRange
+    - !type:MCAISensorXenoAlly
+      conditionKey: WoundedAlly
+      outputTargetKey: wounded
+      visionRadius: 6
+
+    - !type:MCAISensorUsableAction
+      conditionKey: HealReady
+      effect: HealAlly
+
+    - !type:MCAISensorXenoAlly
+      conditionKey: DrainedAlly
+      outputTargetKey: drained
+      visionRadius: 6
+      needsPlasma: true
+
+    - !type:MCAISensorRangeToTarget
+      targetKey: wounded
+      conditionKey: WoundedAllyInRange
+      range: 1.4
+
+    - !type:MCAISensorRangeToTarget
+      targetKey: drained
+      conditionKey: DrainedAllyInRange
+      range: 1.4
+
+    actions:
+    - !type:MCAIActionMoveToTarget
+      targetKey: remains
+      avoidBreaching: true
+      preconditions:
+        DeadMinion: true
+        Resting: false
+      effects:
+        RemainsInRange: true
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoRecycle
+      targetKey: remains
+      preconditions:
+        DeadMinion: true
+        RemainsInRange: true
+      effects:
+        Recycled: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: burningAlly
+      avoidBreaching: true
+      range: 1.1
+      preconditions:
+        BurningAlly: true
+        Enemy: false
+        Resting: false
+      effects:
+        AllyInReach: true
+    - !type:MCAIActionUseJelly
+      targetKey: burningAlly
+      aidAlly: true
+      preconditions:
+        AllyInReach: true
+        BurningAlly: true
+      effects:
+        AllyProtected: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: JellySite
+      arriveOnTile: true
+      avoidBreaching: true
+      preconditions:
+        JellyReady: true
+        JellyInRange: false
+      effects:
+        JellyInRange: true
+
+    - !type:MCAIActionStockJelly
+      destinationKey: JellySite
+      preconditions:
+        JellyReady: true
+        JellyInRange: true
+      effects:
+        JellyStocked: true
+
+    - !type:MCAIActionMoveToTarget
+      targetKey: BuildWellSite
+      arriveOnTile: true
+      preconditions:
+        BuildWell: true
+      effects:
+        BuildWellInRange: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoPlaceAcidWell
+      atTargetKey: BuildWellSite
+      hiveOrder: BuildWell
+      preconditions:
+        BuildWell: true
+        BuildWellInRange: true
+      effects:
+        BuildWellComplete: true
+    - !type:MCAIActionMoveToTarget
+      targetKey: wounded
+      preconditions:
+        WoundedAlly: true
+        Enemy: false
+      effects:
+        WoundedAllyInRange: true
+
+    - !type:MCAIActionMoveToTarget
+      targetKey: drained
+      preconditions:
+        DrainedAlly: true
+        Enemy: false
+      effects:
+        DrainedAllyInRange: true
+
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoTransferPlasma
+      targetKey: drained
+      preconditions:
+        DrainedAllyInRange: true
+      effects:
+        SupplyAlly: true
+
+- type: entity
+  abstract: true
+  parent: MCAIXenoSupport
+  id: MCAIXenoDrone
+  components:
+  - type: MCHiveMember
+    evolutions:
+      MCXenoHivelord: MCXenoHivelordAI
+      MCXenoWarrior: MCXenoWarriorAI
+  - type: MCAIAgent
+    actions:
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAcidWeak
+      targetKey: weaponGun
+      preconditions:
+        WeaponGun: true
+        WeaponGunInRange: true
+      effects:
+        WeaponGunHasAcid: true
+      cost: 0.4
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoAcidicSalve
+      targetKey: wounded
+      preconditions:
+        WoundedAllyInRange: true
+      effects:
+        HealAlly: true
+    - !type:MCAIActionUse
+      actionPrototype: MCActionXenoOzelomelynSting
+      targetKey: hostile
+      preconditions:
+        Enemy: true
+        EnemyInRange: true
+        LowPlasma: false
+      effects:
+        EnemyDead: true
+      cost: 0.4

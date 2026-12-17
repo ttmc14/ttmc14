@@ -74,6 +74,8 @@
   # Wield
   - type: GunRequiresWield
   - type: Wieldable
+  - type: WieldableSpeedModifiers
+    base: 0.677966
   - type: WieldDelay
     baseDelay: 1.5
   # Skills
@@ -93,6 +95,7 @@
           - MCAttachmentMagneticHarness
           - MCAttachmentRedDotSight
           - MCAttachmentRailFlashlight
+          - MCAttachmentMiniScope
       mc-attachment-underbarrel:
         whitelist:
           tags:
@@ -176,7 +179,7 @@
 
 # Bullets
 - type: entity
-  parent: RMCBaseBullet
+  parent: MCLegacyBullet
   id: MCBulletSmartGunSG29
   categories: [ HideSpawnMenu ]
   components:

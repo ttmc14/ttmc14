@@ -1,6 +1,6 @@
 - type: entity
   id: MCVehicleLeave
-  categories: [ MCContent ]
+  categories: [ MCShuttleVehicleMapping ]
   abstract: true
   components:
   - type: MCVehicleGridExitPoint

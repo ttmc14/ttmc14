@@ -11,18 +11,23 @@ public sealed class XenoArtifactTest
     [TestPrototypes]
     private const string Prototypes = @"
 - type: entity
+  parent: BaseAction
+  id: ActionArtifactActivate
+  components:
+  - type: InstantAction
+    event: !type:ArtifactSelfActivateEvent
+
+- type: entity
   id: TestArtifact
-  parent: BaseXenoArtifact
   name: artifact
   components:
   - type: XenoArtifact
     isGenerationRequired: false
-    effectsTable: !type:NestedSelector
-      tableId: XenoArtifactEffectsDefaultTable
+    effectsTable: !type:EntSelector
+      id: TestArtifactNode
 
 - type: entity
   id: TestGenArtifactFlat
-  parent: BaseXenoArtifact
   name: artifact
   components:
   - type: XenoArtifact
@@ -36,12 +41,11 @@ public sealed class XenoArtifactTest
     nodesPerSegmentLayer:
       min: 1
       max: 1
-    effectsTable: !type:NestedSelector
-      tableId: XenoArtifactEffectsDefaultTable
+    effectsTable: !type:EntSelector
+      id: TestArtifactNode
 
 - type: entity
   id: TestGenArtifactTall
-  parent: BaseXenoArtifact
   name: artifact
   components:
   - type: XenoArtifact
@@ -55,8 +59,8 @@ public sealed class XenoArtifactTest
     nodesPerSegmentLayer:
       min: 1
       max: 1
-    effectsTable: !type:NestedSelector
-      tableId: XenoArtifactEffectsDefaultTable
+    effectsTable: !type:EntSelector
+      id: TestArtifactNode
 
 - type: entity
   id: TestGenArtifactFull
@@ -73,8 +77,8 @@ public sealed class XenoArtifactTest
     nodesPerSegmentLayer:
       min: 2
       max: 2
-    effectsTable: !type:NestedSelector
-      tableId: XenoArtifactEffectsDefaultTable
+    effectsTable: !type:EntSelector
+      id: TestArtifactNode
 
 - type: entity
   id: TestArtifactNode

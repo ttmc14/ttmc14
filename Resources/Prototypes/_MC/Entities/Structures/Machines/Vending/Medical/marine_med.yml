@@ -14,8 +14,18 @@
     - state: marinemed
       map: [ "enum.VendingMachineVisualLayers.BaseUnshaded" ]
   - type: CMAutomatedVendor
+    categoryTabs: true
     sections:
-    - name: Pill Bottles
+    - name: mc-vendor-category-heal-pack
+      entries:
+      - id: MCHealingGauze
+      - id: MCHealingOintment
+      - id: MCHealingSplint
+      - id: MCHealingTraumaKit
+        amount: 50
+      - id: MCHealingBurnKit
+        amount: 50
+    - name: mc-vendor-category-pill-bottles
       entries:
       - id: MCPillCanisterBicaridine
       - id: MCPillCanisterKelotane
@@ -23,12 +33,20 @@
       - id: MCPillCanisterTricordrazine
       - id: MCPillCanisterCombatMix
       - id: MCPillCanisterDylovene
+      - id: MCPillCanisterInaprovaline
       - id: MCPillCanisterParacetamol
-      - id: MCPillCanisterIsotonic # isotonic
+      - id: MCPillCanisterIsotonic
       - id: MCPillCanisterSugar
       - id: MCPillCanisterDoctorDelight
-      - id: MCPillCanister
-    - name: Auto Injector
+      - id: MCPillCanisterDexalin
+        amount: 6
+      - id: MCPillCanisterImidazoline
+        amount: 6
+      - id: MCPillCanisterQuickClot
+        amount: 6
+      - id: MCPillCanisterHypervene
+        amount: 6
+    - name: mc-vendor-category-auto-injector
       entries:
       - id: MCAutoInjectorBicaridine
       - id: MCAutoInjectorKelotane
@@ -40,32 +58,36 @@
       - id: MCAutoInjectorInaprovaline
       - id: MCAutoInjectorOxycodone
         amount: 30
-      # spaceacillin = 20
       - id: MCAutoInjectorHypervene
         amount: 20
-      # alkysine = 20
       - id: MCAutoInjectorImidazoline
         amount: 20
       - id: MCAutoInjectorQuickClot
         amount: 20
       - id: MCAutoInjectorNanoMachines
         amount: 20
-    - name: Heal Pack
+      - id: MCAutoInjectorDexalinPlus
+        amount: 10
+      - id: MCAutoInjectorSleepToxin
+        amount: 10
+    - name: mc-vendor-category-reagent-bottle
       entries:
-      - id: MCHealingGauze
-      - id: MCHealingOintment
-      - id: MCHealingSplint
-      - id: MCHealingTraumaKit
-        amount: 50
-      - id: MCHealingBurnKit
-        amount: 50
-    - name: Misc
-      entries:
-      - id: MCRollerBedSpawnFolded
+      - id: MCBottleBicaridine
+      - id: MCBottleKelotane
+      - id: MCBottleTramadol
+      - id: MCBottleTricordrazine
+      - id: MCBottleDylovene
+      - id: MCBottleInaprovaline
+      - id: MCBottleParacetamol
+      - id: MCBottleSalineGlucose
+      - id: MCBottleLeporazine
+      - id: MCBottleDexalin
         amount: 6
-      - id: MCDefibrillator
-        amount: 8
-      - id: MCHealthAnalyzer
-        amount: 16
-      - id: CMStasisBagFolded
-        amount: 24
+      - id: MCBottleImidazoline
+        amount: 6
+      - id: MCBottleOxycodone
+        amount: 6
+      - id: MCBottleSleepToxin
+        amount: 6
+      - id: MCBottleSteralizine
+        amount: 6

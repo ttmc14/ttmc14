@@ -5,11 +5,13 @@ using Content.Server.Decals;
 using Content.Server.Explosion.Components;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.Popups;
+using Content.Shared._MC.Explosion;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Voicelines;
 using Content.Shared.Coordinates;
 using Content.Shared.Decals;
 using Content.Shared.Examine;
+using Content.Shared.Explosion.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Popups;
 using Content.Shared.Sticky;
@@ -97,6 +99,10 @@ public sealed class RMCExplosionSystem : SharedRMCExplosionSystem
     private void OnExplosionEffectTriggered(Entity<RMCScorchEffectComponent> ent, ref CMExplosiveTriggeredEvent args)
     {
         if (_scorchDecals.Length == 0)
+            return;
+
+        if (TryComp(ent, out ExplosiveComponent? explosive) &&
+            MCExplosionVisuals.HasParticleProfile(_prototypeManager, explosive.ExplosionType))
             return;
 
         var decalId = _scorchDecals[_random.Next(_scorchDecals.Length)];
