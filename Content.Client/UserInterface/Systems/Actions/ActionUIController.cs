@@ -277,6 +277,11 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
     private void OnActionsUpdated()
     {
+        if (SelectingTargetFor is { } selected && _actionsSystem?.GetAction(selected) is { Comp.Enabled: false })
+        {
+            StopTargeting();
+        }
+
         QueueWindowUpdate();
 
         if (_actionsSystem != null)
@@ -799,6 +804,9 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     {
         var (uid, action, target) = ent;
 
+        if (!action.Enabled)
+            return;
+
         // If we were targeting something else we should stop
         StopTargeting();
 
@@ -862,10 +870,10 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             return;
 
         var oldAction = SelectingTargetFor;
+        SelectingTargetFor = null;
+
         // TODO inform the server
         _actionsSystem?.SetToggled(oldAction, false);
-
-        SelectingTargetFor = null;
 
         _targetOutline?.Disable();
         _interactionOutline?.SetEnabled(true);

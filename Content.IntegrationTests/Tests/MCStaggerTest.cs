@@ -128,13 +128,27 @@ public sealed class MCStaggerTest
 
         await client.WaitAssertion(() =>
         {
-            Assert.That(client.EntMan.GetComponent<ActionComponent>(clientAction).Enabled, Is.True);
+            var action = client.EntMan.GetComponent<ActionComponent>(clientAction);
+            Assert.That(action.Enabled, Is.True);
+            Assert.That(action.IconColor, Is.EqualTo(action.OriginalIconColor));
             Assert.That(clientGuns.GetShooterSpread(clientXeno), Is.EqualTo(Angle.Zero));
         });
         await server.WaitAssertion(() =>
         {
             stun.Stagger(target, TimeSpan.FromSeconds(2));
             Assert.That(IsBlocked(punch), Is.True);
+        });
+
+        await pair.RunTicksSync(5);
+        await client.WaitAssertion(() =>
+        {
+            var action = client.EntMan.GetComponent<ActionComponent>(clientAction);
+            Assert.That(action.Enabled, Is.False);
+            Assert.That(action.IconColor, Is.EqualTo(action.DisabledIconColor));
+        });
+
+        await server.WaitAssertion(() =>
+        {
             server.PlayerMan.SetAttachedEntity(session, previous);
             server.System<SharedMapSystem>().DeleteMap(map.MapId);
         });
