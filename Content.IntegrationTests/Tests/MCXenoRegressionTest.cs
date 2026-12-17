@@ -510,6 +510,32 @@ public sealed class MCXenoRegressionTest
         await pair.CleanReturnAsync();
     }
 
+    [TestCase("MCXenoShrike")]
+    [TestCase("MCXenoQueen")]
+    public async Task RoyalEvolutionStartsWithoutPoints(string caste)
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var entities = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var hive = entities.SpawnEntity("MCXenoHive", map.GridCoords);
+            var drone = entities.SpawnEntity("MCXenoDrone", map.GridCoords);
+            server.System<MCSharedXenoHiveSystem>().SetHive(drone, hive);
+
+            var component = entities.GetComponent<XenoEvolutionComponent>(drone);
+            var evolution = server.System<XenoEvolutionSystem>();
+            evolution.SetPoints((drone, component), 0);
+
+            Assert.That(component.Max > component.Points, Is.True);
+            Assert.That(evolution.TryStartEvolution((drone, component), caste, autonomous: false), Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task RejectedEvolutionAndDeletedSurveyGridDoNotLeakState()
     {

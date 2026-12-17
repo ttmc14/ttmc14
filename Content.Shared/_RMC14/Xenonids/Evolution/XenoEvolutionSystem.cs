@@ -283,7 +283,8 @@ public sealed class XenoEvolutionSystem : EntitySystem
 
         args.Handled = true;
         var newXeno = TransferXeno(xeno, prototype);
-        var ev = new NewXenoEvolvedEvent(xeno, newXeno, true);
+        var subtractPoints = !xeno.Comp.EvolvesToWithoutPoints.Contains(args.Choice);
+        var ev = new NewXenoEvolvedEvent(xeno, newXeno, subtractPoints);
         RaiseLocalEvent(newXeno, ref ev, true);
 
         _adminLog.Add(LogType.RMCEvolve, $"Xenonid {ToPrettyString(xeno)} evolved into {ToPrettyString(newXeno)}");
