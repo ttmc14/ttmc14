@@ -8,8 +8,8 @@ namespace Content.Shared._MC.Nuke.Generator.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class MCNukeDiskGeneratorComponent : Component
 {
-    [DataField, AutoNetworkedField]
-    public EntProtoId SpawnId = string.Empty;
+    [DataField(required: true), AutoNetworkedField]
+    public EntProtoId SpawnId;
 
     [DataField, AutoNetworkedField]
     public Color Color = Color.Red;

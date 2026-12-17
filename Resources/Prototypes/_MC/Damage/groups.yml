@@ -6,30 +6,30 @@
 
 - type: damageGroup
   id: MCBrute
-  name: ???
+  name: damage-group-brute
   damageTypes:
   - MCBrute
 
 - type: damageGroup
   id: MCBurn
-  name: ???
+  name: damage-group-burn
   damageTypes:
   - MCBurn
 
 - type: damageGroup
   id: MCToxin
-  name: ???
+  name: damage-group-toxin
   damageTypes:
   - MCToxin
 
 - type: damageGroup
   id: MCOxygen
-  name: ???
+  name: damage-group-airloss
   damageTypes:
   - MCOxygen
 
 - type: damageGroup
   id: MCClone
-  name: ???
+  name: damage-group-genetic
   damageTypes:
   - MCClone

@@ -9,6 +9,7 @@ using Robust.Client.GameObjects;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
+using System.Numerics;
 using static Robust.Client.GameObjects.SpriteComponent;
 
 namespace Content.Client.Light

@@ -22,7 +22,6 @@ public sealed class AmbientOcclusionOverlay : Overlay
     [Dependency] private readonly IClyde _clyde = default!;
     [Dependency] private readonly IConfigurationManager _cfgManager = default!;
     [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowEntities;
@@ -116,11 +115,11 @@ public sealed class AmbientOcclusionOverlay : Overlay
                 // Don't want lighting affecting it.
                 worldHandle.UseShader(_proto.Index(UnshadedShader).Instance());
 
-                foreach (var grid in _mapManager.FindGridsIntersecting(mapId, worldBounds))
+                maps.FindGridsIntersecting(mapId, worldBounds, (uid, grid) =>
                 {
-                    var transform = xformSystem.GetWorldMatrix(grid.Owner);
+                    var transform = xformSystem.GetWorldMatrix(uid);
                     var worldToTextureMatrix = Matrix3x2.Multiply(transform, invMatrix);
-                    var tiles = maps.GetTilesEnumerator(grid.Owner, grid, worldBounds);
+                    var tiles = maps.GetTilesEnumerator(uid, grid, worldBounds);
                     worldHandle.SetTransform(worldToTextureMatrix);
                     while (tiles.MoveNext(out var tileRef))
                     {
@@ -130,7 +129,9 @@ public sealed class AmbientOcclusionOverlay : Overlay
                         var bounds = lookups.GetLocalBounds(tileRef, grid.TileSize);
                         worldHandle.DrawRect(bounds, Color.White);
                     }
-                }
+
+                    return true;
+                });
 
             }, Color.Transparent);
 

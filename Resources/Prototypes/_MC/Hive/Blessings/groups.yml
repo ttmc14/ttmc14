@@ -1,15 +1,15 @@
 - type: MCXenoBlessingsGroup
   id: Building
-  title: Building
+  title: mc-hive-building-title
 
 - type: MCXenoBlessingsGroup
   id: Defences
-  title: Defences
+  title: mc-hive-defences-title
 
 - type: MCXenoBlessingsGroup
   id: Support
-  title: Supports
+  title: mc-hive-support-title
 
 - type: MCXenoBlessingsGroup
   id: Xenos
-  title: Xenos
+  title: mc-hive-xenos-title

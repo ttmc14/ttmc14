@@ -422,3 +422,13 @@
 - type: playTimeTracker
   id: MCXenoQueen
   isXeno: true
+
+- type: job
+  parent: MCJobXeno
+  id: MCXenoKing
+  name: mc-job-name-xeno-king
+  playTimeTracker: MCXenoKing
+
+- type: playTimeTracker
+  id: MCXenoKing
+  isXeno: true

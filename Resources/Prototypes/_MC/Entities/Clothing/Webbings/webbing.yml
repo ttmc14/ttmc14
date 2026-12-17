@@ -111,7 +111,7 @@
       - MCHypospray # /obj/item/reagent_containers/hypospray
       - MCHyposprayAdvanced # /obj/item/reagent_containers/hypospray/advanced
       - MCAutoInjector # /obj/item/reagent_containers/hypospray/autoinjector
-      - MCBottleFilled # /obj/item/reagent_containers/glass/bottle
+      - MCBottle # /obj/item/reagent_containers/glass/bottle
       - MCSyringe # /obj/item/reagent_containers/syringe
       - MCPill # /obj/item/reagent_containers/pill
       - MCPillCanister # /obj/item/storage/pill_bottle
@@ -139,7 +139,7 @@
         - MCHypospray # /obj/item/reagent_containers/hypospray
         - MCHyposprayAdvanced # /obj/item/reagent_containers/hypospray/advanced
         - MCAutoInjector # /obj/item/reagent_containers/hypospray/autoinjector
-        - MCBottleFilled # /obj/item/reagent_containers/glass/bottle
+        - MCBottle # /obj/item/reagent_containers/glass/bottle
         - MCSyringe # /obj/item/reagent_containers/syringe
         - MCPill # /obj/item/reagent_containers/pill
         - MCPillCanister # /obj/item/storage/pill_bottle

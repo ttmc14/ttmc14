@@ -65,7 +65,7 @@
         doAfter: 4
       - tool: Screwing
         doAfter: 4
-      - material: MCRodMetal
+      - material: CMRodMetal
         amount: 2
         doAfter: 0
       - tool: Welding

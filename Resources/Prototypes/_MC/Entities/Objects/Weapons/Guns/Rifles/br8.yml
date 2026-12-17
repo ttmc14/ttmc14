@@ -155,7 +155,7 @@
   - type: BallisticAmmoProvider
     whitelist:
       tags:
-      - MCCartridgeRifleImpact
+      - MCCartridgeRifleBR8Impact
     proto: MCCartridgeRifleImpact
     capacity: 25
 

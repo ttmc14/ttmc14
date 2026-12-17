@@ -62,7 +62,6 @@ public sealed class XenoEvolutionSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedXenoWeedsSystem _xenoWeeds = default!;
-    [Dependency] private readonly IMapManager _map = default!;
 
     [Dependency] private readonly MCXenoEvolutionSystem _mcXenoEvolution = default!;
 

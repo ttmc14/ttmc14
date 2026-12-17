@@ -22,70 +22,46 @@ namespace Content.Shared.Random.Helpers
             return Loc.GetString(prototype.Values[index]);
         }
 
-        public static string Pick(this IWeightedRandomPrototype prototype, System.Random random)
+        /// <summary>
+        /// Selects a key with probability proportional to its weight.
+        /// </summary>
+        public static T Pick<T>(this IWeightedRandomPrototype<T> prototype, System.Random random)
+            where T : notnull
         {
-            var picks = prototype.Weights;
-            var sum = picks.Values.Sum();
-            var accumulated = 0f;
-
-            var rand = random.NextFloat() * sum;
-
-            foreach (var (key, weight) in picks)
-            {
-                accumulated += weight;
-
-                if (accumulated >= rand)
-                {
-                    return key;
-                }
-            }
-
-            // Shouldn't happen
-            throw new InvalidOperationException($"Invalid weighted pick for {prototype.ID}!");
+            return PickWeighted(prototype.Weights, random.NextFloat(), prototype.ID);
         }
 
-        public static string Pick(this IWeightedRandomPrototype prototype, IRobustRandom? random = null)
+        /// <summary>
+        /// Selects a key with probability proportional to its weight.
+        /// </summary>
+        public static T Pick<T>(this IWeightedRandomPrototype<T> prototype, IRobustRandom? random = null)
+            where T : notnull
         {
             IoCManager.Resolve(ref random);
-            var picks = prototype.Weights;
-            var sum = picks.Values.Sum();
-            var accumulated = 0f;
-
-            var rand = random.NextFloat() * sum;
-
-            foreach (var (key, weight) in picks)
-            {
-                accumulated += weight;
-
-                if (accumulated >= rand)
-                {
-                    return key;
-                }
-            }
-
-            // Shouldn't happen
-            throw new InvalidOperationException($"Invalid weighted pick for {prototype.ID}!");
+            return PickWeighted(prototype.Weights, random.NextFloat(), prototype.ID);
         }
 
         public static T Pick<T>(this IRobustRandom random, Dictionary<T, float> weights)
-            where T: notnull
+            where T : notnull
         {
-            var sum = weights.Values.Sum();
+            return PickWeighted(weights, random.NextFloat());
+        }
+
+        private static T PickWeighted<T>(Dictionary<T, float> weights, float roll, string? prototypeId = null)
+            where T : notnull
+        {
+            var target = roll * weights.Values.Sum();
             var accumulated = 0f;
-
-            var rand = random.NextFloat() * sum;
-
             foreach (var (key, weight) in weights)
             {
                 accumulated += weight;
-
-                if (accumulated >= rand)
-                {
+                if (accumulated >= target)
                     return key;
-                }
             }
 
-            throw new InvalidOperationException("Invalid weighted pick");
+            throw new InvalidOperationException(prototypeId == null
+                ? "Invalid weighted pick"
+                : $"Invalid weighted pick for {prototypeId}!");
         }
 
         public static T PickAndTake<T>(this IRobustRandom random, Dictionary<T, float> weights)
@@ -111,22 +87,7 @@ namespace Content.Shared.Random.Helpers
         public static T Pick<T>(Dictionary<T, float> weights, System.Random random)
             where T : notnull
         {
-            var sum = weights.Values.Sum();
-            var accumulated = 0f;
-
-            var rand = random.NextFloat() * sum;
-
-            foreach (var (key, weight) in weights)
-            {
-                accumulated += weight;
-
-                if (accumulated >= rand)
-                {
-                    return key;
-                }
-            }
-
-            throw new InvalidOperationException("Invalid weighted pick");
+            return PickWeighted(weights, random.NextFloat());
         }
 
         public static (string reagent, FixedPoint2 quantity) Pick(this WeightedRandomFillSolutionPrototype prototype, IRobustRandom? random = null)

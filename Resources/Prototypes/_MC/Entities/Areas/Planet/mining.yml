@@ -31,8 +31,6 @@
   components:
   - type: Sprite
     state: cave
-  - type: Area
-    alwaysUnpowered: true
 
 - type: entity
   parent: MCAreaMiningCave
@@ -115,7 +113,6 @@
     state: red
   - type: Area
     linkedLz: dropship_lz1
-    alwaysUnpowered: false
     minimapColor: "#ebe5e5d0"
 
 - type: entity
@@ -127,7 +124,6 @@
     state: red
   - type: Area
     linkedLz: dropship_lz2
-    alwaysUnpowered: false
     minimapColor: "#ebe5e5d0"
 
 - type: entity
@@ -138,7 +134,6 @@
   - type: Sprite
     state: red
   - type: Area
-    alwaysUnpowered: false
     minimapColor: "#3dbf75d0"
 
 - type: entity
@@ -179,7 +174,6 @@
   - type: Sprite
     state: green
   - type: Area
-    alwaysUnpowered: false
     minimapColor: "#c19504d0"
 
 - type: entity
@@ -220,7 +214,6 @@
   - type: Sprite
     state: brig
   - type: Area
-    alwaysUnpowered: false
     minimapColor: "#a22d2dd0"
 
 - type: entity
@@ -261,7 +254,6 @@
   - type: Sprite
     state: crew_quarters
   - type: Area
-    alwaysUnpowered: false
     minimapColor: "#2a9201d0"
 
 - type: entity
@@ -380,7 +372,6 @@
   - type: Sprite
     state: quartstorage
   - type: Area
-    alwaysUnpowered: false
     minimapColor: "#936824d0"
 
 - type: entity
@@ -391,7 +382,6 @@
   - type: Sprite
     state: armory
   - type: Area
-    alwaysUnpowered: false
     minimapColor: "#6c6767d0"
 
 - type: entity
@@ -412,7 +402,6 @@
   - type: Sprite
     state: green
   - type: Area
-    alwaysUnpowered: false
     minimapColor: "#c19504d0"
 
 - type: entity
@@ -433,7 +422,6 @@
   - type: Sprite
     state: crew_quarters
   - type: Area
-    alwaysUnpowered: false
     minimapColor: "#2a9201d0"
 
 - type: entity

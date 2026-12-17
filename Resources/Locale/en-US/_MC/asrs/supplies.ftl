@@ -1,0 +1,16 @@
+mc-asrs-motorbike = All-terrain motorbike
+mc-asrs-jerry-can = Jerry can
+mc-asrs-nanoblood = Nanoblood hypospray
+mc-asrs-albedo-case = R-312 'Albedo' Revolver special case
+mc-asrs-albedo = R-312 'Albedo' revolver
+mc-asrs-albedo-adrenaline = R-312 adrenaline ammo
+mc-asrs-albedo-russian-red = R-312 russian red ammo
+mc-asrs-albedo-meraderm = R-312 meraderm ammo
+mc-asrs-albedo-neuraline = R-312 neuraline ammo
+mc-asrs-albedo-hypervene = R-312 hypervene ammo
+mc-asrs-albedo-combat-mix = R-312 combat mix ammo
+mc-asrs-bmss-pouch = BMSS medkit pouch
+mc-asrs-category-launchers = Launchers
+mc-asrs-sg85 = SG-85 smart gatling gun
+mc-asrs-sg85-powerpack = SG-85 Minigun Powerpack
+mc-asrs-sg85-ammo = SG-85 ammo bin

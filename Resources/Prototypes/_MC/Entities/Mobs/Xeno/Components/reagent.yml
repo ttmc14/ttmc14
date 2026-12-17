@@ -5,42 +5,42 @@
   - type: MCXenoReagentSelector
     entries:
       Hemodile:
-        name: Hemodile
+        name: reagent-name-mc-hemodile
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: hemodile
         reagentId: MCHemodile
         smokeEntityId: MCSmokeXenoHemodile
       Neurotoxin:
-        name: Neurotoxin
+        name: reagent-name-mc-neurotoxin
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: neurotoxin
         reagentId: MCNeurotoxin
         smokeEntityId: MCSmokeXenoNeurotoxin
       Ozelomelyn:
-        name: Ozelomelyn
+        name: reagent-name-mc-ozelomelyn
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: ozelomelyn
         reagentId: MCOzelomelyn
         smokeEntityId: MCSmokeXenoOzelomelyn
       Transvitox:
-        name: Transvitox
+        name: reagent-name-mc-transvitox
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: transvitox
         reagentId: MCTransvitox
         smokeEntityId: MCSmokeXenoTransvitox
       Sanguinal:
-        name: Sanguinal
+        name: reagent-name-mc-sanguinal
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: sanguinal
         reagentId: MCSanguinal
         smokeEntityId: MCSmokeXenoSanguinal
       Acid:
-        name: Acid
+        name: reagent-name-mc-acid
         sprite:
           sprite: _MC/Interface/Xeno/toxins.rsi
           state: acid

@@ -23,7 +23,7 @@
 - type: entity
   parent: MCWall
   id: MCWallReinforced
-  Suffix: Reinforced
+  suffix: Reinforced
   components:
   - type: Sprite
     sprite: _MC/Structures/Walls/reinforced.rsi

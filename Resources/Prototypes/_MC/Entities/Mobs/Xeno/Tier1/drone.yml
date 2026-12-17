@@ -96,12 +96,7 @@
   - type: XenoPheromones
     pheromonesMultiplier: 2
   - type: MCXenoAcidicSalve
-    # healHp: 50 + maxHp * 0.1 + aura * maxHp * 0.01
-    # sunder: healHp * 0.1
     range: 1.5
-    healValue: 50
-    healMaxHealthMultiplier: 0.1
-    sunderByHealMultiplier: 1
   - type: MCXenoTransferPlasma
     amount: 200
   - type: MCXenoCreateResinJelly

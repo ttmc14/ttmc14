@@ -20,7 +20,6 @@ public sealed partial class MCAIActionFindExplorePoint : MCAIAction<MCAIActionFi
 
 public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<MCAIActionFindExplorePoint>
 {
-    [Dependency] private readonly IMapManager _mapManager = null!;
     [Dependency] private readonly SharedMapSystem _mapSystem = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly IRobustRandom _random = null!;
@@ -70,7 +69,7 @@ public sealed partial class MCAIActionFindExplorePointSystem : MCAIActionSystem<
                 var candidatePos = worldPos + dir * dist;
 
                 var mapCoords = new MapCoordinates(candidatePos, mapId);
-                if (!_mapManager.TryFindGridAt(mapCoords, out var gridUid, out var grid))
+                if (!_mapSystem.TryFindGridAt(mapCoords, out var gridUid, out var grid))
                     continue;
 
                 var tileIndices = _mapSystem.WorldToTile(gridUid, grid, candidatePos);

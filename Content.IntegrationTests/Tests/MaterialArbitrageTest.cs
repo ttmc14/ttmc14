@@ -18,6 +18,7 @@ using Content.Shared.Stacks;
 using Content.Shared.Tools.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
+using System.Linq;
 
 namespace Content.IntegrationTests.Tests;
 
@@ -158,7 +159,8 @@ public sealed class MaterialArbitrageTest
                 && proto.Components.TryGetValue(compositionName, out var compositionReg))
             {
                 var compositionComp = (PhysicalCompositionComponent)compositionReg.Component;
-                baseComposition = compositionComp.MaterialComposition;
+                baseComposition = compositionComp.MaterialComposition
+                    .ToDictionary(pair => pair.Key.Id, pair => pair.Value);
 
             }
 
@@ -410,7 +412,8 @@ public sealed class MaterialArbitrageTest
                     continue;
 
                 // Check cargo sell price
-                var materialPrice = await GetDeconstructedPrice(compositionComponent.MaterialComposition);
+                var materialPrice = await GetDeconstructedPrice(
+                    compositionComponent.MaterialComposition.ToDictionary(pair => pair.Key.Id, pair => pair.Value));
                 var chemicalPrice = await GetChemicalCompositionPrice(compositionComponent.ChemicalComposition);
                 var sumPrice = materialPrice + chemicalPrice;
                 var price = await GetPrice(id);
@@ -491,7 +494,7 @@ public sealed class MaterialArbitrageTest
 #pragma warning restore CS1998
 
 #pragma warning disable CS1998
-        async Task<double> GetChemicalCompositionPrice(Dictionary<string, FixedPoint2> mats)
+        async Task<double> GetChemicalCompositionPrice(Dictionary<ProtoId<ReagentPrototype>, FixedPoint2> mats)
         {
             double price = 0;
             foreach (var (id, num) in mats)

@@ -19,7 +19,7 @@
     soundGunshot:
       path: /Audio/_MC/Weapons/Guns/Gunshots/gun_martinihenry.ogg
     soundEmpty:
-      path: /Audio/Weapons/Guns/Empty/sniper_empty.ogg
+      path: /Audio/_MC/Weapons/Guns/Empty/sniper_empty.ogg
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto

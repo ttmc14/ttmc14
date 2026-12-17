@@ -204,7 +204,8 @@ public sealed class JobRequirementsManager : ISharedPlaytimeManager
 
         foreach (var job in jobsToMap)
         {
-            if (job.PlayTimeTracker is not { } trackerProtoId)
+            var trackerProtoId = job.PlayTimeTracker;
+            if (string.IsNullOrEmpty(trackerProtoId.Id))
                 continue;
 
             validTrackers.Add(trackerProtoId);

@@ -50,7 +50,7 @@ public sealed partial class CMDistressSignalRuleComponent : Component
     public ProtoId<JobPrototype> XenoSelectableJob = "MCXenoSelectableXeno";
 
     [DataField]
-    public EntProtoId LarvaEnt = "MCXenoLarva";
+    public EntProtoId LarvaEnt = "MCXenoRafik";
 
     [DataField]
     public EntProtoId<IFFFactionComponent> MarineFaction = "FactionMarine";

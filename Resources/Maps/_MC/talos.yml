@@ -45270,21 +45270,18 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -1.5,-0.5
       parent: 1
-    - type: Timer
   - uid: 8209
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -1.5,1.5
       parent: 1
-    - type: Timer
   - uid: 8210
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 2.5,1.5
       parent: 1
-    - type: Timer
   - uid: 8211
     components:
     - type: Transform
@@ -45680,7 +45677,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 37.5,-4.5
       parent: 1
-    - type: Timer
   - uid: 8289
     components:
     - type: Transform
@@ -46301,7 +46297,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 50.5,20.5
       parent: 1
-    - type: Timer
   - uid: 8430
     components:
     - type: Transform
@@ -46318,7 +46313,6 @@ entities:
     - type: Transform
       pos: 50.5,17.5
       parent: 1
-    - type: Timer
   - uid: 8433
     components:
     - type: Transform
@@ -46768,19 +46762,16 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 37.5,-1.5
       parent: 1
-    - type: Timer
   - uid: 8283
     components:
     - type: Transform
       pos: 47.5,-7.5
       parent: 1
-    - type: Timer
   - uid: 8284
     components:
     - type: Transform
       pos: 52.5,-7.5
       parent: 1
-    - type: Timer
   - uid: 8285
     components:
     - type: Transform
@@ -47041,7 +47032,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 34.5,-1.5
       parent: 1
-    - type: Timer
   - uid: 8468
     components:
     - type: Transform

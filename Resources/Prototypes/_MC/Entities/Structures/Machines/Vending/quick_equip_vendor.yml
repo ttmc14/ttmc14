@@ -17,10 +17,10 @@
     - MCMachineVendingQuickFood
     # Nexus
     # - MCMachineVendingNexusMarine
-    - MCMachineVendingNexusCorpsman
+    - MCMachineVendingNexusSquadCorpsman
     - MCMachineVendingNexusEngineer
     - MCMachineVendingNexusSmartgunner
-    - MCMachineVendingNexusLeader
+    - MCMachineVendingNexusSquadLeader
     - MCMachineVendingNexusCommander
     - MCMachineVendingNexusMedical
     # Ghmme

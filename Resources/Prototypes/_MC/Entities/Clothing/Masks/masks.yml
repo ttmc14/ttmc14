@@ -273,7 +273,7 @@
   - type: Tag
     tags:
     - MCGasmask
-    - MCmask
+    - MCMask
     - MCluchadormask
     - MCReslerMask
 
@@ -300,7 +300,7 @@
   - type: Tag
     tags:
     - MCGasmask
-    - MCmask
+    - MCMask
     - MCluchagmask
     - MCReslerMask
 
@@ -327,9 +327,18 @@
   - type: Tag
     tags:
     - MCGasmask
-    - MCmask
+    - MCMask
     - MClucharmask
     - MCReslerMask
 
 - type: Tag
   id: MClucharmask
+
+- type: Tag
+  id: MCSovaGasMask
+
+- type: Tag
+  id: MCReslerMask
+
+- type: Tag
+  id: MCMask

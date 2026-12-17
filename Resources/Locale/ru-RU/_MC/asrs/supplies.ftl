@@ -1,0 +1,16 @@
+mc-asrs-motorbike = Внедорожный мотоцикл
+mc-asrs-jerry-can = Канистра
+mc-asrs-nanoblood = Гипоспрей с нанокровью
+mc-asrs-albedo-case = Специальный кейс для револьвера R-312 «Альбедо»
+mc-asrs-albedo = Револьвер R-312 «Альбедо»
+mc-asrs-albedo-adrenaline = Патроны R-312 с адреналином
+mc-asrs-albedo-russian-red = Патроны R-312 с «Красным русским»
+mc-asrs-albedo-meraderm = Патроны R-312 с мерадермом
+mc-asrs-albedo-neuraline = Патроны R-312 с нейралином
+mc-asrs-albedo-hypervene = Патроны R-312 с гипервеном
+mc-asrs-albedo-combat-mix = Патроны R-312 с боевой смесью
+mc-asrs-bmss-pouch = Подсумок с аптечкой BMSS
+mc-asrs-category-launchers = Пусковые установки
+mc-asrs-sg85 = Многоствольный смарт-пулемёт SG-85
+mc-asrs-sg85-powerpack = Блок питания минигана SG-85
+mc-asrs-sg85-ammo = Короб боеприпасов SG-85

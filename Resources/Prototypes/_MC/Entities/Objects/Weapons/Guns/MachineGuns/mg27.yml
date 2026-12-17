@@ -172,7 +172,7 @@
       canRotateWithoutTool: true
       mountOnDeploy: true
       acidableWhileUndeployed: true
-      undeploySound: /Audio/_MC/Weapons/Guns/flipblade.ogg
+      undeploySound: /Audio/_MC/Weapons/flipblade.ogg
     - type: Tag
       tags:
         - MCWeaponMachineGunMG27Mount
@@ -379,7 +379,7 @@
       canRotateWithoutTool: true
       mountOnDeploy: true
       acidableWhileUndeployed: true
-      undeploySound: /Audio/_MC/Weapons/Guns/flipblade.ogg
+      undeploySound: /Audio/_MC/Weapons/flipblade.ogg
     - type: Foldable
       folded: true
       isLocked: false

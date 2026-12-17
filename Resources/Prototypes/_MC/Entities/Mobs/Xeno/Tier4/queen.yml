@@ -22,9 +22,9 @@
     sprite: _MC/Mobs/Xenos/queen.rsi
     offset: 0,0.2
   - type: GhostRole
-    name: mc-job-name-xeno-defiller
+    name: mc-job-name-xeno-queen
   - type: FixedIdentity
-    name: mc-job-name-xeno-defiller
+    name: mc-job-name-xeno-queen
   - type: MobThresholds
     thresholds:
       0: Alive

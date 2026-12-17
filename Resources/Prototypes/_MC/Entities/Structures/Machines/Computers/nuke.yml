@@ -1,6 +1,7 @@
 - type: entity
   parent: MCComputerIndestructible
   id: MCComputerNukeDiskGenerator
+  abstract: true
   name: nuke disk generator
   description: A secure terminal used to retrieve nuclear authentication codes and print them onto disks.
   components:
@@ -20,7 +21,6 @@
     idleLoad: 300
     activeLoad: 300
     channel: Environment
-  - type: MCNukeDiskGenerator
   - type: MarineMapTracked
   - type: XenoMapTracked
   - type: TacticalMapTracked

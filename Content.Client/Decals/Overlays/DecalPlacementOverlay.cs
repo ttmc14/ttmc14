@@ -12,17 +12,22 @@ public sealed class DecalPlacementOverlay : Overlay
 {
     [Dependency] private readonly IEyeManager _eyeManager = default!;
     [Dependency] private readonly IInputManager _inputManager = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
+    private readonly SharedMapSystem _mapManager;
     private readonly DecalPlacementSystem _placement;
     private readonly SharedTransformSystem _transform;
     private readonly SpriteSystem _sprite;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
 
-    public DecalPlacementOverlay(DecalPlacementSystem placement, SharedTransformSystem transform, SpriteSystem sprite)
+    public DecalPlacementOverlay(
+        DecalPlacementSystem placement,
+        SharedTransformSystem transform,
+        SpriteSystem sprite,
+        SharedMapSystem map)
     {
         IoCManager.InjectDependencies(this);
         _placement = placement;
+        _mapManager = map;
         _transform = transform;
         _sprite = sprite;
         ZIndex = 1000;

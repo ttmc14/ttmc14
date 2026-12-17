@@ -11,13 +11,13 @@ public abstract partial class BaseForceGunComponent : Component
     /// The entity the tethered target has a joint to.
     /// </summary>
     [DataField("tetherEntity"), AutoNetworkedField]
-    public virtual EntityUid? TetherEntity { get; set; }
+    public EntityUid? TetherEntity { get; set; }
 
     /// <summary>
     /// The entity currently tethered.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite), DataField("tethered"), AutoNetworkedField]
-    public virtual EntityUid? Tethered { get; set; }
+    public EntityUid? Tethered { get; set; }
 
     /// <summary>
     /// Can the tethergun unanchor entities.

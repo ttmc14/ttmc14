@@ -150,17 +150,17 @@
   name: Two random Plastique explosive spawner
   description: This is a random Plastique explosive spawner.
   categories: [ MCContent ]
-  suffix: DONT WORKMC 20%
+  suffix: MC 20%
   components:
     - type: Sprite
       layers:
         - sprite: _MC/Markers/weaponry.rsi
           state: random_plastiqueexplosive_multiple_two
-    - type: RandomSpawner
-      prototypes:
-        - RMCExplosivePlastic
-      amount: 2
-      chance: 0.2
+    - type: EntityTableSpawner
+      table: !type:EntSelector
+        id: RMCExplosivePlastic
+        amount: 2
+        prob: 0.2
       offset: 0
 
 - type: entity
@@ -169,15 +169,15 @@
   name: Four random Plastique explosive spawner
   description: This is a random Plastique explosive spawner.
   categories: [ MCContent ]
-  suffix: DONT WORK MC 10%
+  suffix: MC 10%
   components:
     - type: Sprite
       layers:
         - sprite: _MC/Markers/weaponry.rsi
           state: random_plastiqueexplosive_multiple_four
-    - type: RandomSpawner
-      prototypes:
-        - RMCExplosivePlastic
-      amount: 4
-      chance: 0.1
+    - type: EntityTableSpawner
+      table: !type:EntSelector
+        id: RMCExplosivePlastic
+        amount: 4
+        prob: 0.1
       offset: 0

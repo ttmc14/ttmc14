@@ -22,7 +22,7 @@
       - MCAutoInjector
       - MCHealingGauze
       - MCHealingSplint
-      - Ointments
+      - MCHealingOintment
       - MCHealingOintment
       - MCHealingTraumaKit
       - MCHealingBurnKit

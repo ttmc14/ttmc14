@@ -74,6 +74,7 @@ public sealed class MCXenoReagentSelectorBui : BoundUserInterface
         {
             StyleClasses = { "RadialMenuButton" },
             SetSize = new Vector2(64, 64),
+            ToolTip = Loc.GetString(entry.Name),
         };
 
         button.OnButtonDown += _ => SendPredictedMessage(new MCXenoReagentSelectorBuiMsg(key));

@@ -4141,7 +4141,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 46.5,22.5
       parent: 1
-    - type: Timer
 - proto: MCLightFixtureSmall
   entities:
   - uid: 226

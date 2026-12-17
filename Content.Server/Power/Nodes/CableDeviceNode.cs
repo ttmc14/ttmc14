@@ -37,12 +37,13 @@ namespace Content.Server.Power.Nodes
             MapGridComponent? grid,
             IEntityManager entMan)
         {
-            if (!xform.Anchored || grid == null)
+            if (!xform.Anchored || grid is null || xform.GridUid is not { } gridUid)
                 yield break;
 
-            var gridIndex = grid.TileIndicesFor(xform.Coordinates);
+            var maps = entMan.System<SharedMapSystem>();
+            var gridIndex = maps.TileIndicesFor(gridUid, grid, xform.Coordinates);
 
-            foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, grid, gridIndex))
+            foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, maps, (gridUid, grid), gridIndex))
             {
                 if (node is CableNode)
                     yield return node;

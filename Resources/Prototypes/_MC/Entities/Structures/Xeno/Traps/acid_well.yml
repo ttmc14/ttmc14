@@ -39,3 +39,6 @@
     castShadows: false
     color: "#64C864"
   - type: RequireProjectileTarget
+
+- type: Tag
+  id: MCXenoStruct

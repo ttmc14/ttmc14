@@ -24,7 +24,6 @@ public sealed class MCCommunicationsConsoleSystem : MCSharedCommunicationsConsol
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly SharedUserInterfaceSystem _userInterface = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     protected override void OnRunMessage(Entity<MCCommunicationsConsoleComponent> entity, ref MCCommunicationsConsoleERTCallBuiMessage args)

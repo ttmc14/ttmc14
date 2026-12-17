@@ -63,8 +63,6 @@
     steps: 1
     zeroVisible: true
   - type: RMCFlamerAmmoProvider
-    range: 6
-    spawn: null
   - type: AttachableHolder
     slots:
       mc-aslot-rail:

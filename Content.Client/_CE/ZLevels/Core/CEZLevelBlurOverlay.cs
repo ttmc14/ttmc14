@@ -4,6 +4,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
+using System.Numerics;
 
 namespace Content.Client._CE.ZLevels.Core;
 

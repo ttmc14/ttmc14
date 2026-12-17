@@ -32,7 +32,7 @@
   - type: DrawableSolution
     solution: tank
   - type: RMCRefillSolutionOnStore
-    solution: tank
+    solutionId: tank
   - type: RMCSolutionTransferWhitelist
     popup: rmc-solution-transfer-whitelist-failed-not-welding-tank
   - type: NoMixingReagents

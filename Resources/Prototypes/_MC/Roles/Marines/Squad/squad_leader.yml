@@ -16,7 +16,7 @@
     - !type:RoleTimeRequirement
       role: MCSquadLeader
       time: 600 # 25 hours
-    MCFirstSergeant:
+    MCMasterSergeant:
     - !type:RoleTimeRequirement
       role: MCSquadLeader
       time: 6000 # 100 hours

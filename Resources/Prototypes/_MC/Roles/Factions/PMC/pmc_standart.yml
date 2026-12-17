@@ -26,7 +26,7 @@
       prefix: mc-job-prefix-pmc-standart
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_MC/Interface/squad_marine_icons.rsi
+        sprite: /Textures/_MC/Interface/job_icons.rsi
         state: pmc
 
 - type: playTimeTracker
@@ -41,7 +41,7 @@
     belt: MCClothingBeltMarine
     ears: MCHeadsetPMC
     jumpsuit: MCJumpsuitVeteranPMCGunner
-    mask: RMCMaskBalaclavaPMC
+    mask: RMCMaskBalaclava
     pocket1: MCPouchMedicalInjector
     pocket2: MCPouchGrenade
     shoes: RMCBootsPMC # TODO TTMC14: Add in shoes "M2X HF-S self defencse blade"

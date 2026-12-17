@@ -12,7 +12,7 @@
   accessGroups: [ MCCaptain ]
   ranks:
     MCCaptain: []
-    MCCommodore:
+    MCCommondore:
     - !type:RoleTimeRequirement
       role: MCCaptain
       time: 600 # 10 hours

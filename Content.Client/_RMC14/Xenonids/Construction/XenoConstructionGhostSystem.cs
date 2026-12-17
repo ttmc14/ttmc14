@@ -23,7 +23,6 @@ public sealed class XenoConstructionGhostSystem : EntitySystem
     [Dependency] private readonly IComponentFactory _compFactory = default!;
     [Dependency] private readonly IEyeManager _eyeManager = default!;
     [Dependency] private readonly IInputManager _inputManager = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
@@ -310,7 +309,7 @@ public sealed class XenoConstructionGhostSystem : EntitySystem
             return player != null ? _transform.GetMoverCoordinates(player.Value) : EntityCoordinates.Invalid;
         }
 
-        if (!_mapManager.TryFindGridAt(mapCoords, out var gridUid, out var grid))
+        if (!_mapSystem.TryFindGridAt(mapCoords, out var gridUid, out var grid))
             return _transform.ToCoordinates(mapCoords);
 
         var gridCoords = _transform.ToCoordinates(gridUid, mapCoords);

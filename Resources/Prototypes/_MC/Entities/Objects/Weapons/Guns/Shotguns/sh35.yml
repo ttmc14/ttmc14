@@ -15,7 +15,7 @@
     shotsPerBurst: 1
   - type: ShootUseDelay
   - type: WieldDelay
-    delay: 0.35
+    baseDelay: 0.35
   - type: RMCSelectiveFire
     recoilWielded: 2
     recoilUnwielded: 5

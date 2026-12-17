@@ -59,7 +59,6 @@
           True: { state: icon-on }
           False: { state: icon }
   - type: Appearance
-    popup: rmc-skills-hud-toggle
 
 - type: Tag
   id: MCGlassesHudHealth

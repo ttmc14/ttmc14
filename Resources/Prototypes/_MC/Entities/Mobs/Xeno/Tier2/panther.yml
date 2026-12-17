@@ -17,9 +17,9 @@
   components:
   # Name
   - type: FixedIdentity
-    name: mc-job-name-panther
+    name: mc-job-name-xeno-panther
   - type: GhostRole
-    name: mc-job-name-panther
+    name: mc-job-name-xeno-panther
   - type: RMCActionOrder
     id: MCXenoPanther
   # Visuals

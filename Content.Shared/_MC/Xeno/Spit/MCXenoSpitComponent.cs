@@ -12,7 +12,7 @@ public sealed partial class MCXenoSpitComponent : Component
     public bool Enabled;
 
     [DataField, AutoNetworkedField]
-    public EntProtoId ProjectileId;
+    public EntProtoId? ProjectileId;
 
     [DataField, AutoNetworkedField]
     public FixedPoint2 PlasmaCost;

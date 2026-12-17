@@ -302,7 +302,7 @@
   name: mc-reagent-name-phosphorus
   desc: mc-reagent-desc-phosphorus
   physicalDesc: mc-reagent-physical-desc-vinegary
-  flavor: acidic
+  flavor: acid
   color: "#832828"
   metabolisms:
     Medicine:

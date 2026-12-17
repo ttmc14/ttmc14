@@ -135,7 +135,7 @@
   - type: BallisticAmmoProvider
     whitelist:
       tags:
-      - MCShellShotgunSlugsTx15
+      - MCShellShotgunSlugTx15
     proto: MCShellShotgunSlugsTx15
   - type: Sprite
     sprite: _MC/Objects/Weapons/Guns/Ammunition/Magazines/sh15_slug.rsi

@@ -1,8 +1,8 @@
 # Building
 - type: MCXenoBlessingsEntry
   id: LarvaSilo
-  name: Larva Silo
-  description: Constructs a silo that generates xeno larvas over time
+  name: mc-hive-larva-silo-name
+  description: mc-hive-larva-silo-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: larvasilo
@@ -14,8 +14,8 @@
 
 - type: MCXenoBlessingsEntry
   id: EvolutionTower
-  name: Evolution Tower
-  description: Constructs a tower that increases the rate of evolution point generation by 0.2 and maturity point generation by 0.4 per tower.
+  name: mc-hive-evolution-tower-name
+  description: mc-hive-evolution-tower-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: evotower
@@ -27,8 +27,8 @@
 
 - type: MCXenoBlessingsEntry
   id: PsychicRelay
-  name: Psychic Relay
-  description: Constructs a tower that increases the number of available slots of higher tier castes.
+  name: mc-hive-psychic-relay-name
+  description: mc-hive-psychic-relay-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: maturitytower
@@ -40,8 +40,8 @@
 
 - type: MCXenoBlessingsEntry
   id: Spawner
-  name: Spawner
-  description: Constructs a spawner that generates ai xenos over time.
+  name: mc-hive-spawner-name
+  description: mc-hive-spawner-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: spawner
@@ -53,8 +53,8 @@
 
 - type: MCXenoBlessingsEntry
   id: AcidPool
-  name: Acid Pool
-  description: Constructs a pool that allows xenos to regenerate sunder in it while resting.
+  name: mc-hive-acid-pool-name
+  description: mc-hive-acid-pool-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: pool
@@ -65,8 +65,8 @@
 
 - type: MCXenoBlessingsEntry
   id: AcidJaws
-  name: Acid Jaws
-  description: Constructs an acid maw that allows the hive to bombard its enemies from afar. Must be placed outdoors.
+  name: mc-hive-acid-jaws-name
+  description: mc-hive-acid-jaws-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: jaws
@@ -77,8 +77,8 @@
 
 - type: MCXenoBlessingsEntry
   id: AcidMaw
-  name: Acid Maw
-  description: Constructs an acid maw that allows the hive to unleash its most devastating bombardments from any location. This structure's acid is strong enough to eat through any ceiling above it, but it requires ten minutes to prepare each shot.
+  name: mc-hive-acid-maw-name
+  description: mc-hive-acid-maw-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: maw
@@ -90,8 +90,8 @@
 # Defences
 - type: MCXenoBlessingsEntry
   id: AcidTurret
-  name: Acid Turret
-  description: Places a acid spitting resin turret under you. Must be at least 6 tiles away from other turrets, not near fog, and on a weeded area.
+  name: mc-hive-acid-turret-name
+  description: mc-hive-acid-turret-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: acidturret
@@ -103,8 +103,8 @@
 
 - type: MCXenoBlessingsEntry
   id: StickyResinTurret
-  name: Sticky Resin Turret
-  description: Places a sticky spit spitting resin turret under you. Must be at least 6 tiles away from other turrets, not near fog, and on a weeded area.
+  name: mc-hive-sticky-resin-turret-name
+  description: mc-hive-sticky-resin-turret-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: resinturret
@@ -116,8 +116,8 @@
 
 - type: MCXenoBlessingsEntry
   id: Gargoyle
-  name: Gargoyle
-  description: Constructs a gargoyle that alerts you when enemies approach.
+  name: mc-hive-gargoyle-name
+  description: mc-hive-gargoyle-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: gargoyle
@@ -129,8 +129,8 @@
 # Xenos
 - type: MCXenoBlessingsEntry
   id: PrimordialTierOne
-  name: Primordial Tier One
-  description: Unlocks the primordial for the first tier.
+  name: mc-hive-primordial-tier-one-name
+  description: mc-hive-primordial-tier-one-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: primosent
@@ -140,8 +140,8 @@
 
 - type: MCXenoBlessingsEntry
   id: PrimordialTierTwo
-  name: Primordial Tier Two
-  description: Unlocks the primordial for the second tier.
+  name: mc-hive-primordial-tier-two-name
+  description: mc-hive-primordial-tier-two-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: primowarrior
@@ -151,8 +151,8 @@
 
 - type: MCXenoBlessingsEntry
   id: PrimordialTierThree
-  name: Primordial Tier Three
-  description: Unlocks the primordial for the third tier.
+  name: mc-hive-primordial-tier-three-name
+  description: mc-hive-primordial-tier-three-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: primorav
@@ -162,8 +162,8 @@
 
 - type: MCXenoBlessingsEntry
   id: PrimordialTierFour
-  name: Primordial Tier Four
-  description: Unlocks the primordial for the last tier.
+  name: mc-hive-primordial-tier-four-name
+  description: mc-hive-primordial-tier-four-description
   icon:
     sprite: _MC/Interface/Xeno/buyable_icons.rsi
     state: primoqueen

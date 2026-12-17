@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using Robust.Shared.Localization;
 using Robust.Shared.Toolshed;
 
@@ -18,8 +17,7 @@ public sealed class LocTest : ToolshedTest
         var toolMan = Server.ResolveDependency<ToolshedManager>();
         var locStrings = new HashSet<string>();
 
-        var ignored = new HashSet<Assembly>()
-            {typeof(LocTest).Assembly, typeof(Robust.UnitTesting.Shared.Toolshed.LocTest).Assembly};
+        var testAssembly = GetType().Assembly;
 
         await Server.WaitAssertion(() =>
         {
@@ -27,7 +25,7 @@ public sealed class LocTest : ToolshedTest
             {
                 foreach (var cmd in toolMan.DefaultEnvironment.AllCommands())
                 {
-                    if (ignored.Contains(cmd.Cmd.GetType().Assembly))
+                    if (cmd.Cmd.GetType().Assembly == testAssembly)
                         continue;
 
                     var descLoc = cmd.DescLocStr();

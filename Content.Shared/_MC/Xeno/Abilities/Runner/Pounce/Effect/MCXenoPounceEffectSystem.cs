@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Robust.Shared.Network;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._MC.Xeno.Abilities.Runner.Pounce.Effect;
 
@@ -20,11 +21,16 @@ public sealed class MCXenoPounceEffectSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var effectUid = Spawn(entity.Comp.EntityId, args.Origin.Offset(args.Direction * args.Distance / 2), rotation: args.Direction.ToAngle());
+        var position = args.Origin.Offset(args.Direction * args.Distance / 2);
+        var effectUid = Spawn(entity.Comp.EntityId, position, rotation: args.Direction.ToAngle());
         var scale = float.Max(1, args.Distance * 32f / 200f);
 
-        EnsureComp<ScaleVisualsComponent>(effectUid);
-
-        _appearance.SetData(effectUid, ScaleVisuals.Scale, Vector2.Max(Vector2.One, args.Direction) * scale);
+        _appearance.SetData(effectUid, MCPounceVisuals.Scale, Vector2.Max(Vector2.One, args.Direction) * scale);
     }
+}
+
+[Serializable, NetSerializable]
+public enum MCPounceVisuals : byte
+{
+    Scale,
 }

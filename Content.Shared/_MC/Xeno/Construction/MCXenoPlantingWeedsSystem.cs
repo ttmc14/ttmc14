@@ -21,7 +21,6 @@ namespace Content.Shared._MC.Xeno.Construction;
 public sealed class MCXenoPlantingWeedsSystem : EntitySystem
 {
     [Dependency] private readonly INetManager _net = null!;
-    [Dependency] private readonly IMapManager _map = null!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogs = null!;
 
     [Dependency] private readonly SharedActionsSystem _actions = null!;
@@ -144,7 +143,7 @@ public sealed class MCXenoPlantingWeedsSystem : EntitySystem
 
         var weedsData = entity.Comp.Weeds[weedsSelected];
 
-        var coordinates = _transform.GetMoverCoordinates(entity).SnapToGrid(EntityManager, _map);
+        var coordinates = _transform.GetMoverCoordinates(entity).SnapToGrid(EntityManager);
         if (_transform.GetGrid(coordinates) is not { } gridUid || !TryComp(gridUid, out MapGridComponent? gridComp))
             return false;
 

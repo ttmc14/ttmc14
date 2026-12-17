@@ -33,7 +33,6 @@ public sealed class ContainmentFieldGeneratorSystem : EntitySystem
         SubscribeLocalEvent<ContainmentFieldGeneratorComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<ContainmentFieldGeneratorComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<ContainmentFieldGeneratorComponent, AnchorStateChangedEvent>(OnAnchorChanged);
-        SubscribeLocalEvent<ContainmentFieldGeneratorComponent, ReAnchorEvent>(OnReanchorEvent);
         SubscribeLocalEvent<ContainmentFieldGeneratorComponent, UnanchorAttemptEvent>(OnUnanchorAttempt);
         SubscribeLocalEvent<ContainmentFieldGeneratorComponent, ComponentRemove>(OnComponentRemoved);
         SubscribeLocalEvent<ContainmentFieldGeneratorComponent, EventHorizonAttemptConsumeEntityEvent>(PreventBreach);
@@ -114,11 +113,6 @@ public sealed class ContainmentFieldGeneratorSystem : EntitySystem
     {
         if (!args.Anchored)
             RemoveConnections(generator);
-    }
-
-    private void OnReanchorEvent(Entity<ContainmentFieldGeneratorComponent> generator, ref ReAnchorEvent args)
-    {
-        GridCheck(generator);
     }
 
     private void OnUnanchorAttempt(EntityUid uid, ContainmentFieldGeneratorComponent component,
@@ -344,23 +338,6 @@ public sealed class ContainmentFieldGeneratorSystem : EntitySystem
         if (_light.TryGetLight(generator, out var pointLightComponent))
         {
             _light.SetEnabled(generator, generator.Comp.Connections.Count > 0, pointLightComponent);
-        }
-    }
-
-    /// <summary>
-    /// Checks to see if this or the other gens connected to a new grid. If they did, remove connection.
-    /// </summary>
-    public void GridCheck(Entity<ContainmentFieldGeneratorComponent> generator)
-    {
-        var xFormQuery = GetEntityQuery<TransformComponent>();
-
-        foreach (var (_, generators) in generator.Comp.Connections)
-        {
-            var gen1ParentGrid = xFormQuery.GetComponent(generator).ParentUid;
-            var gent2ParentGrid = xFormQuery.GetComponent(generators.Item1).ParentUid;
-
-            if (gen1ParentGrid != gent2ParentGrid)
-                RemoveConnections(generator);
         }
     }
 

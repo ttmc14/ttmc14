@@ -404,4 +404,4 @@
     - id: MCPillRussianRed
       amount: 16
   - type: IconLabel
-    labelTextLocId: mc-russianred-container-label-text
+    labelTextLocId: mc-russian-red-container-label-text

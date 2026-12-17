@@ -1,13 +1,6 @@
 - type: accessGroup
   id: MCSpatialAgent
   tags:
-  - MCCaptain
-  - AllAccess
-  - ShipMasterAccess
-  - Colony
-  - Corp
-  - RMCWeYa
-  - Synth
   - MCAccessCapitan
   - MCAccessLogistics
   - MCAccessBrig
@@ -48,7 +41,6 @@
   - CMAccessCMO
   - CMAccessCMP
   - CMAccessCO
-  - CMAccessCommand
   - CMAccessCrewman
   - CMAccessChemistry
   - CMAccessDelta

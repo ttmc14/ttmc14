@@ -8,8 +8,6 @@
     isCorrodible: false
   - type: Sprite
     sprite: _MC/Structures/condor.rsi
-  - type: Icon
-    sprite: _MC/Structures/condor.rsi
   - type: Occluder
     enabled: false
 
@@ -22,6 +20,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "1"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "1"
 
 - type: entity
@@ -33,6 +32,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "2"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "2"
 
 - type: entity
@@ -44,6 +44,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "3"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "3"
 
 - type: entity
@@ -55,6 +56,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "4"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "4"
 
 - type: entity
@@ -66,6 +68,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "5"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "5"
 
 - type: entity
@@ -77,6 +80,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "6"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "6"
 
 - type: entity
@@ -88,6 +92,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "7"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "7"
 
 - type: entity
@@ -99,6 +104,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "8"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "8"
 
 - type: entity
@@ -110,6 +116,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "9"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "9"
 
 - type: entity
@@ -121,6 +128,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "10"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "10"
 
 - type: entity
@@ -132,6 +140,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "11"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "11"
 
 - type: entity
@@ -143,6 +152,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "12"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "12"
 
 - type: entity
@@ -154,6 +164,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "13"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "13"
 
 - type: entity
@@ -165,6 +176,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "14"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "14"
 
 - type: entity
@@ -178,6 +190,9 @@
     - state: "15"
     - map: [ "enum.DropshipWeaponPointLayers.Layer" ]
       offset: 0.5, 0.5
+  - type: Icon
+    sprite: _MC/Structures/condor.rsi
+    state: "15"
   - type: Tag
     tags:
     - RMCDropshipWeaponPoint
@@ -193,6 +208,9 @@
     - state: "16"
     - map: [ "enum.DropshipWeaponPointLayers.Layer" ]
       offset: 0.5, 0.5
+  - type: Icon
+    sprite: _MC/Structures/condor.rsi
+    state: "16"
   - type: Tag
     tags:
     - RMCDropshipWeaponPoint
@@ -206,6 +224,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "17"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "17"
 
 - type: entity
@@ -217,6 +236,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "18"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "18"
 
 - type: entity
@@ -228,6 +248,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "19"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "19"
 
 - type: entity
@@ -239,6 +260,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "20"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "20"
 
 - type: entity
@@ -250,6 +272,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "21"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "21"
 
 - type: entity
@@ -261,6 +284,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "22"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "22"
 
 - type: entity
@@ -272,6 +296,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "23"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "23"
 
 - type: entity
@@ -283,6 +308,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "24"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "24"
 
 - type: entity
@@ -294,6 +320,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "25"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "25"
 
 - type: entity
@@ -305,6 +332,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "26"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "26"
 
 - type: entity
@@ -316,6 +344,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "27"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "27"
 
 - type: entity
@@ -327,6 +356,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "28"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "28"
 
 - type: entity
@@ -338,6 +368,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "29"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "29"
 
 - type: entity
@@ -352,6 +383,7 @@
     - map: [ "enum.DropshipWeaponPointLayers.Layer" ]
       offset: 0.5, 0.5
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "30"
   - type: Tag
     tags:
@@ -369,6 +401,7 @@
     - map: [ "enum.DropshipWeaponPointLayers.Layer" ]
       offset: 0.5, 0.5
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "31"
   - type: Tag
     tags:
@@ -383,6 +416,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "32"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "32"
 
 - type: entity
@@ -394,6 +428,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "33"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "33"
 
 - type: entity
@@ -405,6 +440,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "34"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "34"
 
 - type: entity
@@ -416,6 +452,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "35"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "35"
 
 - type: entity
@@ -427,6 +464,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "36"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "36"
 
 - type: entity
@@ -438,6 +476,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "37"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "37"
 
 - type: entity
@@ -449,6 +488,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "38"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "38"
 
 - type: entity
@@ -460,6 +500,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "39"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "39"
 
 - type: entity
@@ -471,6 +512,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "40"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "40"
 
 - type: entity
@@ -482,6 +524,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "41"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "41"
 
 - type: entity
@@ -493,6 +536,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "42"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "42"
 
 - type: entity
@@ -504,6 +548,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "43"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "43"
 
 - type: entity
@@ -515,6 +560,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "44"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "44"
 
 - type: entity
@@ -526,6 +572,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "45"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "45"
 
 - type: entity
@@ -537,6 +584,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "46"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "46"
 
 - type: entity
@@ -548,6 +596,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "47"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "47"
 
 - type: entity
@@ -559,6 +608,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "48"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "48"
 
 - type: entity
@@ -570,6 +620,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "49"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "49"
 
 - type: entity
@@ -581,6 +632,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "50"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "50"
 
 - type: entity
@@ -592,6 +644,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "51"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "51"
 
 - type: entity
@@ -603,6 +656,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "52"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "52"
 
 - type: entity
@@ -614,6 +668,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "53"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "53"
 
 - type: entity
@@ -625,6 +680,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "54"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "54"
 
 - type: entity
@@ -636,6 +692,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "55"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "55"
 
 - type: entity
@@ -647,6 +704,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "56"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "56"
 
 - type: entity
@@ -658,6 +716,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "57"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "57"
 
 - type: entity
@@ -669,6 +728,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "58"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "58"
 
 - type: entity
@@ -680,6 +740,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "59"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "59"
 
 - type: entity
@@ -691,6 +752,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "60"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "60"
 
 - type: entity
@@ -702,6 +764,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "61"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "61"
 
 - type: entity
@@ -713,6 +776,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "62"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "62"
 
 - type: entity
@@ -724,6 +788,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "63"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "63"
 
 - type: entity
@@ -735,6 +800,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "64"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "64"
 
 - type: entity
@@ -746,6 +812,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "65"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "65"
 
 - type: entity
@@ -757,6 +824,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "66"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "66"
 
 - type: entity
@@ -768,6 +836,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "67"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "67"
 
 - type: entity
@@ -779,6 +848,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "68"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "68"
 
 - type: entity
@@ -790,6 +860,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "69"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "69"
 
 - type: entity
@@ -801,6 +872,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "70"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "70"
 
 - type: entity
@@ -812,6 +884,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "71"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "71"
 
 - type: entity
@@ -823,6 +896,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "72"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "72"
 
 - type: entity
@@ -834,6 +908,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "73"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "73"
 
 - type: entity
@@ -845,6 +920,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "74"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "74"
 
 - type: entity
@@ -856,6 +932,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "75"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "75"
 
 - type: entity
@@ -867,6 +944,7 @@
     sprite: _MC/Structures/condor.rsi
     state: "76"
   - type: Icon
+    sprite: _MC/Structures/condor.rsi
     state: "76"
 
 # Dropship weapon points
@@ -885,6 +963,7 @@
     - map: [ "enum.DropshipWeaponPointLayers.Layer" ]
       offset: 0.5, 0.5
   - type: Icon
+    sprite: _RMC14/Structures/Dropships/normandy.rsi
     state: "84"
   - type: Tag
     tags:
@@ -903,6 +982,9 @@
     - state: "84_flipped"
     - map: [ "enum.DropshipWeaponPointLayers.Layer" ]
       offset: 0.5, 0.5
+  - type: Icon
+    sprite: _RMC14/Structures/Dropships/normandy.rsi
+    state: "84_flipped"
   - type: Tag
     tags:
     - RMCDropshipWeaponPoint

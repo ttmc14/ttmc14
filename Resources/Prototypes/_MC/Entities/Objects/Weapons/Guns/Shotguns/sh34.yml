@@ -18,7 +18,7 @@
   - type: Appearance
   - type: ShootUseDelay
   - type: WieldDelay
-    delay: 0.7
+    baseDelay: 0.7
   - type: UseDelay
   - type: GunRequiresWield
   - type: RMCSelectiveFire

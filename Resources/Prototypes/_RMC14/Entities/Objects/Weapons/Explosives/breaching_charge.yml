@@ -104,3 +104,9 @@
 
 - type: Tag
   id: RMCExplosiveBreachingCharge
+
+- type: Tag
+  id: C4
+
+- type: Tag
+  id: PlasticExplosives
