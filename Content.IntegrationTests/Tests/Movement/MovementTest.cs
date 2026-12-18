@@ -38,8 +38,8 @@ public abstract class MovementTest : InteractionTest
 
         if (AddWalls)
         {
-            await SpawnEntity("WallSolid", pCoords.Offset(new Vector2(-Tiles, 0)));
-            await SpawnEntity("WallSolid", pCoords.Offset(new Vector2(Tiles, 0)));
+            await SpawnEntity("CMWallReinforcedAlmayer", pCoords.Offset(new Vector2(-Tiles, 0)));
+            await SpawnEntity("CMWallReinforcedAlmayer", pCoords.Offset(new Vector2(Tiles, 0)));
         }
 
         await AddGravity();

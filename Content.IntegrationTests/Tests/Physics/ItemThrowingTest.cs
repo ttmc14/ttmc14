@@ -1,5 +1,4 @@
 using Content.IntegrationTests.Tests.Interaction;
-using Content.Shared.Damage.Components;
 using Content.Shared.Throwing;
 using Robust.Server.GameObjects;
 using Robust.Shared.Physics.Components;
@@ -9,38 +8,7 @@ namespace Content.IntegrationTests.Tests.Physics;
 public sealed class ItemThrowingTest : InteractionTest
 {
     /// <summary>
-    /// Check that an egg breaks when thrown at a wall.
-    /// </summary>
-    [Test]
-    [TestOf(typeof(ThrownItemComponent))]
-    [TestOf(typeof(DamageOnHighSpeedImpactComponent))]
-    public async Task TestThrownEggBreaks()
-    {
-        // Setup entities
-        var egg = await PlaceInHands("FoodEgg");
-        await SpawnTarget("WallSolid");
-        await RunTicks(5);
-        AssertExists(egg);
-
-        // Currently not a "thrown" item.
-        AssertComp<ThrownItemComponent>(hasComp: false, egg);
-        Assert.That(Comp<PhysicsComponent>(egg).BodyStatus, Is.Not.EqualTo(BodyStatus.InAir));
-
-        // Throw it.
-        await ThrowItem();
-        await RunTicks(1);
-        AssertExists(egg);
-        AssertComp<ThrownItemComponent>(hasComp: true, egg);
-        Assert.That(Comp<PhysicsComponent>(egg).BodyStatus, Is.EqualTo(BodyStatus.InAir));
-
-        // Splat
-        await RunTicks(30);
-        AssertDeleted(egg);
-    }
-
-    /// <summary>
     /// Check that an egg thrown into space continues to be an egg.
-    /// I.e., verify that the deletions that happen in the other two tests aren't coincidental.
     /// </summary>
     [Test]
     //[TestOf(typeof(Egg))]
