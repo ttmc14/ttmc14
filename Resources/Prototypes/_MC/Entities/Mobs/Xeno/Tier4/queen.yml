@@ -66,6 +66,7 @@
     - MCActionXenoToggleXenoSpitQueen
     # Utilities
     - MCActionXenoOzelomelynSting
+    - MCActionXenoRecycle
     # Primo
     # - MCActionXenoToggleChargingQueen
     hudOffset: -0.1,0.1
@@ -121,5 +122,6 @@
   # Construction
   - type: MCXenoPlaceStructure
   - type: MCXenoAcidWellFiller
+  - type: MCXenoRecycle
   - type: XenoConstruction
     buildDelay: 2
