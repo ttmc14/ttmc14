@@ -131,7 +131,7 @@
     amount: 5
 
 - type: entity
-  parent: MCXenoProjectile
+  parent: MCXenoProjectileNeurotoxin
   id: MCXenoProjectileToxinSpit
   components:
   - type: Sprite

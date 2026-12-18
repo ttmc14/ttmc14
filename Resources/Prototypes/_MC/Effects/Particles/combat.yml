@@ -445,6 +445,116 @@
     endColor: "#8cbd3800"
 
 - type: mcParticleEffect
+  id: MCParticleReagentInjection
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    lifetime: 0.24
+    speed: 0
+    size: 0.48, 0.48
+    endScale: 1.45
+    unshaded: true
+    color: "#ffffffec"
+    endColor: "#ffffff00"
+  - count: 11
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: chip
+    radius: 0.08
+    lifetime: 0.42
+    lifetimeVariation: 0.1
+    speed: 1.6
+    speedVariation: 0.75
+    drag: 3
+    size: 0.11, 0.16
+    sizeVariation: 0.4
+    endScale: 0.38
+    unshaded: true
+    color: "#ffffff"
+    endColor: "#ffffff00"
+
+- type: mcParticleEffect
+  id: MCParticleToxinSplash
+  layers:
+  - count: 10
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: chip
+    radius: 0.09
+    lifetime: 0.34
+    lifetimeVariation: 0.12
+    speed: 3.4
+    speedVariation: 1.45
+    spread: 150
+    drag: 5
+    size: 0.11, 0.16
+    sizeVariation: 0.45
+    endScale: 0.4
+    unshaded: true
+  - count: 6
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: haze
+    radius: 0.14
+    lifetime: 0.5
+    speed: 1
+    speedVariation: 0.45
+    size: 0.3, 0.33
+    sizeVariation: 0.4
+    endScale: 2
+    color: "#ffffffb0"
+    endColor: "#ffffff00"
+
+- type: mcParticleEffect
+  id: MCParticleToxinTrail
+  layers:
+  - count: 0
+    rate: 24
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: haze
+    lifetime: 0.25
+    radius: 0.065
+    speed: 0.37
+    size: 0.15, 0.18
+    sizeVariation: 0.45
+    endScale: 0.65
+    color: "#ffffffb9"
+    endColor: "#ffffff00"
+
+- type: mcParticleEffect
+  id: MCParticleRubberImpact
+  layers:
+  - count: 8
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: chip
+    radius: 0.08
+    spread: 140
+    lifetime: 0.3
+    lifetimeVariation: 0.09
+    speed: 2.8
+    speedVariation: 1.25
+    drag: 5
+    size: 0.09, 0.13
+    sizeVariation: 0.38
+    endScale: 0.42
+    color: "#bbc7d6"
+    endColor: "#57657500"
+  - count: 3
+    sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: haze
+    radius: 0.11
+    lifetime: 0.4
+    speed: 0.7
+    size: 0.25, 0.28
+    endScale: 1.8
+    color: "#8293a6b0"
+    endColor: "#5b687600"
+
+- type: mcParticleEffect
   id: MCParticleBloodSpray
   layers:
   - count: 7

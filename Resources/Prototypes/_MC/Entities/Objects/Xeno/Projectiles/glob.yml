@@ -47,11 +47,18 @@
   id: MCXenoProjectileGlobNeurotoxin
   name: glob of neurotoxin
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleToxinSplash
+    tint: "#ff7738"
+  - type: MCParticleEmitter
+    effect: MCParticleToxinTrail
+    tint: "#ff7738"
   - type: Sprite
     layers:
     - state: boiler_gas2
       shader: unshaded
   - type: Projectile
+    impactEffect: null
     damage:
       types: null
   - type: MCStaminaDamageOnCollide
@@ -68,11 +75,18 @@
   id: MCXenoProjectileGlobHemodile
   name: glob of hemodile
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleToxinSplash
+    tint: "#9e78ff"
+  - type: MCParticleEmitter
+    effect: MCParticleToxinTrail
+    tint: "#9e78ff"
   - type: Sprite
     layers:
     - state: boiler_gas2
       shader: unshaded
   - type: Projectile
+    impactEffect: null
     damage:
       types: null
   - type: MCStaminaDamageOnCollide
@@ -89,11 +103,18 @@
   id: MCXenoProjectileGlobTransvitox
   name: glob of transvitox
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleToxinSplash
+    tint: "#a3f445"
+  - type: MCParticleEmitter
+    effect: MCParticleToxinTrail
+    tint: "#a3f445"
   - type: Sprite
     layers:
     - state: boiler_gas2
       shader: unshaded
   - type: Projectile
+    impactEffect: null
     damage:
       types: null
   - type: MCStaminaDamageOnCollide
@@ -110,11 +131,18 @@
   id: MCXenoProjectileGlobSanguinal
   name: glob of sanguinal
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleToxinSplash
+    tint: "#ea4653"
+  - type: MCParticleEmitter
+    effect: MCParticleToxinTrail
+    tint: "#ea4653"
   - type: Sprite
     layers:
     - state: boiler_gas2
       shader: unshaded
   - type: Projectile
+    impactEffect: null
     damage:
       types: null
   - type: MCStaminaDamageOnCollide
@@ -131,11 +159,18 @@
   id: MCXenoProjectileGlobOzelomelyn
   name: glob of ozelomelyn
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleToxinSplash
+    tint: "#eddbc8"
+  - type: MCParticleEmitter
+    effect: MCParticleToxinTrail
+    tint: "#eddbc8"
   - type: Sprite
     layers:
     - state: boiler_gas2
       shader: unshaded
   - type: Projectile
+    impactEffect: null
     damage:
       types: null
   - type: MCStaminaDamageOnCollide

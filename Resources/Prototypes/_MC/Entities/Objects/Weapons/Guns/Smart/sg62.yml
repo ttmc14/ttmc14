@@ -580,7 +580,10 @@
   parent: MCBulletSmartGunSG153
   id: MCBulletSmartGunSG153Heavyrubber
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleRubberImpact
   - type: Projectile
+    impactEffect: null
     damage:
       types:
         MCBrute: 10

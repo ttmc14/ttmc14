@@ -57,7 +57,7 @@
       speed: 40
 
 - type: entity
-  parent: MCXenoProjectile
+  parent: MCXenoProjectileNeurotoxin
   id: MCXenoSpitPraetorianToxin
   components:
   - type: Sprite
@@ -181,7 +181,7 @@
   - type: ActionBlockIfResting
 
 - type: entity
-  parent: MCXenoProjectile
+  parent: MCXenoProjectileNeurotoxin
   id: MCXenoProjectileHeavyToxLoss
   name: toxin splash
   components:
@@ -208,7 +208,7 @@
 # accuracy_var_low = 3
 # accuracy_var_high = 3
 - type: entity
-  parent: MCXenoProjectile
+  parent: MCXenoProjectileNeurotoxin
   id: MCXenoProjectileHeavyToxLossRetrograde
   name: toxin splash
   components:

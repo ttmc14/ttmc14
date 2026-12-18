@@ -112,7 +112,10 @@
   id: BulletRifle10x24mmRubber
   categories: [ HideSpawnMenu ]
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleRubberImpact
   - type: Projectile
+    impactEffect: null
     damage:
       types:
         Blunt: 3
@@ -171,7 +174,10 @@
   id: Bullet10x20mmRubber
   categories: [ HideSpawnMenu ]
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleRubberImpact
   - type: Projectile
+    impactEffect: null
     damage:
       types:
         Blunt: 3
@@ -259,7 +265,10 @@
   name: rubber bullet (9mm)
   categories: [ HideSpawnMenu ]
   components:
+  - type: MCParticleOnImpact
+    effect: MCParticleRubberImpact
   - type: Projectile
+    impactEffect: null
     damage:
       types:
         Blunt: 3

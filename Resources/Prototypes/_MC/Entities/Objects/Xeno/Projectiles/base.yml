@@ -40,3 +40,17 @@
     max: 7
   - type: RMCProjectileAccuracy
     accuracy: 165
+
+- type: entity
+  parent: MCXenoProjectile
+  id: MCXenoProjectileNeurotoxin
+  abstract: true
+  components:
+  - type: Projectile
+    impactEffect: null
+  - type: MCParticleOnImpact
+    effect: MCParticleToxinSplash
+    tint: "#ff7738"
+  - type: MCParticleEmitter
+    effect: MCParticleToxinTrail
+    tint: "#ff7738"
