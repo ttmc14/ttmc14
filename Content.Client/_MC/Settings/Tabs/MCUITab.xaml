@@ -3,11 +3,16 @@
               xmlns:ui="clr-namespace:Content.Client.Options.UI">
     <BoxContainer Orientation="Vertical">
         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-            <BoxContainer Orientation="Vertical" Margin="8">
-
+            <BoxContainer Orientation="Vertical" Margin="16 10" SeparationOverride="6">
+                <Label StyleClasses="LabelHeading" Margin="0 0 0 2" Text="{Loc 'mc-ui-options-input'}" />
                 <CheckBox Name="SlotClipping" Text="{Loc 'mc-ui-options-ui-slot-clipping'}" />
                 <CheckBox Name="RadialPosition" Text="{Loc 'mc-ui-options-ui-radial-position'}" />
+                <CheckBox Name="RunAlert" Text="{Loc 'mc-ui-options-run-alert'}" />
+                <CheckBox Name="ChatEmoji" Text="{Loc 'mc-ui-options-chat-emoji'}" />
 
+                <Label StyleClasses="LabelHeading" Margin="0 10 0 2" Text="{Loc 'mc-ui-options-xeno'}" />
+                <CheckBox Name="XenoPreviews" Text="{Loc 'mc-ui-options-preview'}" />
+                <Label Margin="24 0 0 0" FontColorOverride="#a9bfd0" Text="{Loc 'mc-ui-options-preview-hint'}" />
             </BoxContainer>
         </ScrollContainer>
 

@@ -3,6 +3,7 @@ using Content.Client._MC.Settings;
 using Content.Client._MC.Settings.Tabs;
 using Content.Client.Options.UI;
 using Content.Shared._MC._Config;
+using Content.Shared._RMC14.CCVar;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
@@ -15,6 +16,40 @@ namespace Content.IntegrationTests._MC.Settings;
 [TestFixture]
 public sealed class MCParticleOptionsTest
 {
+    /// <summary>
+    /// Checks that the MC targeting option reloads the same preference as the RMC overlay.
+    /// </summary>
+    [Test]
+    public async Task XenoPreviewFollowsSavedPreference()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Map = "MCTalos",
+            NoLoadTestPrototypes = true,
+        });
+        var client = pair.Client;
+        await client.WaitAssertion(() =>
+        {
+            var config = client.ResolveDependency<IConfigurationManager>();
+            var previous = config.GetCVar(RMCCVars.RMCXenoAbilityPreviews);
+            using var window = new MCSettingsMenu();
+            var tab = window.FindControl<MCUITab>("MCUI");
+            var preview = tab.FindControl<CheckBox>("XenoPreviews");
+            try
+            {
+                Assert.That(preview.Pressed, Is.EqualTo(previous));
+                config.SetCVar(RMCCVars.RMCXenoAbilityPreviews, !previous);
+                window.UpdateTabs();
+                Assert.That(preview.Pressed, Is.EqualTo(!previous));
+            }
+            finally
+            {
+                config.SetCVar(RMCCVars.RMCXenoAbilityPreviews, previous);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task CustomParticleSettingsSurvivePresetChangesAndRespectApplyAndReset()
     {
@@ -36,8 +71,9 @@ public sealed class MCParticleOptionsTest
         {
             window = new MCSettingsMenu();
             window.OpenCentered();
-            window.FindControl<TabContainer>("Tabs").CurrentTab = 5;
             tab = window.FindControl<MCGraphicsTab>("MCGraphics");
+            var tabs = window.FindControl<TabContainer>("Tabs");
+            tabs.CurrentTab = tab.GetPositionInParent();
             quality = tab.FindControl<OptionDropDown>("ParticleQuality").Button;
             density = tab.FindControl<OptionSlider>("ParticleDensity").Slider;
             limit = tab.FindControl<OptionSlider>("ParticleLimit").Slider;
@@ -65,7 +101,8 @@ public sealed class MCParticleOptionsTest
         async Task SelectQuality(int id)
         {
             await Click(quality);
-            var options = quality.OptionsScroll.Children.OfType<BoxContainer>().Single();
+            var popup = quality.OptionsScroll.Children.OfType<BoxContainer>().Single();
+            var options = popup.Children.OfType<BoxContainer>().Single();
             await Click(options.GetChild(quality.GetIdx(id)));
         }
 

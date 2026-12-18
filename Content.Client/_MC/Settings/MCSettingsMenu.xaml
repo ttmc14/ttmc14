@@ -1,13 +1,10 @@
 ﻿<DefaultWindow xmlns="https://spacestation14.io"
                xmlns:tabs="clr-namespace:Content.Client._MC.Settings.Tabs"
-               Title="{Loc 'ui-options-title'}"
-               MinSize="800 450">
+               Title="{Loc 'mc-ui-options-title'}"
+               MinSize="720 430">
     <TabContainer Name="Tabs">
         <tabs:MCUITab Name="MCUI" />
-        <tabs:MCChatTab Name="MCChat" />
-        <tabs:MCQoLTab Name="MCQol" />
-        <tabs:MCZLevelsTab Name="MCZLevels" />
-        <tabs:MCAudioTab Name="MCAudio" />
         <tabs:MCGraphicsTab Name="MCGraphics" />
+        <tabs:MCZLevelsTab Name="MCZLevels" />
     </TabContainer>
 </DefaultWindow>

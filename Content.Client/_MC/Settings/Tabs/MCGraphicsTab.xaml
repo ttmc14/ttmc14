@@ -3,7 +3,8 @@
                     xmlns:ui="clr-namespace:Content.Client.Options.UI">
     <BoxContainer Orientation="Vertical">
         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-            <BoxContainer Orientation="Vertical" Margin="8">
+            <BoxContainer Orientation="Vertical" Margin="16 10" SeparationOverride="6">
+                <Label StyleClasses="LabelHeading" Margin="0 0 0 2" Text="{Loc 'mc-ui-options-particles'}" />
                 <ui:OptionDropDown Name="ParticleQuality" Title="{Loc 'mc-ui-options-graphics-particle-quality'}" />
                 <BoxContainer Name="ParticleSliders" Orientation="Vertical" Margin="0 8 0 0" SeparationOverride="6">
                     <ui:OptionSlider Name="ParticleDensity" Title="{Loc 'mc-ui-options-graphics-particle-density'}"
@@ -15,6 +16,8 @@
                                      ToolTip="{Loc 'mc-ui-options-graphics-particle-emitter-share-tip'}" />
                     <Label Name="ParticleReserve" />
                 </BoxContainer>
+                <Label StyleClasses="LabelHeading" Margin="0 10 0 2" Text="{Loc 'mc-ui-options-tab-audio'}" />
+                <ui:OptionSlider Name="GunshotVolume" Title="{Loc 'mc-ui-options-audio-gunshot-volume'}" />
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />

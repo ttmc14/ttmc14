@@ -1,11 +1,17 @@
+mc-ui-options-title = Настройки MC
+mc-ui-options-input = Управление и чат
+mc-ui-options-xeno = Ксеноморфы
+mc-ui-options-preview = Показывать дальность и область действия способностей
+mc-ui-options-preview-hint = Красная отметка показывает, что цель за пределами дальности.
+mc-ui-options-particles = Частицы
+mc-ui-options-levels = Отображение уровней
+mc-ui-options-physics = Физика
 mc-ui-options-tab-ui = Интерфейс
 mc-ui-options-ui-slot-clipping = Обрезать изображения предметов по границам ячеек рук
 mc-ui-options-ui-radial-position = Открывать круговое меню под курсором
 
-mc-ui-options-tab-chat = Чат
 mc-ui-options-chat-emoji = Показывать эмодзи в чате
 
-mc-ui-options-tab-qol = Удобство игры
 mc-ui-options-run-alert = Показывать индикатор ходьбы
 
 mc-ui-options-tab-zlevels = Z-уровни
@@ -16,7 +22,7 @@ mc-ui-options-zlevels-physics-frame-rate = Частота обновления �
 mc-ui-options-tab-audio = Звук
 mc-ui-options-audio-gunshot-volume = Громкость выстрелов
 
-mc-ui-options-tab-graphics = Графика
+mc-ui-options-tab-graphics = Графика и звук
 mc-ui-options-graphics-particle-quality = Качество частиц
 mc-ui-options-graphics-particles-off = Выключено
 mc-ui-options-graphics-particles-low = Низкое
