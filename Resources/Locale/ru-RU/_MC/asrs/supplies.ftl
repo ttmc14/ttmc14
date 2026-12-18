@@ -1,4 +1,5 @@
 mc-asrs-motorbike = Внедорожный мотоцикл
+mc-asrs-motorbike-sidecar = Мотоциклетная коляска
 mc-asrs-jerry-can = Канистра
 mc-asrs-nanoblood = Гипоспрей с нанокровью
 mc-asrs-albedo-case = Специальный кейс для револьвера R-312 «Альбедо»

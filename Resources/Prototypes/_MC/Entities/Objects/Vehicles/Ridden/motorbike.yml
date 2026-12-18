@@ -10,7 +10,21 @@
       sprite: _MC/Objects/Vehicles/Ridden/motorbike.rsi
       state: base
   - type: MCVehicleRidden
-    fuelCost: 0.35
+    drivingEffect: MCParticleMotorbikeExhaust
+    effectSoundStartup:
+      path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+      params:
+        volume: -6
+    effectSoundIdle:
+      path: /Audio/Effects/Vehicle/vehicleengineidle.ogg
+      params:
+        volume: -17
+        maxDistance: 5
+    effectSoundRefill:
+      path: /Audio/Effects/refill.ogg
+      params:
+        volume: -8
+    fuelCost: 1
     fuel: 1000
     fuelMax: 1000
     allowedReagents:
@@ -18,6 +32,40 @@
     refillWhitelist:
       tags:
       - MCReagentContainerJerrycan
+  - type: Strap
+    delayBuckleInteractions: true
+    relayJoints: false
+    lockClientBuckleOffset: true
+    position: Stand
+  - type: MCVehicleRidingSeat
+    driverSeat: true
+    riderOffsets:
+      South: 0, 0.09375
+      North: 0, 0.09375
+      East: -0.0625, 0.09375
+      West: 0.0625, 0.09375
+  - type: MCVehicleSidecarMount
+    part: MCVehicleMotorbikeSidecar
+    seatPrototype: MCVehicleMotorbikePassengerSeat
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Large
+    maxItems: 4
+    clickInsert: false
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+      motorbike-sidecar: !type:ContainerSlot
+  - type: MCExplosive
+    explosionType: MC
+    power: 50
+    falloff: 20
+    explodeOnDestruction: true
   - type: MCIntegrityDestructible
   - type: MCParticleVehicleDamage
     maximumDamage: 200
@@ -49,6 +97,14 @@
     baseSprintSpeed: 6.75
   - type: RMCRepairable
     skill: MCSkillEngineer
+    heal: 10
+    fuelUsed: 1
+    delay: 5
+    weldDelayMinimumSeconds: 0.5
+    weldSkillDelayReduction: 1
+    weldSkillHealBonus: 0.1
+    weldContinuously: true
+    allowAnyWelder: true
   - type: RequireProjectileTarget
   - type: MobCollision
   - type: RMCMobCollision

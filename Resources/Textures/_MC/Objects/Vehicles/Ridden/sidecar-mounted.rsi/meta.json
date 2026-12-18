@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "UngaMarines-13 and TGMC contributors. Sidecar_cover state from https://github.com/UngaCo/UngaMarines-13/blob/4393675af57677a89e941e124b4cf911ed835e81/icons/obj/motorbike_sidecar.dmi",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "mounted",
+      "directions": 4
+    }
+  ]
+}

@@ -13,6 +13,13 @@
         cost: 400
         entities:
         - MCVehicleRiddenMotorbike
+      - name: mc-asrs-motorbike-sidecar
+        icon:
+          sprite: _MC/Objects/Vehicles/Ridden/sidecar.rsi
+          state: base
+        cost: 100
+        entities:
+        - MCVehicleMotorbikeSidecar
       - name: mc-asrs-jerry-can
         icon:
           sprite: _MC/Objects/Items/tank.rsi

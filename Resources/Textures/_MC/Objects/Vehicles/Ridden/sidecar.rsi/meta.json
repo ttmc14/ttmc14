@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-NC-4.0",
+  "copyright": "UngaMarines-13 and TGMC contributors. Sidecar state from https://github.com/UngaCo/UngaMarines-13/blob/4393675af57677a89e941e124b4cf911ed835e81/icons/obj/vehicles.dmi",
+  "states": [
+    {
+      "name": "base"
+    }
+  ]
+}

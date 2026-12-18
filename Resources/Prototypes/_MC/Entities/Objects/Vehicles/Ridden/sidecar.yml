@@ -1,0 +1,41 @@
+- type: entity
+  parent: MCItem
+  id: MCVehicleMotorbikeSidecar
+  name: motorbike sidecar
+  description: Fits beside an unoccupied motorbike to add a passenger seat. Use a wrench on the bike to remove it.
+  components:
+  - type: Sprite
+    sprite: _MC/Objects/Vehicles/Ridden/sidecar.rsi
+    state: base
+  - type: Item
+    size: Large
+
+- type: entity
+  id: MCVehicleMotorbikePassengerSeat
+  name: motorbike passenger seat
+  description: The seat in a motorbike's sidecar.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: OverMobs
+    offset: 0, -0.0625
+    sprite: _MC/Objects/Vehicles/Ridden/sidecar-mounted.rsi
+    state: mounted
+  - type: Appearance
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Strap
+    delayBuckleInteractions: true
+    relayJoints: false
+    lockClientBuckleOffset: true
+    position: Stand
+    blacklist:
+      components:
+      - Xeno
+  - type: MCVehicleRidingSeat
+    riderOffsets:
+      South: 0.46875, 0.0625
+      North: -0.46875, 0.0625
+      East: -0.09375, 0
+      West: 0.09375, 0

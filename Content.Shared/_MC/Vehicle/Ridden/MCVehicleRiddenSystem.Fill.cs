@@ -1,11 +1,8 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using Content.Shared._MC.Vehicle.Ridden.Components;
-using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
+using Content.Shared.Popups;
 using Content.Shared.Whitelist;
 
 namespace Content.Shared._MC.Vehicle.Ridden;
@@ -17,101 +14,54 @@ public sealed partial class MCVehicleRiddenSystem
 
     private void OnInteractUsing(Entity<MCVehicleRiddenComponent> entity, ref InteractUsingEvent args)
     {
-        if (!_entityWhitelist.IsWhitelistPassOrNull(entity.Comp.RefillWhitelist, args.Used))
-            return;
-
-        if (!CanFill(entity, args.Used))
-            return;
-
-        if (!TryFill(entity, args.Used))
+        if (_net.IsClient || args.Handled ||
+            !_entityWhitelist.IsWhitelistPassOrNull(entity.Comp.RefillWhitelist, args.Used) ||
+            !_solutionContainer.TryGetDrainableSolution(args.Used, out var solution, out var contents))
             return;
 
         args.Handled = true;
-    }
-
-    private bool TryFill(Entity<MCVehicleRiddenComponent> entity, EntityUid usedUid)
-    {
-        if (!TryGetSolutionId(usedUid, out var solutionId))
-            return false;
-
-        if (!_solutionContainer.TryGetSolution(usedUid, solutionId, out var solutionEntity, out var solution))
-            return false;
-
-        var fuelSpace = entity.Comp.FuelMax - entity.Comp.Fuel;
-
-        if (fuelSpace <= 0f)
-            return false;
-
-        var maxTransfer = fuelSpace;
-
-        if (TryComp<SolutionTransferComponent>(usedUid, out var transfer))
-            maxTransfer = float.Min(maxTransfer, transfer.TransferAmount.Float());
-
-        var removedReagents = new List<ReagentQuantity>();
-        var transferred = 0f;
-
-        foreach (var reagent in solution.Contents)
-        {
-            var reagentId = reagent.Reagent.Prototype;
-
-            if (!entity.Comp.AllowedReagents.TryGetValue(reagentId, out var multiplier))
-                continue;
-
-            var possibleFuel = reagent.Quantity.Float() * multiplier;
-            if (possibleFuel <= 0f)
-                continue;
-
-            var fuelToAdd = float.Min(possibleFuel, maxTransfer - transferred);
-            if (fuelToAdd <= 0f)
-                continue;
-
-            var reagentToRemove = fuelToAdd / multiplier;
-
-            removedReagents.Add(new ReagentQuantity(reagentId, FixedPoint2.New(reagentToRemove)));
-            transferred += fuelToAdd;
-
-            if (transferred >= maxTransfer)
-                break;
-        }
-
-        if (transferred <= 0f)
-            return false;
-
-        foreach (var reagent in removedReagents)
-        {
-            _solutionContainer.RemoveReagent(solutionEntity.Value, reagent);
-        }
-
-
-        entity.Comp.Fuel += transferred;
-        Dirty(entity);
-
-        _actionBlocker.UpdateCanMove(entity);
-
-        return true;
-    }
-
-    private bool CanFill(Entity<MCVehicleRiddenComponent> entity, EntityUid usedUid)
-    {
         if (entity.Comp.Fuel >= entity.Comp.FuelMax)
-            return false;
+        {
+            _popup.PopupEntity(Loc.GetString("mc-vehicle-fuel-full"), entity, args.User, PopupType.SmallCaution);
+            return;
+        }
 
-        if (!TryGetSolutionId(usedUid, out var solutionId))
-            return false;
+        var remainingPour = FixedPoint2.New(entity.Comp.ReagentPerPour);
+        var fuelAdded = 0f;
+        foreach (var (reagent, multiplier) in entity.Comp.AllowedReagents)
+        {
+            if (remainingPour <= FixedPoint2.Zero)
+                break;
 
-        return _solutionContainer.TryGetSolution(usedUid, solutionId, out _, out var solution)
-            && solution.Contents.Any(reagent => entity.Comp.AllowedReagents.ContainsKey(reagent.Reagent.Prototype)
-            && reagent.Quantity.Float() > 0);
-    }
+            var pour = FixedPoint2.Min(contents.GetTotalPrototypeQuantity(reagent.Id), remainingPour);
+            var fuelYield = entity.Comp.FuelPerPour * (pour.Float() / entity.Comp.ReagentPerPour) * multiplier;
+            if (fuelYield <= 0f || pour <= FixedPoint2.Zero ||
+                !_solutionContainer.RemoveReagent(solution.Value, reagent.Id, pour))
+                continue;
 
-    private bool TryGetSolutionId(EntityUid usedUid, [NotNullWhen(true)] out string? solution)
-    {
-        solution = null;
+            remainingPour -= pour;
+            fuelAdded += fuelYield;
+        }
 
-        if (!TryComp<DrainableSolutionComponent>(usedUid, out var drawableSolutionComponent))
-            return false;
+        if (fuelAdded <= 0f)
+        {
+            _popup.PopupEntity(Loc.GetString("mc-vehicle-fuel-can-empty"), entity, args.User, PopupType.SmallCaution);
+            return;
+        }
 
-        solution = drawableSolutionComponent.Solution;
-        return true;
+        var wasEmpty = entity.Comp.Fuel <= 0f;
+        entity.Comp.Fuel = float.Min(entity.Comp.Fuel + fuelAdded, entity.Comp.FuelMax);
+        DirtyField(entity, entity.Comp, nameof(MCVehicleRiddenComponent.Fuel));
+        _audio.PlayPvs(entity.Comp.EffectSoundRefill, entity);
+
+        if (wasEmpty)
+        {
+            _actionBlocker.UpdateCanMove(entity);
+            if (entity.Comp.Operated)
+                StartEngineSound(entity);
+        }
+
+        var percent = entity.Comp.Fuel / entity.Comp.FuelMax;
+        _popup.PopupEntity(Loc.GetString("mc-vehicle-fuel-refilled", ("fuel", percent.ToString("P0"))), entity, args.User);
     }
 }

@@ -1,4 +1,5 @@
 mc-asrs-motorbike = All-terrain motorbike
+mc-asrs-motorbike-sidecar = Motorbike sidecar
 mc-asrs-jerry-can = Jerry can
 mc-asrs-nanoblood = Nanoblood hypospray
 mc-asrs-albedo-case = R-312 'Albedo' Revolver special case
