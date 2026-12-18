@@ -6,3 +6,6 @@ ent-MCActionXenoToggleChargingCrusher = Переключить таран
     .desc = Включает и выключает таран, основанный на разбеге.
 ent-MCActionXenoZoom = Включить дальне-видное зрение
     .desc = Увеличь своё зрения на большой радиус. Должен оставатся стоячим при использовании.
+
+ent-MCActionXenoCrusherForwardCharge = Таран (150)
+    .desc = Устремитесь вперёд, тараня врагов на пути.

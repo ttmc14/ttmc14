@@ -9,3 +9,5 @@ ent-MCActionXenoForwardCharge = Бросок вперёд (80)
 ent-MCActionXenoRegenerateSkin = Кожная регенерация (160)
     .desc = Восполняет 25 Ближнего урона и 25 ожогов, сбрасывая урон по броне. Не может быть использовано пока ты в огне, но может быть использовано в защитном состоянии.
 
+ent-MCActionXenoForwardChargeUnprecise = { ent-MCActionXenoForwardCharge }
+    .desc = { ent-MCActionXenoForwardCharge.desc }

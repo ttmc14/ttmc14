@@ -1,2 +1,2 @@
-ent-MCTileFireXenoAcid = melting fire
-    .desc = It feels cold to the touch, yet it burns.
+ent-MCTileFireXenoAcid = разъедающее пламя
+    .desc = Холодное на ощупь, но всё равно обжигает.

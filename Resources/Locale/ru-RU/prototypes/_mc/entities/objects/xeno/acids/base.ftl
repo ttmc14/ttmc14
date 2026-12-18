@@ -1,2 +1,2 @@
-ent-MCXenoAcidSpray = acid splatter
-    .desc = It burns! It burns, but not as much!
+ent-MCXenoAcidSpray = брызги кислоты
+    .desc = Жжётся! К счастью, не так сильно, как чистая кислота.
