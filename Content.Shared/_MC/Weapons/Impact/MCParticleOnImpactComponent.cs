@@ -14,6 +14,12 @@ public sealed partial class MCParticleOnImpactComponent : Component
     [DataField]
     public ProtoId<MCParticleEffectPrototype>? Effect;
 
+    /// <summary>
+    /// Color applied to layers that accept tint.
+    /// </summary>
+    [DataField]
+    public Color Tint = Color.White;
+
     [DataField]
     public ProtoId<MCParticleEffectPrototype>? Trail;
 

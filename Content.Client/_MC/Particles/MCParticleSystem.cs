@@ -152,8 +152,20 @@ public sealed class MCParticleSystem : MCSharedParticleSystem
     private void OnRoundRestart(RoundRestartCleanupEvent ev) =>
         Clear();
 
-    private void OnParticleBurst(MCParticleBurstEvent message) =>
-        PlayLocal(message.Burst);
+    private void OnParticleBurst(MCParticleBurstEvent message)
+    {
+        var burst = message.Burst;
+        if (message.Origin is { } origin)
+        {
+            if (!TryGetEntity(origin, out var entity) || !TryComp<TransformComponent>(entity, out var transform) ||
+                transform.MapID != burst.Position.MapId)
+                return;
+
+            burst = burst with { Position = _transform.GetMapCoordinates(transform) };
+        }
+
+        PlayLocal(burst);
+    }
 
     protected override void PlayLocal(in MCParticleBurst burst) =>
         TryPlayLocal(burst, 0f, _pending, MaxPendingEffects);
@@ -282,8 +294,8 @@ public sealed class MCParticleSystem : MCSharedParticleSystem
                 previousPosition = origin;
 
             var tint = emitter.UseLightColor && TryComp<PointLightComponent>(uid, out var light)
-                ? Color.InterpolateBetween(light.Color, Color.White, 0.35f)
-                : Color.White;
+                ? emitter.Tint * Color.InterpolateBetween(light.Color, Color.White, 0.35f)
+                : emitter.Tint;
 
             Emit(effect.Prototype, position, previousPosition, rotation, tint, 1f, from, to, true);
         }

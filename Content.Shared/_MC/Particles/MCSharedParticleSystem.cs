@@ -35,7 +35,22 @@ public abstract class MCSharedParticleSystem : EntitySystem
         MapCoordinates position,
         Angle direction = default,
         Color? tint = null,
-        float intensity = 1f)
+        float intensity = 1f) =>
+        Play(effect, position, direction, tint, intensity, null);
+
+    /// <summary>
+    /// Plays a burst from the entity's current position as seen by each receiving client.
+    /// </summary>
+    public void PlayAtEntity(ProtoId<MCParticleEffectPrototype> effect, EntityUid origin, Angle direction) =>
+        Play(effect, _transform.GetMapCoordinates(origin), direction, null, 1f, GetNetEntity(origin));
+
+    private void Play(
+        ProtoId<MCParticleEffectPrototype> effect,
+        MapCoordinates position,
+        Angle direction,
+        Color? tint,
+        float intensity,
+        NetEntity? origin)
     {
         if (position.MapId == MapId.Nullspace || !float.IsFinite(intensity) || intensity <= 0f)
             return;
@@ -49,7 +64,7 @@ public abstract class MCSharedParticleSystem : EntitySystem
 
         if (_net.IsServer)
         {
-            RaiseNetworkEvent(new MCParticleBurstEvent(burst), Filter.Pvs(position));
+            RaiseNetworkEvent(new MCParticleBurstEvent(burst, origin), Filter.Pvs(position));
             return;
         }
 

@@ -73,7 +73,7 @@ public sealed class MCImpactParticleSystem : EntitySystem
         var impact = args.Position + normal * 0.09f;
         var direction = Vector2.Reflect(forward, normal);
         var scatter = (direction + normal).ToWorldAngle();
-        var tint = Color.White;
+        var tint = projectile.Comp.Tint;
 
         if (projectile.Comp.UseTargetSurface && TryComp(args.Target, out MCParticleSurfaceComponent? surface))
         {
@@ -83,7 +83,7 @@ public sealed class MCImpactParticleSystem : EntitySystem
             }
 
             effect = surface.Impact;
-            tint = surface.Tint;
+            tint *= surface.Tint;
         }
 
         _particles.Play(effect, new MapCoordinates(impact, transform.MapID), scatter, tint, intensity);

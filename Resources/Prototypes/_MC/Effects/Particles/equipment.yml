@@ -1,0 +1,229 @@
+- type: mcParticleEffect
+  id: MCParticleMotorbikeExhaust
+  layers:
+  - count: 2
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, -0.16
+    spread: 18
+    radius: 0.035
+    lifetime: 0.31
+    lifetimeVariation: 0.05
+    speed: 0.64
+    speedVariation: 0.14
+    drag: 2.8
+    size: 0.16, 0.23
+    sizeVariation: 0.2
+    endScale: 1.7
+    faceTravel: true
+    color: "#535762cc"
+    endColor: "#9098a400"
+  - count: 2
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, -0.19
+    spread: 33
+    radius: 0.045
+    lifetime: 0.47
+    lifetimeVariation: 0.08
+    speed: 0.83
+    speedVariation: 0.18
+    drag: 2.1
+    size: 0.21, 0.22
+    sizeVariation: 0.2
+    endScale: 2.1
+    rotationVariation: 180
+    color: "#767d8aa0"
+    endColor: "#a2a8b000"
+
+- type: mcParticleEffect
+  id: MCParticleFlare
+  layers:
+  - count: 6
+    rate: 10
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: spark
+    offset: 0, 0.09
+    emissionAngle: 180
+    spread: 85
+    radius: 0.05
+    lifetime: 0.57
+    lifetimeVariation: 0.15
+    speed: 1.5
+    speedVariation: 0.55
+    acceleration: 0, -1.35
+    size: 0.15, 0.26
+    sizeVariation: 0.35
+    endScale: 0.35
+    faceTravel: true
+    unshaded: true
+    color: "#fff0c8"
+    endColor: "#ff553500"
+  - count: 0
+    rate: 3
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, 0.12
+    emissionAngle: 180
+    spread: 35
+    lifetime: 1.15
+    speed: 0.46
+    acceleration: 0.12, 0.28
+    size: 0.35, 0.39
+    endScale: 2.4
+    color: "#ae756ba6"
+    endColor: "#8f747400"
+
+- type: mcParticleEffect
+  id: MCParticleDefibrillatorZap
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    lifetime: 0.22
+    speed: 0
+    size: 0.77, 0.77
+    endScale: 0.4
+    unshaded: true
+    color: "#e1faff"
+    endColor: "#8edbff00"
+  - count: 17
+    sprites:
+    - sprite: _MC/Effects/Particles/debris.rsi
+      state: spark
+    radius: 0.08
+    lifetime: 0.47
+    lifetimeVariation: 0.14
+    speed: 2.35
+    speedVariation: 1.15
+    drag: 3.1
+    size: 0.17, 0.33
+    sizeVariation: 0.45
+    endScale: 0.33
+    faceTravel: true
+    unshaded: true
+    color: "#c9f2ff"
+    endColor: "#73a8ff00"
+
+- type: mcParticleEffect
+  id: MCParticleLightBreak
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    lifetime: 0.17
+    speed: 0
+    size: 0.325, 0.325
+    endScale: 0.35
+    unshaded: true
+    applyTint: false
+    color: "#f2fdff"
+    endColor: "#81c7ff00"
+  - count: 14
+    sprites:
+    - sprite: _MC/Effects/Particles/glass_shards.rsi
+      state: triangle
+    - sprite: _MC/Effects/Particles/glass_shards.rsi
+      state: splinter
+    - sprite: _MC/Effects/Particles/glass_shards.rsi
+      state: flake
+    radius: 0.14
+    lifetime: 0.6
+    lifetimeVariation: 0.14
+    speed: 1.8
+    speedVariation: 0.72
+    acceleration: 0, -3
+    size: 0.0625, 0.08
+    sizeVariation: 0.3
+    endScale: 0.7
+    rotationVariation: 180
+    spin: 175
+    color: "#ffffff"
+    endColor: "#dce0e300"
+  - count: 14
+    radius: 0.055
+    lifetime: 0.36
+    lifetimeVariation: 0.09
+    speed: 2.8
+    speedVariation: 1
+    acceleration: 0, -2
+    size: 0.0235, 0.11
+    sizeVariation: 0.35
+    endScale: 0.45
+    faceTravel: true
+    unshaded: true
+    applyTint: false
+    color: "#f0faff"
+    endColor: "#67b9ff00"
+
+- type: mcParticleEffect
+  id: MCParticleApcBreak
+  layers:
+  - sprites:
+    - sprite: _MC/Effects/particles.rsi
+      state: glow
+    lifetime: 0.22
+    speed: 0
+    size: 0.46, 0.46
+    endScale: 0.35
+    unshaded: true
+    color: "#e2faff"
+    endColor: "#689fff00"
+  - sprites:
+    - sprite: Effects/sparks.rsi
+      state: sparks
+    lifetime: 0.5
+    speed: 0
+    size: 0.65, 0.65
+    opacityOverLife: [1, 1, 0.9, 0]
+    unshaded: true
+    color: "#fff7d8"
+    endColor: "#fff7d8"
+  - count: 20
+    radius: 0.065
+    lifetime: 0.46
+    lifetimeVariation: 0.12
+    speed: 3.1
+    speedVariation: 1.35
+    acceleration: 0, -2.7
+    size: 0.029, 0.145
+    sizeVariation: 0.4
+    endScale: 0.42
+    faceTravel: true
+    unshaded: true
+    color: "#edfaff"
+    endColor: "#71aaff00"
+  - count: 9
+    delay: 0.13
+    radius: 0.08
+    lifetime: 0.39
+    lifetimeVariation: 0.11
+    speed: 2.5
+    speedVariation: 1.15
+    acceleration: 0, -3.25
+    size: 0.0255, 0.1
+    sizeVariation: 0.35
+    endScale: 0.36
+    faceTravel: true
+    unshaded: true
+    color: "#fff5c4"
+    endColor: "#ffa04b00"
+  - count: 4
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    radius: 0.12
+    emissionAngle: 180
+    spread: 55
+    lifetime: 1.1
+    lifetimeVariation: 0.19
+    speed: 0.51
+    acceleration: 0, 0.38
+    size: 0.195, 0.24
+    endScale: 2.6
+    color: "#776c64aa"
+    endColor: "#988a8000"

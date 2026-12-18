@@ -19,6 +19,12 @@ public sealed partial class MCParticleEmitterComponent : Component
     public bool Enabled = true;
 
     /// <summary>
+    /// Modulates layers that accept tint.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public Color Tint = Color.White;
+
+    /// <summary>
     /// Samples the emitter's local point light for particles that accept tint.
     /// </summary>
     [DataField]
