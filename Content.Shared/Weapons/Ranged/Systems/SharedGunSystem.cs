@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared._MC.Audio;
 using Content.Shared._MC.Marine.Equipment.Weapon.Ranged;
+using Content.Shared._MC.Vehicle.Operated;
 using Content.Shared._MC.Weapon.Laser.Components;
 using Content.Shared._MC.Weapon.Laser.Systems;
 using Content.Shared._MC.ZLevels.Weapons;
@@ -104,6 +105,7 @@ public abstract partial class SharedGunSystem : EntitySystem
 
     // MC Changes:
     [Dependency] private readonly MCLaserProjectileSystem _laserProjectile = null!;
+    [Dependency] private readonly MCVehicleOperatedSystem _mcVehicleOperated = null!;
     [Dependency] private readonly MCZLevelShootingSystem _mcZLevelShooting = null!;
     // MC Changes End
 
@@ -679,29 +681,26 @@ public abstract partial class SharedGunSystem : EntitySystem
                         for (var reflectAttempt = 0; reflectAttempt < 3; reflectAttempt++)
                         {
                             var ray = new CollisionRay(from.Position, dir, hitscan.CollisionMask);
-                            var rayCastResults =
-                                Physics.IntersectRay(from.MapId, ray, hitscan.MaxLength, lastUser, false).ToList();
-                            if (!rayCastResults.Any())
-                                break;
-
-                            var result = rayCastResults[0];
-
-                            // Check if laser is shot from in a container
-                            if (!Containers.IsEntityOrParentInContainer(lastUser))
+                            var requireTarget = !Containers.IsEntityOrParentInContainer(lastUser);
+                            RayCastResults? contact = null;
+                            foreach (var collide in Physics.IntersectRay(from.MapId, ray, hitscan.MaxLength, lastUser, false))
                             {
-                                // Checks if the laser should pass over unless targeted by its user
-                                foreach (var collide in rayCastResults)
-                                {
-                                    if (collide.HitEntity != gun.Target &&
-                                        CompOrNull<RequireProjectileTargetComponent>(collide.HitEntity)?.Active == true)
-                                    {
-                                        continue;
-                                    }
+                                if (reflectAttempt == 0 && _mcVehicleOperated.IsOperatedBy(collide.HitEntity, user))
+                                    continue;
 
-                                    result = collide;
-                                    break;
+                                contact ??= collide;
+                                if (requireTarget && collide.HitEntity != gun.Target &&
+                                    CompOrNull<RequireProjectileTargetComponent>(collide.HitEntity)?.Active == true)
+                                {
+                                    continue;
                                 }
+
+                                contact = collide;
+                                break;
                             }
+
+                            if (contact is not { } result)
+                                break;
 
                             var hit = result.HitEntity;
                             lastHit = hit;

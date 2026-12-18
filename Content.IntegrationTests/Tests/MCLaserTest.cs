@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Shared._MC.Power.Battery;
+using Content.Shared._MC.Vehicle.Operated;
 using Content.Shared._MC.Weapon.Laser.Components;
 using Content.Shared._MC.Weapon.Laser.Systems;
 using Content.Shared._MC.Weapons.AttackModeSelection.Core.Events;
@@ -17,6 +18,7 @@ using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
@@ -180,6 +182,52 @@ public sealed class MCLaserTest
                 var shot = entities.SpawnEntity("MCTestLaserAccuracyShot", origin);
                 server.System<SharedGunSystem>().Shoot(gun, entities.GetComponent<GunComponent>(gun),
                     shot, origin, aim, out _, shooter);
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task LaserPassesThroughTheShootersMotorbike()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Map = "MCTalos",
+            NoLoadTestPrototypes = true,
+        });
+        await pair.LoadPrototypes([Prototypes]);
+        var map = await pair.CreateTestMap(tile: "CMFloorPlating");
+        var server = pair.Server;
+        var entities = server.EntMan;
+        await server.WaitAssertion(() =>
+        {
+            var origin = new EntityCoordinates(map.MapUid, 0f, 3f);
+            var shooter = entities.SpawnEntity("MCMobHuman", origin);
+            var bike = entities.SpawnEntity("MCVehicleRiddenMotorbike", origin.Offset(new Vector2(2f, 0f)));
+            var target = entities.SpawnEntity("MCTestLaserTarget", origin.Offset(new Vector2(5f, 0f)));
+            var bikeDamage = entities.GetComponent<DamageableComponent>(bike);
+            var targetDamage = entities.GetComponent<DamageableComponent>(target);
+            var vehicles = server.System<MCVehicleOperatedSystem>();
+            Assert.That(vehicles.TrySetOperator(bike, shooter), Is.True);
+
+            Fire();
+            Assert.That(bikeDamage.TotalDamage.Float(), Is.Zero);
+            Assert.That(targetDamage.TotalDamage.Float(), Is.EqualTo(20f));
+
+            Assert.That(vehicles.TryRemoveOperated(bike), Is.True);
+            Fire();
+            Assert.That(bikeDamage.TotalDamage.Float(), Is.GreaterThan(0f));
+            Assert.That(targetDamage.TotalDamage.Float(), Is.EqualTo(20f));
+
+            void Fire()
+            {
+                var beam = entities.SpawnEntity("MCTestLaserAccuracyShot", origin);
+                var projectile = entities.GetComponent<ProjectileComponent>(beam);
+                server.System<SharedProjectileSystem>().SetShooter(beam, projectile, shooter);
+                var laser = entities.GetComponent<MCLaserProjectileComponent>(beam);
+                var position = server.System<SharedTransformSystem>().ToMapCoordinates(origin);
+                server.System<MCLaserProjectileSystem>().Fire((beam, laser), position, Vector2.UnitX, bike, null, null);
             }
         });
 
