@@ -32,13 +32,26 @@ public sealed partial class MCXenoBanishSystem
 
     private void OnShutdown(Entity<MCXenoBanishedComponent> entity, ref ComponentShutdown args)
     {
-        if (Exists(entity.Comp.User) && TryComp<MCXenoBanishComponent>(entity.Comp.User, out var userBanishComponent))
+        if (_net.IsClient)
+            return;
+
+        if (TryComp<MCXenoBanishComponent>(entity.Comp.User, out var userBanishComponent) &&
+            userBanishComponent.Target == entity.Owner)
         {
             userBanishComponent.Target = null;
             Dirty(entity.Comp.User, userBanishComponent);
         }
 
-        _mcTransform.SetMapCoordinates(entity, entity.Comp.Position, unanchor: false);
+        if (TerminatingOrDeleted(entity) || !_map.MapExists(entity.Comp.Position.MapId))
+            return;
+
+        if (entity.Comp.WasAnchored)
+        {
+            _transform.AnchorEntity(entity.Owner, entity.Comp.Position);
+            return;
+        }
+
+        _transform.SetMapCoordinates(entity.Owner, entity.Comp.Position);
     }
 
     private static void Cancel<T>(Entity<MCXenoBanishedComponent> _, ref T args) where T : CancellableEntityEventArgs
