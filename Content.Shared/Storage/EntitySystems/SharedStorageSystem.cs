@@ -1077,6 +1077,13 @@ public abstract class SharedStorageSystem : EntitySystem
             return true;
         }
 
+        if (storageComp.MaxItems is { } maxItems && storageComp.Container.ContainedEntities.Count >= maxItems &&
+            !storageComp.Container.Contains(insertEnt))
+        {
+            reason = "comp-storage-insufficient-capacity";
+            return false;
+        }
+
         var maxSize = GetMaxItemSize((uid, storageComp));
         if (ItemSystem.GetSizePrototype(item.Size) > maxSize
             && !RMCStorage.IgnoreItemSize((uid, storageComp), insertEnt))

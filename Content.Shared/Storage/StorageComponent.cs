@@ -57,6 +57,12 @@ namespace Content.Shared.Storage
         [Access(typeof(SharedStorageSystem))]
         public ProtoId<ItemSizePrototype>? MaxItemSize;
 
+        /// <summary>
+        /// Maximum number of separate items allowed in the grid, if specified.
+        /// </summary>
+        [DataField]
+        public int? MaxItems;
+
         // TODO: Make area insert its own component.
         [DataField]
         public bool QuickInsert; // Can insert storables by clicking them with the storage entity
