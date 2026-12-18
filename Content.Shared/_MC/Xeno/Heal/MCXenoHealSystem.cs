@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.Xeno.Hive.Systems;
+using Content.Shared._MC.Xeno.Hive.Systems;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Damage;
@@ -143,19 +143,46 @@ public sealed class MCXenoHealSystem : MCEntitySystemSingleton<MCXenoHealSinglet
         }
 
         amount *= multiplier * Inst.Comp.GlobalHealBuff;
+        if (powerScaling)
+        {
+            HealPassive(entity, amount);
+            return amount;
+        }
+
         Heal(entity, amount);
 
         return amount;
     }
 
+    /// <summary>
+    /// Applies active healing and reports the actual health restored to interested abilities.
+    /// </summary>
     public void Heal(EntityUid uid, float amount)
+    {
+        var restored = HealPassive(uid, amount);
+        if (restored <= 0f)
+            return;
+
+        var ev = new MCXenoHealedEvent(restored);
+        RaiseLocalEvent(uid, ref ev);
+    }
+
+    /// <summary>
+    /// Restores wounds without triggering another shared heal.
+    /// </summary>
+    /// <returns>Health actually restored after clamping to remaining wounds.</returns>
+    public float HealPassive(EntityUid uid, float amount)
     {
         var damage = _rmcDamageable.DistributeDamageCached(uid, BruteGroup, amount);
         var totalHeal = damage.GetTotal();
         var leftover = amount - totalHeal;
         if (leftover > FixedPoint2.Zero)
+        {
             damage = _rmcDamageable.DistributeDamageCached(uid, BurnGroup, leftover, damage);
-        _damageable.TryChangeDamage(uid, -damage, true);
+        }
+
+        var delta = _damageable.TryChangeDamage(uid, -damage, true);
+        return -(delta?.GetTotal().Float() ?? 0f);
     }
 
     public bool CheckHealthThreshold(EntityUid uid, float threshold)
@@ -245,10 +272,14 @@ public sealed class MCXenoHealSystem : MCEntitySystemSingleton<MCXenoHealSinglet
         var deadDamageThreshold = GetMaxHealthThreshold(uid);
 
         if (criticalDamageThreshold <= 0f)
+        {
             criticalDamageThreshold = deadDamageThreshold * 0.75f;
+        }
 
         if (deadDamageThreshold <= criticalDamageThreshold)
+        {
             deadDamageThreshold = criticalDamageThreshold + 100f;
+        }
 
         if (currentDamage <= criticalDamageThreshold)
             return float.Clamp(1f - currentDamage / criticalDamageThreshold, 0f, 1f);

@@ -1,7 +1,7 @@
 using Content.Shared._MC.Jittering;
-using Content.Shared._MC.Xeno.Abilities.Drone.Recycle.Events;
 using Content.Shared.Body.Systems;
 using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
 
@@ -21,6 +21,7 @@ public sealed class MCXenoRecycleSystem : MCXenoAbilitySystem
 
     [Dependency] private readonly MCJitteringSystem _jittering = null!;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -31,6 +32,9 @@ public sealed class MCXenoRecycleSystem : MCXenoAbilitySystem
 
     private void OnAction(Entity<MCXenoRecycleComponent> entity, ref MCXenoRecycleActionEvent args)
     {
+        if (args.Handled)
+            return;
+
         var target = args.Target;
 
         if (!IsXeno(target))
@@ -53,17 +57,22 @@ public sealed class MCXenoRecycleSystem : MCXenoAbilitySystem
         _popup.PopupClient(Loc.GetString(LocIdProcessStart), entity, entity, PopupType.MediumCaution);
 
         var ev = new MCXenoRecycleDoAfterEvent(args.Action, EntityManager);
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, entity, entity.Comp.Delay, ev, entity, target: args.Target)
+        var doAfter = new DoAfterArgs(EntityManager, entity, entity.Comp.Delay, ev, entity, target: target)
         {
             BreakOnMove = true,
             ForceVisible = true,
             CancelDuplicate = true,
-        });
+            DistanceThreshold = SharedInteractionSystem.InteractionRange,
+        };
+        args.Handled = _doAfter.TryStartDoAfter(doAfter);
     }
 
     private void OnActionDoAfter(Entity<MCXenoRecycleComponent> entity, ref MCXenoRecycleDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled || args.Target is not { } target)
+            return;
+
+        if (!IsXeno(target) || !IsDead(target))
             return;
 
         var action = args.GetAction(EntityManager);
@@ -74,6 +83,9 @@ public sealed class MCXenoRecycleSystem : MCXenoAbilitySystem
 
         _audio.PlayPredicted(entity.Comp.EffectSoundProcessEnd, entity, entity);
         _popup.PopupClient(Loc.GetString(LocIdProcessEnd), entity, entity, PopupType.MediumCaution);
-        _body.GibBody(target);
+        if (Net.IsServer)
+        {
+            _body.GibBody(target);
+        }
     }
 }

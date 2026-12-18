@@ -103,6 +103,8 @@
     - state: impact_beam
       shader: unshaded
   - type: MCLaserProjectile
+  - type: MCLine
+    tailOffset: 0.25
   - type: MCParticleOnLaser
     muzzle: MCParticleLaserMuzzle
     impact: MCParticleLaserImpact
