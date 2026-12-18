@@ -7,17 +7,17 @@ namespace Content.Client._MC.Settings;
 [GenerateTypedNameReferences]
 public sealed partial class MCSettingsMenu : DefaultWindow
 {
+    /// <summary>
+    /// Initializes the MC settings with localized tab titles.
+    /// </summary>
     public MCSettingsMenu()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
         Tabs.SetTabTitle(0, Loc.GetString("mc-ui-options-tab-ui"));
-        Tabs.SetTabTitle(1, Loc.GetString("mc-ui-options-tab-chat"));
-        Tabs.SetTabTitle(2, Loc.GetString("mc-ui-options-tab-qol"));
-        Tabs.SetTabTitle(3, Loc.GetString("mc-ui-options-tab-zlevels"));
-        Tabs.SetTabTitle(4, Loc.GetString("mc-ui-options-tab-audio"));
-        Tabs.SetTabTitle(5, Loc.GetString("mc-ui-options-tab-graphics"));
+        Tabs.SetTabTitle(1, Loc.GetString("mc-ui-options-tab-graphics"));
+        Tabs.SetTabTitle(2, Loc.GetString("mc-ui-options-tab-zlevels"));
     }
 
     /// <summary>
@@ -26,10 +26,7 @@ public sealed partial class MCSettingsMenu : DefaultWindow
     public void UpdateTabs()
     {
         MCUI.Control.ReloadValues();
-        MCChat.Control.ReloadValues();
-        MCQol.Control.ReloadValues();
-        MCZLevels.Control.ReloadValues();
-        MCAudio.Control.ReloadValues();
         MCGraphics.Control.ReloadValues();
+        MCZLevels.Control.ReloadValues();
     }
 }

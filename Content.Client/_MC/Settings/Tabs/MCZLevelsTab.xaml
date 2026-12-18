@@ -3,11 +3,13 @@
                    xmlns:ui="clr-namespace:Content.Client.Options.UI">
     <BoxContainer Orientation="Vertical">
         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-            <BoxContainer Orientation="Vertical" Margin="8">
-
+            <BoxContainer Orientation="Vertical" Margin="16 10" SeparationOverride="6">
+                <Label StyleClasses="LabelHeading" Margin="0 0 0 2" Text="{Loc 'mc-ui-options-levels'}" />
                 <ui:OptionSlider Name="ZLevelsOffset" Title="{Loc 'mc-ui-options-zlevels-offset'}" />
 
-                <CheckBox Name="ZLevelsPhysicsClientSimulation" Text="{Loc 'mc-ui-options-zlevels-physics-client-simulation'}" />
+                <Label StyleClasses="LabelHeading" Margin="0 10 0 2" Text="{Loc 'mc-ui-options-physics'}" />
+                <CheckBox Name="ZLevelsPhysicsClientSimulation"
+                          Text="{Loc 'mc-ui-options-zlevels-physics-client-simulation'}" />
                 <ui:OptionSlider Name="ZLevelsPhysicsFrameRate" Title="{Loc 'mc-ui-options-zlevels-physics-frame-rate'}" />
 
             </BoxContainer>
