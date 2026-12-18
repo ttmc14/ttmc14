@@ -69,6 +69,12 @@ public sealed partial class ActionComponent : Component
     public bool Enabled = true;
 
     /// <summary>
+    /// Displays the disabled icon color while still allowing the action to receive input.
+    /// </summary>
+    [AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]
+    public bool VisuallyDisabled;
+
+    /// <summary>
     ///     The toggle state of this action. Toggling switches the currently displayed icon, see <see cref="Icon"/> and <see cref="IconOn"/>.
     /// </summary>
     /// <remarks>

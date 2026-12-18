@@ -1,5 +1,7 @@
 ﻿using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared._MC.Chemistry.Systems;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._MC.Xeno.Abilities.Defiler.ReagentSelector;
@@ -7,6 +9,7 @@ namespace Content.Shared._MC.Xeno.Abilities.Defiler.ReagentSelector;
 public sealed partial class MCXenoReagentSelectorSystem
 {
     [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = null!;
+    [Dependency] private readonly MCReagentInjectionSystem _injection = null!;
 
     public EntProtoId? GetSmoke(Entity<MCXenoReagentSelectorComponent?> entity)
     {
@@ -22,10 +25,13 @@ public sealed partial class MCXenoReagentSelectorSystem
             : entity.Comp.SelectedEntry?.ReagentId;
     }
 
+    /// <summary>
+    /// Tries to inject the selected reagent into the target's solution.
+    /// </summary>
     public bool TryInjectReagent(
         Entity<MCXenoReagentSelectorComponent?> entity,
         EntityUid targetUid,
-        float amount,
+        FixedPoint2 amount,
         string solutionId = "chemicals")
     {
         var reagentId = GetReagent(entity);
@@ -33,6 +39,6 @@ public sealed partial class MCXenoReagentSelectorSystem
             return false;
 
         return _solutionContainer.TryGetSolution(targetUid, solutionId, out var solution) &&
-               _solutionContainer.TryAddReagent(solution.Value, reagentId.Value, amount);
+               _injection.TryInject(targetUid, solution.Value, new ReagentId(reagentId.Value.Id, null), amount);
     }
 }

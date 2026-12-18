@@ -75,7 +75,8 @@ namespace Content.Client.Actions
         public override void UpdateAction(Entity<ActionComponent> ent)
         {
             // TODO: Decouple this.
-            ent.Comp.IconColor = !ent.Comp.Enabled || _sharedCharges.GetCurrentCharges(ent.Owner) == 0
+            ent.Comp.IconColor = !ent.Comp.Enabled || ent.Comp.VisuallyDisabled ||
+                                 _sharedCharges.GetCurrentCharges(ent.Owner) == 0
                 ? ent.Comp.DisabledIconColor
                 : ent.Comp.OriginalIconColor;
             base.UpdateAction(ent);

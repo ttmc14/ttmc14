@@ -1012,6 +1012,19 @@ public abstract class SharedActionsSystem : EntitySystem
     }
 
     /// <summary>
+    /// Changes whether the action icon is dimmed without changing its availability.
+    /// </summary>
+    public void SetVisuallyDisabled(Entity<ActionComponent?> action, bool disabled)
+    {
+        if (!_actionQuery.Resolve(action, ref action.Comp) || action.Comp.VisuallyDisabled == disabled)
+            return;
+
+        action.Comp.VisuallyDisabled = disabled;
+        DirtyField(action, action.Comp, nameof(ActionComponent.VisuallyDisabled));
+        UpdateAction((action.Owner, action.Comp));
+    }
+
+    /// <summary>
     /// Set the event of an action.
     /// Since the event isn't required to be serializable this is not networked.
     /// Only use this if it's predicted or for a clientside action.

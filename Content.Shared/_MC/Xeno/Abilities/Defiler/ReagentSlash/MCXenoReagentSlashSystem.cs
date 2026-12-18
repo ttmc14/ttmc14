@@ -1,5 +1,4 @@
 ﻿using Content.Shared._MC.Xeno.Abilities.Defiler.ReagentSelector;
-using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Timing;
@@ -11,7 +10,6 @@ public sealed class MCXenoReagentSlashSystem : MCXenoAbilitySystem
 {
     [Dependency] private readonly IGameTiming _timing = null!;
     [Dependency] private readonly SharedPopupSystem _popup = null!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = null!;
     [Dependency] private readonly MCXenoReagentSelectorSystem _mcXenoReagentSelector = null!;
 
     public override void Initialize()
@@ -43,6 +41,8 @@ public sealed class MCXenoReagentSlashSystem : MCXenoAbilitySystem
         if (args.Handled)
             return;
 
+        _mcXenoReagentSelector.WarnIfNotInjectable(entity.Owner);
+
         if (HasComp<MCXenoReagentSlashActiveComponent>(entity))
             return;
 
@@ -71,16 +71,9 @@ public sealed class MCXenoReagentSlashSystem : MCXenoAbilitySystem
         if (!TryComp<MCXenoReagentSlashComponent>(entity, out var component))
             return;
 
-        var reagentId = _mcXenoReagentSelector.GetReagent(entity.Owner);
-        if (reagentId is null)
-            return;
-
         foreach (var uid in args.HitEntities)
         {
-            if (!_solutionContainer.TryGetSolution(uid, component.Solution, out var solution))
-                continue;
-
-            if (!_solutionContainer.TryAddReagent(solution.Value, reagentId.Value, component.Amount))
+            if (!_mcXenoReagentSelector.TryInjectReagent(entity.Owner, uid, component.Amount, component.Solution))
                 continue;
 
             entity.Comp.Count--;

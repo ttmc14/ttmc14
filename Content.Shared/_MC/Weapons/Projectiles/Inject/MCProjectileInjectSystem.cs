@@ -1,4 +1,5 @@
 ﻿using Content.Shared._MC.Armor.Core;
+using Content.Shared._MC.Chemistry.Systems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Effects;
 using Content.Shared.Inventory;
@@ -11,6 +12,7 @@ public sealed class MCProjectileInjectSystem : EntitySystem
 {
     [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = null!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = null!;
+    [Dependency] private readonly MCReagentInjectionSystem _injection = null!;
 
     [Dependency] private readonly MCArmorSystem _mcArmor = null!;
 
@@ -29,7 +31,7 @@ public sealed class MCProjectileInjectSystem : EntitySystem
         var armor = GetArmor(entity, args.Target);
         foreach (var reagentQuantity in entity.Comp.Reagents)
         {
-            _solution.TryAddReagent(solution.Value, reagentQuantity.Reagent, reagentQuantity.Quantity * armor, out _);
+            _injection.TryInject(args.Target, solution.Value, reagentQuantity.Reagent, reagentQuantity.Quantity * armor);
         }
 
         RaiseEffect(entity, args.Target);

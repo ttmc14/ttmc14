@@ -44,6 +44,8 @@ public sealed class MCXenoTearingTailSystem : MCXenoAbilitySystem
         if (args.Handled)
             return;
 
+        _mcXenoReagentSelector.WarnIfNotInjectable(entity.Owner);
+
         if (!TryUseAction(entity, args.Action))
             return;
 

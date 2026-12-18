@@ -1,4 +1,5 @@
 ﻿using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared._MC.Chemistry.Systems;
 using Content.Shared.DoAfter;
 
 namespace Content.Shared._MC.Xeno.Abilities.Sentinel.NeurotoxinSting;
@@ -7,6 +8,7 @@ public sealed class MCXenoNeurotoxinStingSystem : MCXenoAbilitySystem
 {
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = null!;
+    [Dependency] private readonly MCReagentInjectionSystem _injection = null!;
 
     public override void Initialize()
     {
@@ -32,7 +34,7 @@ public sealed class MCXenoNeurotoxinStingSystem : MCXenoAbilitySystem
 
     private void OnActionDoAfter(Entity<MCXenoNeurotoxinStingComponent> entity, ref MCXenoNeurotoxinStingDoAfterEvent args)
     {
-        if (args.Handled || args.Target is not {} target)
+        if (args.Cancelled || args.Handled || args.Target is not { } target)
             return;
 
         args.Handled = true;
@@ -50,7 +52,7 @@ public sealed class MCXenoNeurotoxinStingSystem : MCXenoAbilitySystem
 
         foreach (var reagentQuantity in entity.Comp.Reagents)
         {
-            _solution.TryAddReagent(solution.Value, reagentQuantity.Reagent, reagentQuantity.Quantity, out _);
+            _injection.TryInject(target, solution.Value, reagentQuantity.Reagent, reagentQuantity.Quantity);
         }
     }
 }

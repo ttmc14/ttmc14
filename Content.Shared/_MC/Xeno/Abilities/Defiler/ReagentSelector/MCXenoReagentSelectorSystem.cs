@@ -1,7 +1,10 @@
 ﻿using Content.Shared._MC.Xeno.Abilities.Defiler.ReagentSelector.Events;
 using Content.Shared._MC.Xeno.Abilities.Defiler.ReagentSelector.Events.Action;
 using Content.Shared._MC.Xeno.Abilities.Defiler.ReagentSelector.UI;
+using Content.Shared._MC.Xeno.Abilities.Defiler.ReagentSlash;
+using Content.Shared._MC.Xeno.Abilities.Panther.TearingTail;
 using Content.Shared.Actions;
+using Content.Shared.Popups;
 
 namespace Content.Shared._MC.Xeno.Abilities.Defiler.ReagentSelector;
 
@@ -11,6 +14,7 @@ public sealed partial class MCXenoReagentSelectorSystem : MCXenoAbilitySystem
     private static readonly Enum UIKey = MCXenoReagentSelectorUI.Key;
 
     [Dependency] private readonly SharedUserInterfaceSystem _userInterface = null!;
+    [Dependency] private readonly SharedPopupSystem _popup = null!;
 
     public override void Initialize()
     {
@@ -39,7 +43,11 @@ public sealed partial class MCXenoReagentSelectorSystem : MCXenoAbilitySystem
 
     private void OnActionAdded(Entity<MCXenoReagentSelectorComponent> entity, ref ActionAddedEvent args)
     {
-        if (Actions.GetEvent(args.Action) is not MCXenoReagentSelectorActionEvent)
+        var actionEvent = Actions.GetEvent(args.Action);
+        if (actionEvent is MCXenoReagentSlashActionEvent or MCXenoTearingTailActionEvent)
+            Actions.SetVisuallyDisabled(args.Action, entity.Comp.SelectedEntry is { ReagentId: null });
+
+        if (actionEvent is not MCXenoReagentSelectorActionEvent)
             return;
 
         if (entity.Comp.Entries.Count == 0)
@@ -72,6 +80,12 @@ public sealed partial class MCXenoReagentSelectorSystem : MCXenoAbilitySystem
         entity.Comp.SelectedEntry = entry;
         DirtyField(entity, entity.Comp, nameof(MCXenoReagentSelectorComponent.SelectedEntry));
 
+        foreach (var action in Actions.GetActions(entity))
+        {
+            if (Actions.GetEvent(action) is MCXenoReagentSlashActionEvent or MCXenoTearingTailActionEvent)
+                Actions.SetVisuallyDisabled(action.Owner, entry.ReagentId is null);
+        }
+
         var ev = new MCXenoReagentSelectorSetEvent(id);
         RaiseLocalEvent(entity, ref ev);
     }
@@ -90,6 +104,18 @@ public sealed partial class MCXenoReagentSelectorSystem : MCXenoAbilitySystem
         foreach (var action in RMCActions.GetActionsWithEvent<MCXenoReagentSelectorActionEvent>(entity))
         {
             Actions.SetIcon(action.Owner, entry.Sprite);
+        }
+    }
+
+    /// <summary>
+    /// Tells the local player if their selected entry cannot be injected.
+    /// </summary>
+    public void WarnIfNotInjectable(Entity<MCXenoReagentSelectorComponent?> entity)
+    {
+        if (Resolve(entity, ref entity.Comp, logMissing: false) &&
+            entity.Comp.SelectedEntry is { ReagentId: null })
+        {
+            _popup.PopupClient(Loc.GetString("mc-xeno-reagent-cannot-inject"), entity.Owner, PopupType.SmallCaution);
         }
     }
 }
