@@ -1,0 +1,5 @@
+<BoxContainer xmlns="https://spacestation14.io" SeparationOverride="6" HorizontalExpand="True">
+    <SpriteView Name="Icon" SetSize="36 36" VerticalAlignment="Center"/>
+    <Label Name="ItemName" HorizontalExpand="True" ClipText="True" VerticalAlignment="Center"/>
+    <Button Name="Retrieve" Text="{Loc mc-roomba-retrieve}" VerticalAlignment="Center"/>
+</BoxContainer>

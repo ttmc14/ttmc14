@@ -1,0 +1,10 @@
+mc-roomba-title = Управление румбой
+mc-roomba-areas = Зоны уборки
+mc-roomba-unmarked = Участки без разметки
+mc-roomba-online = Румба на связи
+mc-roomba-offline = Ожидание замены
+mc-roomba-items = Собранные предметы ({ $count })
+mc-roomba-retrieve = Забрать
+mc-roomba-empty = Пока ничего не собрано
+mc-roomba-search = Найти предмет
+mc-roomba-no-results = Ничего не найдено

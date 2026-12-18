@@ -1,0 +1,33 @@
+- type: mcAIPreset
+  id: MCAITerritoryPatrol
+  modules:
+    sensors:
+      territory: !type:MCAISensorOutsideTerritory
+        conditionKey: OutsideTerritory
+    goals:
+      return:
+        desiredState:
+          OutsideTerritory: false
+        preconditions:
+          OutsideTerritory: true
+        interruptsAction: true
+        priority: 100
+      patrol:
+        desiredState:
+          Patrolled: true
+        preconditions:
+          OutsideTerritory: false
+        priority: 1
+    actions:
+      return: !type:MCAIActionTerritoryMove
+        returnHome: true
+        preconditions:
+          OutsideTerritory: true
+        effects:
+          OutsideTerritory: false
+      patrol: !type:MCAIActionTerritoryMove
+        speed: 0.4
+        preconditions:
+          OutsideTerritory: false
+        effects:
+          Patrolled: true

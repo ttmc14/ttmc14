@@ -89,6 +89,12 @@ public sealed class AreaSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Enumerates the area types registered on this grid.
+    /// </summary>
+    public IEnumerable<EntProtoId<AreaComponent>> GetMappedAreas(AreaGridComponent grid)
+        => grid.AreaEntities.Keys;
+
     public void ReplaceArea(AreaGridComponent areaGrid, Vector2i position, EntProtoId<AreaComponent> area)
     {
         areaGrid.Areas[position] = area;

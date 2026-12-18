@@ -187,8 +187,16 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         component.FailedPathCount = 0;
         component.BreachingPath = false;
         component.BreachTarget = null;
+        component.FloorStepSpeed = null;
         component.Coordinates = coordinates;
         return component;
+    }
+
+    internal SteeringStatus RegisterFloorStep(EntityUid uid, EntityCoordinates center, float speed)
+    {
+        var steering = Register(uid, center);
+        steering.FloorStepSpeed = Math.Clamp(speed, 0f, 1f);
+        return steering.Status;
     }
 
     /// <summary>
@@ -197,6 +205,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     internal void ConfigureFloorRoute(NPCSteeringComponent steering, float range, PathFlags flags,
         CollisionGroup arrivalMask = default)
     {
+        steering.FloorStepSpeed = null;
         steering.StayOnGrid = true;
         steering.Range = range;
         steering.Flags = flags;
@@ -364,6 +373,27 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         var offsetRot = -_mover.GetParentGridAngle(mover);
         _modifierQuery.TryGetComponent(uid, out var modifier);
         var moveSpeed = GetSprintSpeed(uid, modifier);
+        if (steering.FloorStepSpeed is { } speed)
+        {
+            // Context blending can cut corners into forbidden tiles. Follow this checked edge directly.
+            var target = _transform.ToMapCoordinates(steering.Coordinates);
+            var delta = target.Position - worldPos;
+            var distance = delta.Length();
+            if (target.MapId != xform.MapID || distance > 1.55f ||
+                curTime - steering.LastStuckTime > TimeSpan.FromSeconds(3))
+            {
+                steering.Status = SteeringStatus.NoPath;
+                SetDirection(uid, mover, steering, Vector2.Zero);
+                return;
+            }
+
+            var input = distance < 0.07f
+                ? Vector2.Zero
+                : offsetRot.RotateVec(delta) / distance * Math.Min(speed, distance / Math.Max(0.1f, moveSpeed * 0.12f));
+            SetDirection(uid, mover, steering, input);
+            return;
+        }
+
         var body = _physicsQuery.GetComponent(uid);
         var dangerPoints = steering.DangerPoints;
         dangerPoints.Clear();

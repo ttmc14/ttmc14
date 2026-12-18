@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 05/16/2026 05:28:12
-  entityCount: 422
+  entityCount: 423
 maps: []
 grids:
 - 1
@@ -2857,6 +2857,13 @@ entities:
       parent: 1
     - type: CEZPhysics
       sleeping: True
+- proto: MCRoombaConsole
+  entities:
+  - uid: 900
+    components:
+    - type: Transform
+      pos: 1.5,13.5
+      parent: 1
 - proto: MCOverwatchConsole
   entities:
   - uid: 354

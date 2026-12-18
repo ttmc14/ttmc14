@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Shared.Animations;
@@ -33,9 +33,10 @@ public sealed class EntityPickupAnimationSystem : EntitySystem
     /// <summary>
     ///     Animates a clone of an entity moving from one point to another before
     ///     being deleted.
-    ///     Used when the player picks up an entity.
+    ///     Optionally shrinks the copy as it approaches the destination.
     /// </summary>
-    public void AnimateEntityPickup(EntityUid uid, EntityCoordinates initial, Vector2 final, Angle initialAngle)
+    public void AnimateEntityPickup(EntityUid uid, EntityCoordinates initial, Vector2 final,
+        Angle initialAngle, bool shrink = false)
     {
         if (Deleted(uid) || !initial.IsValid(EntityManager))
             return;
@@ -63,12 +64,13 @@ public sealed class EntityPickupAnimationSystem : EntitySystem
         var animations = Comp<AnimationPlayerComponent>(animatableClone);
 
         var despawn = EnsureComp<TimedDespawnComponent>(animatableClone);
-        despawn.Lifetime = 0.25f;
+        var duration = shrink ? 0.3f : 0.125f;
+        despawn.Lifetime = duration * 2;
         _transform.SetLocalRotationNoLerp(animatableClone, initialAngle);
 
-        _animations.Play(new Entity<AnimationPlayerComponent>(animatableClone, animations), new Animation
+        var animation = new Animation
         {
-            Length = TimeSpan.FromMilliseconds(125),
+            Length = TimeSpan.FromSeconds(duration),
             AnimationTracks =
             {
                 new AnimationTrackComponentProperty
@@ -79,10 +81,28 @@ public sealed class EntityPickupAnimationSystem : EntitySystem
                     KeyFrames =
                     {
                         new KeyFrame(initial.Position, 0),
-                        new KeyFrame(final, 0.125f)
+                        new KeyFrame(final, duration)
                     }
                 },
             }
-        }, "fancy_pickup_anim");
+        };
+
+        if (shrink)
+        {
+            animation.AnimationTracks.Add(new AnimationTrackComponentProperty
+            {
+                ComponentType = typeof(SpriteComponent),
+                Property = nameof(SpriteComponent.Scale),
+                InterpolationMode = AnimationInterpolationMode.Linear,
+                KeyFrames =
+                {
+                    new KeyFrame(sprite.Scale, 0),
+                    // The sprite renderer rejects near-zero scales.
+                    new KeyFrame(Vector2.One * 0.01f, duration),
+                },
+            });
+        }
+
+        _animations.Play((animatableClone, animations), animation, "fancy_pickup_anim");
     }
 }

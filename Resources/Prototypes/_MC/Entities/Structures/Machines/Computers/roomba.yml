@@ -1,0 +1,77 @@
+- type: entity
+  parent: MCComputerIndestructible
+  id: MCRoombaConsole
+  name: vacuum control console
+  description: Assigns cleaning areas and returns items collected by the robot vacuum.
+  components:
+  - type: Sprite
+    layers:
+    - state: computer
+    - state: supply
+  - type: ActivatableUI
+    key: enum.MCRoombaUi.Key
+  - type: UserInterface
+    interfaces:
+      enum.MCRoombaUi.Key:
+        type: MCRoombaBui
+  - type: MCRoombaConsole
+
+- type: entity
+  id: MCRoomba
+  name: Roomba
+  description: A shipboard robot vacuum. Check the bridge console for missing equipment.
+  categories: [ MCContent ]
+  components:
+  - type: Sprite
+    sprite: _MC/Mobs/roomba.rsi
+    state: roomba
+    drawdepth: SmallObjects
+  - type: Clickable
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      body:
+        shape: !type:PhysShapeCircle
+          radius: 0.25
+        density: 30
+        mask:
+        - MobMask
+  - type: Pullable
+  - type: MCRoomba
+  - type: InputMover
+  - type: MobMover
+  - type: MovementIgnoreGravity
+    gravityState: false
+  - type: MovementSpeedModifier
+    baseSprintSpeed: 5
+    baseWalkSpeed: 2
+  - type: MCAITerritory
+    openBarricades: false
+  - type: MCAIAgent
+    presets:
+      patrol: MCAITerritoryPatrol
+    sensors:
+    - !type:MCAISensorRoombaItems
+      conditionKey: LooseItems
+      targetKey: FloorItem
+      minimumAge: 7
+      filter:
+        OutsideTerritory: false
+    goals:
+    - desiredState:
+        LooseItems: false
+      preconditions:
+        LooseItems: true
+        OutsideTerritory: false
+      interruptsAction: true
+      priority: 20
+    actions:
+    - !type:MCAIActionMoveToTarget
+      targetKey: FloorItem
+      arriveOnTile: true
+      preconditions:
+        LooseItems: true
+        OutsideTerritory: false
+      effects:
+        LooseItems: false

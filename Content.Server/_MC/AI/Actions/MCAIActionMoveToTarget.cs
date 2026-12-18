@@ -38,13 +38,16 @@ public sealed partial class MCAIActionMoveToTarget : MCAIAction<MCAIActionMoveTo
 
 public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAIActionMoveToTarget>
 {
-    [Dependency] private readonly NPCSteeringSystem _steering = null!;
-    [Dependency] private readonly MCAIActionSpitSystem _spit = null!;
+    [Dependency] private NPCSteeringSystem _steering = null!;
+    [Dependency] private MCAIFloorNavigationSystem _navigation = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private MCAIActionSpitSystem _spit = null!;
 
     protected override MCAIActionStatus OnActionUpdate(Entity<MCAIAgentComponent> entity,
         MCAIActionMoveToTarget action, float frameTime)
     {
-        if (!GetCoordinates(entity.Comp.Memory, action.TargetKey, out var destination))
+        if (!GetCoordinates(entity.Comp.Memory, action.TargetKey, out var destination) ||
+            !_navigation.CanTarget(entity, destination))
             return MCAIActionStatus.Failed;
 
         if (action.ArriveOnTile && Ai.IsOnWorkTile(entity, destination))
@@ -52,7 +55,7 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
 
         if (action.HoldPosition && Ai.InReach(entity, destination, action.Range))
         {
-            _steering.Unregister(entity);
+            _navigation.Stop(entity);
             return MCAIActionStatus.Running;
         }
 
@@ -61,7 +64,6 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
             _spit.TrySpit(entity, spitTarget, 7f);
         }
 
-        var steering = _steering.Register(entity, destination);
         var flags = PathFlags.Interact | (action.BreakBarricades ? PathFlags.BreakBarricades : PathFlags.None);
         if (TryComp<XenoComponent>(entity, out var xeno))
         {
@@ -72,15 +74,34 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
             }
         }
 
-        _steering.ConfigureFloorRoute(steering, action.ArriveOnTile ? 0f : action.Range, flags,
-            MCAISystem.ApproachMask);
-        if (steering.Status == SteeringStatus.NoPath &&
+        var restricted = HasComp<MCAITerritoryComponent>(entity);
+        var crossing = _transform.GetGrid(destination) is { } grid && grid != Transform(entity).GridUid;
+        if (restricted || crossing)
+        {
+            if (!action.ArriveOnTile && Ai.InReach(entity, destination, action.Range))
+                return MCAIActionStatus.Finished;
+
+            if (_navigation.Navigate(entity, destination, flags))
+                return MCAIActionStatus.Running;
+        }
+
+        // Keep the native portal and breaching fallback only for unrestricted agents.
+        var status = SteeringStatus.NoPath;
+        if (!restricted)
+        {
+            var steering = _steering.Register(entity, destination);
+            _steering.ConfigureFloorRoute(steering, action.ArriveOnTile ? 0f : action.Range, flags,
+                MCAISystem.ApproachMask);
+            status = steering.Status;
+        }
+
+        if (status == SteeringStatus.NoPath &&
             entity.Comp.Memory.ContainerTryGet<EntityUid>(action.DeferredTargetKey ?? action.TargetKey, out var target))
         {
             Ai.DeferTarget(entity, action.DeferredTargetKey ?? action.TargetKey, target);
         }
 
-        if (steering.Status == SteeringStatus.NoPath)
+        if (status == SteeringStatus.NoPath)
         {
             if (destination.EntityId == Transform(entity).GridUid)
             {
@@ -91,7 +112,7 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
             RaiseLocalEvent(entity, ref ev);
         }
 
-        return steering.Status switch
+        return status switch
         {
             SteeringStatus.InRange => MCAIActionStatus.Finished,
             SteeringStatus.NoPath => MCAIActionStatus.Failed,
@@ -102,7 +123,7 @@ public sealed partial class MCAIActionMoveToTargetSystem : MCAIActionSystem<MCAI
     protected override void OnActionShutdown(Entity<MCAIAgentComponent> ent,
         ref MCAIActionShutdownEvent<MCAIActionMoveToTarget> args)
     {
-        _steering.Unregister(ent);
+        _navigation.Stop(ent);
     }
 
     private bool GetCoordinates(MCAIMemory memory, string targetKey, out EntityCoordinates coordinates)

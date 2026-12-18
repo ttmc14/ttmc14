@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "Roomba from https://github.com/UngaCo/UngaMarines-13/blob/ac18f8d186fcce058eb11fe3022488b77080bc49/icons/obj/aibots.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "roomba",
+      "directions": 4
+    }
+  ]
+}

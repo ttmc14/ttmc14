@@ -239,7 +239,7 @@ public sealed partial class NPCSteeringSystem
         return false;
     }
 
-    private bool TryOpenPathDoor(EntityUid user, EntityUid target)
+    internal bool TryOpenPathDoor(EntityUid user, EntityUid target)
     {
         if (!TryComp<DoorComponent>(target, out var door))
             return false;

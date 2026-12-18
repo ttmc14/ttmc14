@@ -1,0 +1,10 @@
+mc-roomba-title = Vacuum control
+mc-roomba-areas = Cleaning areas
+mc-roomba-unmarked = Unmarked tiles
+mc-roomba-online = Vacuum online
+mc-roomba-offline = Awaiting replacement
+mc-roomba-items = Recovered items ({ $count })
+mc-roomba-retrieve = Retrieve
+mc-roomba-empty = No items collected yet
+mc-roomba-search = Find an item
+mc-roomba-no-results = No matching items

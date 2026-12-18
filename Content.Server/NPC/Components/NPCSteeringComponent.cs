@@ -19,6 +19,12 @@ namespace Content.Server.NPC.Components;
     Other = AccessPermissions.ReadExecute)]
 public sealed partial class NPCSteeringComponent : Component
 {
+    /// <summary>
+    /// Speed fraction for a validated adjacent tile, or null for standard context steering.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public float? FloorStepSpeed;
+
     #region Context Steering
 
     /// <summary>

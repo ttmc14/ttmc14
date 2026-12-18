@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 05/19/2026 09:16:20
-  entityCount: 367
+  entityCount: 368
 maps: []
 grids:
 - 1
@@ -2120,6 +2120,13 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 6.5,-0.5
+      parent: 1
+- proto: MCRoombaConsole
+  entities:
+  - uid: 900
+    components:
+    - type: Transform
+      pos: 0.5,11.5
       parent: 1
 - proto: MCOverwatchConsole
   entities:
