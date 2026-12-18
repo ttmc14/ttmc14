@@ -54,7 +54,7 @@
     plasmaRegenOnWeeds: 20
   - type: MCArmor
     soft:
-      melee: 55
+      melee: 80
       bullet: 35
       laser: 35
       energy: 35

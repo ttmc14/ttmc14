@@ -1,0 +1,43 @@
+- type: entity
+  parent: ActionXenoBase
+  id: MCActionXenoRoyalOverwatch
+  name: Overwatch
+  description: Watch another member of the hive. Use again or move to return to your body.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/queen.rsi
+      state: watch_xeno
+  - type: InstantAction
+    event: !type:MCXenoRoyalOverwatchActionEvent
+
+- type: entity
+  parent: ActionXenoBase
+  id: MCActionXenoRoyalCall
+  name: Call of the Burrowed (400)
+  description: Open a fifteen-second window for available burrowed larvae to spawn beside you.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/leader.rsi
+      state: larva_growth
+    useDelay: 120
+  - type: InstantAction
+    event: !type:MCXenoRoyalCallActionEvent
+
+- type: entity
+  parent: ActionXenoBase
+  id: MCActionXenoRoyalRally
+  name: Rally Hive
+  description: Broadcast your position and health to the hive.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/leader.rsi
+      state: rally_hive
+    useDelay: 60
+  - type: InstantAction
+    event: !type:MCXenoRoyalRallyActionEvent

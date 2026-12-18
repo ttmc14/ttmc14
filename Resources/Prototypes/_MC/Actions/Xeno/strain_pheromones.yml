@@ -1,0 +1,10 @@
+- type: entity
+  parent: MCActionXenoSelectReagent
+  id: MCActionXenoStrainPheromones
+  name: Emit Pheromones (35)
+  description: Select a pheromone to emit. Active pheromones consume 2.5 plasma per second.
+  components:
+  - type: Action
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/general.rsi
+      state: emit_pheromones

@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.Xeno.QueueJoin.Events.Net;
+using Content.Shared._MC.Xeno.QueueJoin.Events.Net;
 using Robust.Shared.Timing;
 
 namespace Content.Client._MC.Xeno.QueueJoin;
@@ -37,7 +37,7 @@ public sealed class MCXenoHiveQueueJoinOfferSystem : EntitySystem
 
     private void WindowOpen()
     {
-        if (_offer is null)
+        if (_offer is not { } offer)
             return;
 
         _window = new MCXenoHiveQueueJoinOfferWindow();
@@ -46,22 +46,23 @@ public sealed class MCXenoHiveQueueJoinOfferSystem : EntitySystem
 
         _window.AcceptButton.OnPressed += _ =>
         {
-            RaiseNetworkEvent(new MCXenoHiveQueueJoinOfferAcceptEvent());
+            RaiseNetworkEvent(new MCXenoHiveQueueJoinOfferAcceptEvent { OfferId = offer.Id });
             WindowClose();
         };
 
         _window.DeclineButton.OnPressed += _ =>
         {
-            RaiseNetworkEvent(new MCXenoHiveQueueJoinOfferRejectEvent());
+            RaiseNetworkEvent(new MCXenoHiveQueueJoinOfferRejectEvent { OfferId = offer.Id });
             WindowClose();
         };
 
         _window.OnClose += () =>
         {
-            if (_offer is null)
+            if (_offer?.Id != offer.Id)
                 return;
 
-            RaiseNetworkEvent(new MCXenoHiveQueueJoinOfferRejectEvent());
+            _offer = null;
+            RaiseNetworkEvent(new MCXenoHiveQueueJoinOfferRejectEvent { OfferId = offer.Id });
         };
 
         _window.OpenCentered();

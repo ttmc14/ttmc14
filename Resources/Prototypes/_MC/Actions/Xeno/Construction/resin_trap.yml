@@ -1,0 +1,13 @@
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoBuildResinTrap
+  name: Place Resin Trap (200)
+  description: Place an empty resin hole on weeds. Load it with a living facehugger, liquid acid, or gas.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/construction.rsi
+      state: place_trap
+  - type: InstantAction
+    event: !type:MCXenoResinTrapActionEvent

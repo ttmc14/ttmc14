@@ -142,6 +142,7 @@
 # Xenos
 - type: MCXenoBlessingsEntry
   id: PrimordialTierOne
+  primordialTier: 1
   name: mc-hive-primordial-tier-one-name
   description: mc-hive-primordial-tier-one-description
   icon:
@@ -153,6 +154,7 @@
 
 - type: MCXenoBlessingsEntry
   id: PrimordialTierTwo
+  primordialTier: 2
   name: mc-hive-primordial-tier-two-name
   description: mc-hive-primordial-tier-two-description
   icon:
@@ -164,6 +166,7 @@
 
 - type: MCXenoBlessingsEntry
   id: PrimordialTierThree
+  primordialTier: 3
   name: mc-hive-primordial-tier-three-name
   description: mc-hive-primordial-tier-three-description
   icon:
@@ -175,6 +178,7 @@
 
 - type: MCXenoBlessingsEntry
   id: PrimordialTierFour
+  primordialTier: 4
   name: mc-hive-primordial-tier-four-name
   description: mc-hive-primordial-tier-four-description
   icon:

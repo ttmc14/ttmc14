@@ -49,12 +49,16 @@
     # Utilities
     - MCActionXenoAcidMedium
     hudOffset: -0.1,0.1
+  - type: XenoEvolution
+    actionId: MCActionXenoEvolve
+    strains:
+    - MCXenoSpitterGlobadier
   # Statistics
   - type: MobThresholds
     thresholds:
       0: Alive
-      360: Critical
-      460: Dead
+      450: Critical
+      550: Dead
   - type: XenoPlasma
     plasma: 925
     maxPlasma: 925
@@ -96,3 +100,84 @@
     count: 6
     maxDeviation: 20
   - type: XenoAcid # TODO: Make MC component
+
+- type: entity
+  parent: MCXenoSpitter
+  id: MCXenoSpitterGlobadier
+  name: globadier
+  description: A Spitter that controls territory with biological grenades and resin mines.
+  components:
+  - type: MCXenoPrimordial
+    tier: 2
+    actions:
+    - MCActionXenoGlobadierAcidRocket
+  - type: MCXenoPrimordialShooter
+  - type: XenoHidden
+  - type: FixedIdentity
+    name: mc-job-name-xeno-spitter-globadier
+  - type: GhostRole
+    name: mc-job-name-xeno-spitter-globadier
+  - type: Sprite
+    sprite: _MC/Mobs/Xenos/spitter_globadier.rsi
+  - type: RMCActionOrder
+    id: MCXenoSpitterGlobadier
+  - type: XenoEvolution
+    strains: []
+  - type: Xeno
+    actionIds:
+    - MCActionXenoHiveStatus
+    - MCActionXenoRest
+    - MCActionXenoPsydrain
+    - MCActionXenoCorrodeNormal
+    - MCActionXenoScatterSpit
+    - MCActionXenoGlobadierSelect
+    - MCActionXenoGlobadierThrow
+    - MCActionXenoGlobadierAcidMine
+    - MCActionXenoGlobadierGasMine
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      320: Critical
+      420: Dead
+  - type: MeleeWeapon
+    damage:
+      types:
+        MCBrute: 18
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.1
+    baseSprintSpeed: 4.4
+  - type: MCXenoCorrosion
+  - type: MCXenoGlobadier
+    projectiles:
+      Acid: MCXenoProjectileGlobadierAcid
+      Fire: MCXenoProjectileGlobadierFire
+      Resin: MCXenoProjectileGlobadierResin
+      Gas: MCXenoProjectileGlobadierGas
+      Heal: MCXenoProjectileGlobadierHeal
+  - type: MCXenoReagentSelector
+    entries:
+      Acid:
+        name: mc-xeno-globadier-acid
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/boiler.rsi
+          state: acid_glob
+      Fire:
+        name: mc-xeno-globadier-fire
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/boiler.rsi
+          state: steam_rush
+      Resin:
+        name: mc-xeno-globadier-resin
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/spitter.rsi
+          state: acid_mine
+      Gas:
+        name: mc-xeno-globadier-gas
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/boiler.rsi
+          state: neuro_glob
+      Heal:
+        name: mc-xeno-globadier-heal
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/defender.rsi
+          state: regenerate_skin

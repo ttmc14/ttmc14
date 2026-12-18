@@ -1,0 +1,107 @@
+- type: entity
+  parent: MCXenoProjectile
+  id: MCXenoProjectileHighPressureSpit
+  components:
+  - type: Sprite
+    layers:
+    - state: boiler_gas
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        MCBurn: 50
+  - type: ProjectileMaxRange
+    max: 16
+  - type: MCXenoPrimordialImpact
+    steam: true
+  - type: MCProjectileStatusEffectsOnHit
+    statusEffects:
+    - effectId: MCStatusEffectShatter
+      duration: 10
+
+- type: entity
+  parent: MCXenoProjectileGlob
+  id: MCXenoProjectileAcidRocket
+  components:
+  - type: Projectile
+    damage:
+      types:
+        MCBurn: 30
+  - type: ProjectileMaxRange
+    max: 10
+  - type: MCXenoPrimordialImpact
+    rocket: true
+
+- type: entity
+  parent: BaseItem
+  id: MCXenoTransvitoxGrenade
+  name: transvitox grenade
+  description: A volatile lump of resin filled with gas.
+  components:
+  - type: Sprite
+    sprite: _MC/Objects/Xeno/projectiles.rsi
+    state: boiler_gas2
+  - type: TimedDespawn
+    lifetime: 1.5
+  - type: MCXenoPrimordialImpact
+    smoke: MCSmokeXenoPrimordialTransvitox
+
+- type: entity
+  parent: MCSmokeXenoTransvitox
+  id: MCSmokeXenoPrimordialTransvitox
+  components:
+  - type: TimedDespawn
+    lifetime: 4
+  - type: MCTimedDespawnDisappearanceVisuals
+    lifetime: 4
+
+- type: entity
+  parent: MCXenoAcidSprayPool
+  id: MCXenoDancerDashAcid
+  components:
+  - type: TimedDespawn
+    lifetime: 5
+  - type: MCXenoAcidSprayPool
+    impactDamage:
+      types:
+        MCBurn: 30
+
+- type: entity
+  parent: MCXenoDancerDashAcid
+  id: MCXenoDancerDashAcidWeak
+  components:
+  - type: MCXenoAcidSprayPool
+    impactDamage:
+      types:
+        MCBurn: 15
+    residualDamage:
+      types:
+        MCBurn: 8
+
+- type: entity
+  parent: MCXenoAcidSprayPool
+  id: MCXenoMelterMissileAcid
+  components:
+  - type: TimedDespawn
+    lifetime: 3
+  - type: MCXenoAcidSprayPool
+    impactDamage:
+      types:
+        MCBurn: 16
+    residualDamage:
+      types:
+        MCBurn: 16
+
+- type: entity
+  parent: MCXenoAcidSprayPool
+  id: MCXenoGlobadierRocketAcid
+  components:
+  - type: TimedDespawn
+    lifetime: 5
+  - type: MCXenoAcidSprayPool
+    impactDamage:
+      types:
+        MCBurn: 40
+    residualDamage:
+      types:
+        MCBurn: 40

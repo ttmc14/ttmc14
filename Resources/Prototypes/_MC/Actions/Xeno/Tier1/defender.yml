@@ -34,7 +34,7 @@
   parent: MCActionXenoStaggerable
   id: MCActionXenoTailSweep
   name: Tail Sweep (35)
-  description: Attacks all humanoids in around the user in a radius. Deals melee and stamina damage to those hit, knocking them over. Can be used while in a defensive stance, but uses double the plasma.
+  description: Strikes nearby enemies, knocking them back and down. Costs twice as much plasma with the crest lowered.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -43,7 +43,7 @@
       state: tail_sweep
     useDelay: 12
   - type: InstantAction
-    event: !type:XenoTailSweepActionEvent
+    event: !type:MCXenoTailSweepActionEvent
   - type: ActionBlockIfResting
 
 - type: entity
@@ -90,3 +90,41 @@
     event: !type:MCXenoRegenerateSkinActionEvent
   - type: XenoActionPlasma
     cost: 160
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoSteelHeadbutt
+  name: Headbutt (35)
+  description: Ram a nearby humanoid. Lowering your crest reduces the range and damage but increases the knockback.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/defender.rsi
+      state: forward_charge
+    useDelay: 5
+  - type: TargetAction
+    range: 2
+  - type: EntityTargetAction
+    event: !type:MCXenoSteelHeadbuttActionEvent
+  - type: XenoActionPlasma
+    cost: 35
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoSoak
+  name: Soak (35)
+  description: Take 140 damage within six seconds to heal 80 damage and recover 25 sunder.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/defender.rsi
+      state: regenerate_skin
+    useDelay: 17
+  - type: InstantAction
+    event: !type:MCXenoSoakActionEvent
+  - type: XenoActionPlasma
+    cost: 35
+  - type: ActionBlockIfResting

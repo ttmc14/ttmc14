@@ -1,8 +1,9 @@
-﻿- type: entity
+- type: entity
   parent:
   # MC
   - MCXenoBase
   - MCXenoComponentPickup
+  - MCXenoComponentPlantingWeeds
   - MCXenoComponentBlessings
   - MCXenoComponentTier4
   # RMC
@@ -10,10 +11,10 @@
   - RMCXenoSpeechSounds
   - RMCXenoCommendationReceiver
   - RMCXenoMobCollision
-  id: MCXenoKing
-  name: king
-  description: A primordial creature, evolved to smash the hardiest of defences and hunt the hardiest of prey.
+  id: MCXenoKingBase
+  abstract: true
   components:
+  - type: MCXenoCorrosion
   # Name
   - type: FixedIdentity
     name: mc-job-name-xeno-king
@@ -21,7 +22,7 @@
     name: mc-job-name-xeno-king
   # Visuals
   - type: Sprite
-    sprite: _MC/Mobs/Xenos/king.rsi
+    sprite: _MC/Mobs/Xenos/king_conqueror.rsi
     offset: 0, 0.2
   - type: TacticalMapIcon
     icon:
@@ -31,38 +32,31 @@
   - type: MCXenoSkin
     skins: {}
   #      rouny: _MC/Mobs/Xenos/king_rouny.rsi
-  # Actions
   - type: Xeno
     tier: 4
     role: MCXenoKing
-    actionIds:
-    # Base
-    - MCActionXenoHiveStatus
-    - MCActionXenoRest
-    - MCActionXenoPsydrain
-    # Weeds
-    - MCActionXenoPheromones
-    hudOffset: -0.1, 0.1
+  - type: XenoEvolution
+    actionId: MCActionXenoEvolve
   # Statistics
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      700: Critical
+      800: Dead
   - type: XenoPlasma
     plasma: 1200
     maxPlasma: 1200
     plasmaRegenOnWeeds: 70
   - type: MCArmor
     soft:
-      melee: 45
-      bullet: 45
-      laser: 45
-      energy: 45
-      bomb: 20
-      bio: 25
-      fire: 45
-      acid: 20
+      melee: 65
+      bullet: 70
+      laser: 70
+      energy: 65
+      bomb: 100
+      bio: 60
+      fire: 100
+      acid: 60
   - type: MeleeWeapon
     damage:
       types:
@@ -75,9 +69,162 @@
     id: MCXenoKing
     max: 1
   # Abilities
-  - type: XenoPheromones
-    pheromonesMultiplier: 6
-    pheroSuffix: queen
+  - type: MCXenoReagentSelector
+    entries:
+      Off:
+        name: mc-xeno-pheromones-off
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Recovery:
+        name: mc-xeno-pheromones-recovery
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Warding:
+        name: mc-xeno-pheromones-warding
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Frenzy:
+        name: mc-xeno-pheromones-frenzy
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+  - type: MCXenoPheromonesEmission
+    multiplier: 6
   # Passive
   - type: MCXenoSunder
     multiplier: 0.7
+
+- type: entity
+  parent: MCXenoKingBase
+  id: MCXenoKing
+  name: king
+  description: A primordial creature, evolved to smash the hardiest of defences and hunt the hardiest of prey.
+  components:
+  - type: Sprite
+    sprite: _MC/Mobs/Xenos/king.rsi
+  - type: MCXenoKing
+  - type: MCXenoRoyalCommand
+  - type: MCXenoPrimordial
+    tier: 4
+    actions:
+    - MCActionXenoKingZeroForm
+  # Actions
+  - type: Xeno
+    tier: 4
+    role: MCXenoKing
+    actionIds:
+    # Base
+    - MCActionXenoHiveStatus
+    - MCActionXenoRest
+    - MCActionXenoPsydrain
+    # Hive
+    - MCActionXenoBlessings
+    - MCActionXenoRoyalOverwatch
+    - MCActionXenoRoyalCall
+    - MCActionXenoRoyalRally
+    - MCActionXenoSelectWeeds
+    - MCActionXenoPlantWeeds
+    - MCActionXenoStrainPheromones
+    # Abilities
+    - MCActionXenoCorrodeStrong
+    - MCActionXenoKingNightfall
+    - MCActionXenoKingPetrify
+    - MCActionXenoKingOffGuard
+    - MCActionXenoKingRoar
+    - MCActionXenoKingSummon
+    hudOffset: -0.1, 0.1
+  - type: XenoEvolution
+    strains:
+    - MCXenoKingConqueror
+
+- type: entity
+  parent: MCXenoKingBase
+  id: MCXenoKingConqueror
+  name: conqueror
+  description: A King strain that uses charged melee attacks and protects itself with a rechargeable block.
+  components:
+  - type: MCXenoPrimordial
+    tier: 4
+    actions:
+    - MCActionXenoConquerorObliteration
+  - type: MCXenoObliteration
+  - type: XenoHidden
+  - type: FixedIdentity
+    name: mc-job-name-xeno-king-conqueror
+  - type: GhostRole
+    name: mc-job-name-xeno-king-conqueror
+  - type: RMCActionOrder
+    id: MCXenoKingConqueror
+  - type: XenoEvolution
+    strains: []
+  - type: Xeno
+    actionIds:
+    - MCActionXenoHiveStatus
+    - MCActionXenoRest
+    - MCActionXenoPsydrain
+    - MCActionXenoStrainPheromones
+    - MCActionXenoCorrodeStrong
+    - MCActionXenoConquerorDash
+    - MCActionXenoConquerorWill
+    - MCActionXenoConquerorEndurance
+    - MCActionXenoConquerorDomination
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      800: Critical
+      900: Dead
+  - type: XenoPlasma
+    plasma: 600
+    maxPlasma: 600
+    plasmaRegenOnWeeds: 60
+  - type: MCArmor
+    soft:
+      melee: 40
+      bullet: 40
+      laser: 40
+      energy: 40
+      bomb: 60
+      bio: 60
+      fire: 60
+      acid: 60
+  - type: MeleeWeapon
+    altDisarm: false
+    altHeavy: true
+    damage:
+      types:
+        MCBrute: 25
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.05
+    baseSprintSpeed: 4.05
+  - type: MCXenoSunder
+    multiplier: 1
+  - type: XenoPheromones
+    pheromonesMultiplier: 3
+  - type: MCXenoCorrosion
+  - type: MCXenoReagentSelector
+    entries:
+      Off:
+        name: mc-xeno-pheromones-off
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Recovery:
+        name: mc-xeno-pheromones-recovery
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Warding:
+        name: mc-xeno-pheromones-warding
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Frenzy:
+        name: mc-xeno-pheromones-frenzy
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+  - type: MCXenoPheromonesEmission
+  - type: MCXenoConqueror

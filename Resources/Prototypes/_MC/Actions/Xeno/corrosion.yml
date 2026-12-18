@@ -1,0 +1,62 @@
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoCorrodeNormal
+  name: Corrosive Acid (100)
+  description: Coat an eligible object in acid that damages it over time.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/general.rsi
+      state: corrosive_acid
+  - type: TargetAction
+  - type: EntityTargetAction
+    event: !type:MCXenoCorrodeActionEvent
+      strength: Normal
+      duration: 50
+      damagePerSecond: 8
+  - type: XenoActionPlasma
+    cost: 100
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoCorrodeStrong
+  name: Strong Corrosive Acid (125)
+  description: Coat an eligible object in acid that damages it over time.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/general.rsi
+      state: corrosive_acid
+  - type: TargetAction
+  - type: EntityTargetAction
+    event: !type:MCXenoCorrodeActionEvent
+      strength: Strong
+      duration: 20
+      damagePerSecond: 20
+  - type: XenoActionPlasma
+    cost: 125
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoCorrodeWeak
+  name: Weak Corrosive Acid (75)
+  description: Coat an eligible object in weak acid.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/general.rsi
+      state: corrosive_acid
+  - type: TargetAction
+  - type: EntityTargetAction
+    event: !type:MCXenoCorrodeActionEvent
+      strength: Weak
+      duration: 80
+      damagePerSecond: 5
+  - type: XenoActionPlasma
+    cost: 75
+  - type: ActionBlockIfResting

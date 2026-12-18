@@ -58,8 +58,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      325: Critical
-      425: Dead
+      375: Critical
+      475: Dead
   - type: XenoPlasma
     plasma: 1700
     maxPlasma: 1700

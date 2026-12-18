@@ -21,7 +21,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      35: Dead
+      50: Dead
   - type: Xeno
     tier: -1
     role: CMXenoParasite
@@ -52,6 +52,7 @@
   - type: XenoLeap
     knockdownTime: 1
   - type: XenoParasite
+  - type: MCXenoResinTrapPassenger
   - type: InfectOnPullAttempt
   - type: Item
     size: Invalid

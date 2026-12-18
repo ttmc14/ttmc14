@@ -166,6 +166,12 @@ namespace Content.Shared.Damage
                 var data = new DamageVisualizerGroupData(component.DamagePerGroup.Keys.ToList());
                 _appearance.SetData(uid, DamageVisualizerKeys.DamageUpdateGroups, data, appearance);
             }
+            if (origin is { } source && source != uid && damageDelta is not null && damageDelta.GetTotal() > 0)
+            {
+                var inflicted = new DamageInflictedEvent(uid, damageDelta, tool);
+                RaiseLocalEvent(source, ref inflicted);
+            }
+
             RaiseLocalEvent(uid, new DamageChangedEvent(component, damageDelta, interruptsDoAfters, origin, tool));
         }
 

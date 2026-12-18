@@ -1,0 +1,45 @@
+- type: entity
+  parent: MCXenoProjectileGlob
+  id: MCXenoProjectileGlobadier
+  abstract: true
+  components:
+  - type: Projectile
+    damage: {}
+  - type: ProjectileMaxRange
+    max: 7
+
+- type: entity
+  parent: MCXenoProjectileGlobadier
+  id: MCXenoProjectileGlobadierAcid
+  components:
+  - type: MCXenoSpawnAcidSprayOnTerminating
+    spawn: MCSmokeXenoAcid
+
+- type: entity
+  parent: MCXenoProjectileFireball
+  id: MCXenoProjectileGlobadierFire
+  components:
+  - type: Projectile
+    damage: {}
+  - type: ProjectileMaxRange
+    max: 7
+
+- type: entity
+  parent: MCXenoProjectileGlobadier
+  id: MCXenoProjectileGlobadierResin
+  components:
+  - type: MCXenoSpawnConstructionOnTerminating
+    spawn: MCXenoStickyResin
+
+- type: entity
+  parent: MCXenoProjectileGlobadier
+  id: MCXenoProjectileGlobadierGas
+  components:
+  - type: MCXenoSpawnAcidSprayOnTerminating
+    spawn: MCSmokeXenoNeurotoxin
+
+- type: entity
+  parent: MCXenoProjectileGlobadier
+  id: MCXenoProjectileGlobadierHeal
+  components:
+  - type: MCXenoGlobadierHeal

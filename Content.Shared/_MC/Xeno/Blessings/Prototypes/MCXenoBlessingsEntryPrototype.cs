@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.Xeno.Hive.Prototypes;
+using Content.Shared._MC.Xeno.Hive.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -30,6 +30,9 @@ public sealed partial class MCXenoBlessingsEntryPrototype : IPrototype
 
     [DataField]
     public EntProtoId? Entity;
+
+    [DataField]
+    public int? PrimordialTier;
 
     [DataField]
     public TimeSpan Time;

@@ -1,0 +1,67 @@
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoConquerorDash
+  name: Dash
+  description: Enable double-tap movement to dash two tiles for 15 plasma.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/wraith.rsi
+      state: rewind
+    useDelay: 0.2
+  - type: InstantAction
+    event: !type:MCXenoConquerorDashActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoConquerorWill
+  name: Conqueror's Will
+  description: Enable charged punches. Three hits in succession trigger a finisher based on the last two attacks.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/warrior.rsi
+      state: punch
+    useDelay: 0.2
+  - type: InstantAction
+    event: !type:MCXenoConquerorWillActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoConquerorEndurance
+  name: Endurance
+  description: Raise your guard to halve brute and burn damage. Exhausting the reserve breaks your guard until it recovers on weeds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/defender.rsi
+      state: fortify
+    useDelay: 0.2
+  - type: InstantAction
+    event: !type:MCXenoConquerorEnduranceActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoConquerorDomination
+  name: Domination (120)
+  description: Prepare a short teleport that damages and knocks back enemies at the destination.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/king.rsi
+      state: conqueror_domination
+    useDelay: 20
+  - type: TargetAction
+    range: 5
+  - type: WorldTargetAction
+    event: !type:MCXenoConquerorDominationActionEvent
+  - type: XenoActionPlasma
+    cost: 120
+  - type: ActionBlockIfResting

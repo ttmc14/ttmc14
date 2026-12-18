@@ -1,0 +1,71 @@
+- type: entity
+  parent: MCActionXenoSelectReagent
+  id: MCActionXenoGlobadierSelect
+  name: Select biological grenade
+  description: Choose the payload for the next biological grenade.
+  components:
+  - type: Action
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/spitter.rsi
+      state: glob_grenade
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoGlobadierThrow
+  name: Toss Grenade (150)
+  description: Throw the selected biological grenade. Stores six charges and regenerates one every 15 seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/spitter.rsi
+      state: glob_grenade
+    useDelay: 2
+  - type: TargetAction
+    range: 7
+    repeat: true
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:MCXenoGlobadierThrowActionEvent
+  - type: XenoActionPlasma
+    cost: 150
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoGlobadierAcidMine
+  name: Acid Mine (150)
+  description: Place a mine on weeds that releases acid when stepped on.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/spitter.rsi
+      state: acid_mine
+    useDelay: 5
+  - type: InstantAction
+    event: !type:MCXenoGlobadierPlaceMineActionEvent
+      mine: MCXenoGlobadierAcidMine
+  - type: XenoActionPlasma
+    cost: 150
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoGlobadierGasMine
+  name: Gas Mine (200)
+  description: Place a mine on weeds that releases neurotoxin gas when stepped on.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/spitter.rsi
+      state: acid_mine
+    useDelay: 5
+  - type: InstantAction
+    event: !type:MCXenoGlobadierPlaceMineActionEvent
+      mine: MCXenoGlobadierGasMine
+      gas: true
+  - type: XenoActionPlasma
+    cost: 200
+  - type: ActionBlockIfResting

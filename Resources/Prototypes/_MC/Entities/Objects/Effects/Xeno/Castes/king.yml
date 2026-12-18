@@ -1,0 +1,12 @@
+- type: entity
+  id: MCXenoKingBeamSegment
+  name: psychic beam
+  categories: [ HideSpawnMenu, MCContent ]
+  components:
+  - type: Sprite
+    sprite: _MC/Objects/Xeno/projectiles.rsi
+    state: xeno_acid_strong
+    color: "#bdfcff"
+    shader: unshaded
+  - type: TimedDespawn
+    lifetime: 0.28

@@ -30,10 +30,10 @@
     - AcidTurret
     - StickyResinTurret
     # - Gargoyle
-    # - PrimordialTierOne
-    # - PrimordialTierTwo
-    # - PrimordialTierThree
-    # - PrimordialTierFour
+    - PrimordialTierOne
+    - PrimordialTierTwo
+    - PrimordialTierThree
+    - PrimordialTierFour
     # Supports
     - PheromoneTower1
     - PheromoneTower2

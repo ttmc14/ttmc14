@@ -74,7 +74,7 @@
       bullet: 45
       laser: 45
       energy: 45
-      bomb: 0
+      bomb: 15
       bio: 35
       fire: 45
       acid: 35

@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent:
   # MC
   - MCXenoBase
@@ -95,6 +95,11 @@
   name: retrograde sentinel
   description: A weak ranged combat alien. This one seems to have a different kind of spit.
   components:
+  - type: MCXenoPrimordial
+    tier: 1
+    actions:
+    - MCActionXenoRetrogradeToxicGrenade
+  - type: MCXenoPrimordialShooter
   - type: XenoHidden
   # Name
   - type: FixedIdentity
@@ -124,9 +129,12 @@
     - MCActionXenoToggleSpitToxin
     - MCActionXenoNeurotoxinSting
     # Utilities
-    - MCActionXenoAcidWeak
+    - MCActionXenoCorrodeWeak
+    - MCActionXenoBuildResinTrap
   # Abilities
+  - type: MCXenoCorrosion
+  - type: MCXenoResinTrapBuilder
   - type: MCXenoNeurotoxinSting
     reagents:
-    - ReagentId: MCNeurotoxin
+    - ReagentId: MCTransvitox
       Quantity: 5

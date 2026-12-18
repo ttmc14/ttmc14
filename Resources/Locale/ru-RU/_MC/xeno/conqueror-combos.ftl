@@ -1,0 +1,9 @@
+mc-conqueror-hud-title = Серия
+mc-conqueror-hud-light = ЛКМ
+mc-conqueror-hud-heavy = ПКМ
+mc-conqueror-hud-seconds = { $seconds } с
+mc-conqueror-hud-completed = Завершено
+mc-conqueror-jab = Джеб!
+mc-conqueror-punch = Удар!
+mc-conqueror-uppercut = Апперкот!
+mc-conqueror-kick = Удар ногой!

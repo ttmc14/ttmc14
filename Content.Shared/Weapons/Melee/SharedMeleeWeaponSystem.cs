@@ -482,6 +482,20 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             return false;
         }
 
+        if (attack is LightAttackEvent or HeavyAttackEvent)
+        {
+            var ready = new MeleeAttackReadyEvent(user, target, GetCoordinates(attack.Coordinates),
+                attack is HeavyAttackEvent);
+            RaiseLocalEvent(weaponUid, ref ready);
+
+            if (attack is HeavyAttackEvent heavy && ready.AdditionalTarget is { } additional)
+            {
+                var netAdditional = GetNetEntity(additional);
+                if (!heavy.Entities.Contains(netAdditional))
+                    heavy.Entities.Insert(0, netAdditional);
+            }
+        }
+
         // Attack confirmed
         for (var i = 0; i < swings; i++)
         {

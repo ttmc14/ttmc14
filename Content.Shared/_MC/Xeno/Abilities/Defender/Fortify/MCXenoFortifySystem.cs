@@ -4,7 +4,6 @@ using Content.Shared._MC.Xeno.Abilities.Defender.Crest;
 using Content.Shared._MC.Xeno.Visuals;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Rest;
-using Content.Shared._RMC14.Xenonids.Sweep;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs;
@@ -41,7 +40,6 @@ public sealed class MCXenoFortifySystem : MCXenoAbilitySystem
         SubscribeLocalEvent<MCXenoFortifyComponent, UpdateCanMoveEvent>(OnXenoFortifyCancel);
 
         SubscribeLocalEvent<MCXenoFortifyComponent, XenoRestAttemptEvent>(OnRestAttempt);
-        SubscribeLocalEvent<MCXenoFortifyComponent, XenoTailSweepAttemptEvent>(OnTailSweepAttempt);
         SubscribeLocalEvent<MCXenoFortifyComponent, MCXenoToggleCrestAttemptEvent>(OnToggleCrestAttempt);
 
         SubscribeLocalEvent<MCXenoFortifyComponent, MobStateChangedEvent>(OnMobStateChanged);
@@ -98,15 +96,6 @@ public sealed class MCXenoFortifySystem : MCXenoAbilitySystem
             return;
 
         _popup.PopupClient(Loc.GetString("cm-xeno-fortify-cant-rest"), entity, entity);
-        args.Cancelled = true;
-    }
-
-    private void OnTailSweepAttempt(Entity<MCXenoFortifyComponent> entity, ref XenoTailSweepAttemptEvent args)
-    {
-        if (!entity.Comp.Fortified)
-            return;
-
-        _popup.PopupClient(Loc.GetString("cm-xeno-fortify-cant-tail-sweep"), entity, entity);
         args.Cancelled = true;
     }
 

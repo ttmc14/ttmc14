@@ -1,5 +1,6 @@
-﻿using Content.Shared._MC.Xeno.Plasma.Components;
+using Content.Shared._MC.Xeno.Plasma.Components;
 using Content.Shared._RMC14.Xenonids.Plasma;
+using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.FixedPoint;
 
 namespace Content.Shared._MC.Xeno.Plasma.Systems;
@@ -51,6 +52,51 @@ public sealed class MCXenoPlasmaSystem : EntitySystem
     }
 
     #region Regen
+
+    /// <summary>
+    /// Checks whether another xenomorph can replenish this reserve.
+    /// </summary>
+    public bool CanReceivePlasma(EntityUid uid)
+    {
+        return _query.HasComp(uid) && (!_mcQuery.TryComp(uid, out var target) || target.CanBeGivenPlasma);
+    }
+
+    /// <summary>
+    /// Adds a bonus to passive recovery on friendly weeds, respecting the normal regeneration cap.
+    /// </summary>
+    public void RegenWeedBonus(EntityUid uid, float multiplier)
+    {
+        if (!_query.TryComp(uid, out var plasma) ||
+            !TryComp<AffectableByWeedsComponent>(uid, out var weeds) || !weeds.OnFriendlyWeeds)
+        {
+            return;
+        }
+
+        var current = plasma.Plasma;
+        var weedRegen = plasma.PlasmaRegenOnWeeds;
+        var room = GetWeedRegenLimit(uid) - current.Float();
+        if (room > 0)
+            RegenPlasma(uid, MathF.Min(room, weedRegen.Float() * multiplier));
+    }
+
+    /// <summary>
+    /// Sets the maximum plasma that passive regeneration can reach. A limit of -1 removes the cap.
+    /// </summary>
+    /// <returns>The previous cap, or null if the entity does not have a plasma reserve.</returns>
+    public int? SetPassiveRegenLimit(EntityUid uid, int limit)
+    {
+        if (!_query.TryComp(uid, out var component))
+            return null;
+
+        var previous = component.PlasmaRegenLimit;
+        if (previous != limit)
+        {
+            component.PlasmaRegenLimit = limit;
+            Dirty(uid, component);
+        }
+
+        return previous;
+    }
 
     public void RegenPlasma(EntityUid uid, float amount)
     {

@@ -57,12 +57,17 @@
     # Utilities
     - MCActionXenoAcidStrong
     hudOffset: -0.15,0.25
+  - type: XenoEvolution
+    actionId: MCActionXenoEvolve
+    strains:
+    - MCXenoPraetorianDancer
+    - MCXenoPraetorianOppressor
   # Statistics
   - type: MobThresholds
     thresholds:
       0: Alive
-      420: Critical
-      520: Dead
+      570: Critical
+      670: Dead
   - type: XenoPlasma
     plasma: 1000
     maxPlasma: 1000
@@ -109,3 +114,151 @@
     hitSelfParalyzeTime: 0
     hitKnockdownTime: 0
     stopOnHit: false
+
+- type: entity
+  parent: MCXenoPraetorian
+  id: MCXenoPraetorianDancer
+  name: dancer praetorian
+  description: A swift Praetorian that uses its tail to control enemies in close combat.
+  components:
+  - type: MCXenoPrimordial
+    tier: 3
+    actions:
+    - MCActionXenoDancerAcidDash
+    - MCActionXenoDancerBatonPass
+  - type: MCXenoPrimordialDash
+  - type: XenoHidden
+  - type: FixedIdentity
+    name: mc-job-name-xeno-praetorian-dancer
+  - type: GhostRole
+    name: mc-job-name-xeno-praetorian-dancer
+  - type: Sprite
+    sprite: _MC/Mobs/Xenos/Praetorian/dancer.rsi
+  - type: RMCActionOrder
+    id: MCXenoPraetorianDancer
+  - type: MCXenoSkin
+    skins: {}
+  - type: XenoEvolution
+    strains: []
+  - type: Xeno
+    actionIds:
+    - MCActionXenoHiveStatus
+    - MCActionXenoRest
+    - MCActionXenoPsydrain
+    - MCActionXenoDevolve
+    - MCActionXenoPlaceAcidWell
+    - MCActionXenoCorrodeStrong
+    - MCActionXenoBuildResinTrap
+    - MCActionXenoDancerDodge
+    - MCActionXenoDancerTailHook
+    - MCActionXenoDancerTailTrip
+    - MCActionXenoDancerImpale
+  - type: MCArmor
+    soft:
+      melee: 40
+      bullet: 45
+      laser: 45
+      energy: 45
+      bomb: 10
+      bio: 40
+      fire: 15
+      acid: 40
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.05
+    baseSprintSpeed: 4.25
+  - type: MCXenoCorrosion
+  - type: MCXenoResinTrapBuilder
+  - type: MCXenoDancer
+
+- type: entity
+  parent: MCXenoPraetorian
+  id: MCXenoPraetorianOppressor
+  name: oppressor praetorian
+  description: An armored Praetorian that pulls enemies out of position and drives them back with its tail.
+  components:
+  - type: MCXenoPrimordial
+    tier: 3
+    actions:
+    - MCActionXenoOppressorItemThrow
+  - type: MCXenoOppressorThrow
+  - type: XenoHidden
+  - type: FixedIdentity
+    name: mc-job-name-xeno-praetorian-oppressor
+  - type: GhostRole
+    name: mc-job-name-xeno-praetorian-oppressor
+  - type: Sprite
+    sprite: _MC/Mobs/Xenos/Praetorian/oppressor.rsi
+  - type: RMCActionOrder
+    id: MCXenoPraetorianOppressor
+  - type: MCXenoSkin
+    skins: {}
+  - type: XenoEvolution
+    strains: []
+  - type: Xeno
+    actionIds:
+    - MCActionXenoHiveStatus
+    - MCActionXenoRest
+    - MCActionXenoPsydrain
+    - MCActionXenoDevolve
+    - MCActionXenoPlaceAcidWell
+    - MCActionXenoCorrodeStrong
+    - MCActionXenoStrainPheromones
+    - MCActionXenoOppressorAbduct
+    - MCActionXenoOppressorDislocate
+    - MCActionXenoOppressorAdvance
+    - MCActionXenoOppressorTailLash
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      420: Critical
+      520: Dead
+  - type: MCArmor
+    soft:
+      melee: 55
+      bullet: 60
+      laser: 60
+      energy: 60
+      bomb: 20
+      bio: 50
+      fire: 60
+      acid: 50
+  - type: MCXenoCorrosion
+  - type: MCXenoReagentSelector
+    entries:
+      Off:
+        name: mc-xeno-pheromones-off
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Recovery:
+        name: mc-xeno-pheromones-recovery
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Warding:
+        name: mc-xeno-pheromones-warding
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Frenzy:
+        name: mc-xeno-pheromones-frenzy
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+  - type: MCXenoPheromonesEmission
+    multiplier: 4.5
+  - type: MCXenoOppressor
+    dislocateDamage:
+      types:
+        MCBrute: 30
+  - type: MCXenoPounce
+    delay: 0.8
+    maxDistance: 5
+    strength: 45
+    hitSelfParalyzeTime: 0
+    hitKnockdownTime: 0.5
+    stopOnHit: true
+  - type: MCXenoPounceKnockback
+    entry:
+      distance: 5
+      speed: 10

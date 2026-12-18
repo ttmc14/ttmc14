@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent:
   # MC
   - MCXenoBase
@@ -87,7 +87,7 @@
   # Abilities
   - type: MCXenoCrest
   - type: MCXenoFortify
-  - type: XenoTailSweep # TODO: Make MC component
+  - type: MCXenoTailSweep
     damage:
       types:
         MCBrute: 30
@@ -151,9 +151,9 @@
     # Main
     - MCActionXenoCrestDefense
     - MCActionXenoFortify
-    - ActionXenoHeadbutt # - TODO: Make MC component
+    - MCActionXenoSteelHeadbutt
     # Utilities
-    - ActionXenoSoak # - TODO: Make MC component
+    - MCActionXenoSoak
   # Statistics
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.3528
@@ -161,11 +161,15 @@
   # Abilities
   - type: MCXenoFortify
     canMoveFortified: true
-  - type: XenoHeadbutt # - TODO: Make MC component
+    armorFlat: 40
+  - type: MCXenoSteelHeadbutt
     damage:
       types:
-        MCBrute: 37.5
-  - type: XenoSoak # - TODO: Make MC component / IDK how this is work, but it work
+        MCBrute: 30
+    crestDamage:
+      types:
+        MCBrute: 20
+  - type: MCXenoSoak
 
 # Components (Separated for ease of editing/reading)
 - type: entity

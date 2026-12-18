@@ -1,0 +1,101 @@
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoKingNightfall
+  name: Nightfall (100)
+  description: Temporarily shuts down electrical lights around the King.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/king.rsi
+      state: nightfall
+    useDelay: 45
+  - type: InstantAction
+    event: !type:MCXenoKingActionEvent
+      cast: Nightfall
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoKingPetrify
+  name: Petrify (100)
+  description: After a short windup, immobilizes visible humans and makes them immune to damage for six seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/king.rsi
+      state: petrify
+  - type: InstantAction
+    event: !type:MCXenoKingActionEvent
+      cast: Petrify
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoKingOffGuard
+  name: Off-Guard (100)
+  description: Disorients a human and increases their weapon spread.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/king.rsi
+      state: off_guard
+    useDelay: 20
+  - type: TargetAction
+    range: 8
+    repeat: true
+  - type: EntityTargetAction
+    event: !type:MCXenoKingOffGuardActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoKingRoar
+  name: Shattering Roar (225)
+  description: Charges a conical wave that knocks down and weakens enemies in front of the King.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/king.rsi
+      state: shattering_roar
+  - type: TargetAction
+    range: 10
+    repeat: true
+  - type: WorldTargetAction
+    event: !type:MCXenoKingRoarActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoKingSummon
+  name: Psychic Summon (900+)
+  description: Channels for ten seconds, then spends all plasma to summon living hive members on the same map.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/king.rsi
+      state: petrify
+  - type: InstantAction
+    event: !type:MCXenoKingActionEvent
+      cast: PsychicSummon
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoKingZeroForm
+  name: Zero-Form Beam (25 per pulse)
+  description: After charging, fires a piercing beam until the King moves, turns, or runs out of plasma.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/king.rsi
+      state: zero_form_beam
+  - type: InstantAction
+    event: !type:MCXenoKingActionEvent
+      cast: ZeroForm
+  - type: ActionBlockIfResting

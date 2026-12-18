@@ -1,0 +1,9 @@
+mc-conqueror-hud-title = Combo
+mc-conqueror-hud-light = LMB
+mc-conqueror-hud-heavy = RMB
+mc-conqueror-hud-seconds = { $seconds } s
+mc-conqueror-hud-completed = Complete
+mc-conqueror-jab = Jab!
+mc-conqueror-punch = Punch!
+mc-conqueror-uppercut = Uppercut!
+mc-conqueror-kick = Kick!

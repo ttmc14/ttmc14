@@ -1,3 +1,4 @@
+using Content.Shared._MC.Xeno.Plasma.Systems;
 using Content.Shared.Alert;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
@@ -14,6 +15,7 @@ public sealed partial class XenoPlasmaComponent : Component
     public FixedPoint2 Plasma;
 
     [DataField, AutoNetworkedField]
+    [Access(typeof(XenoPlasmaSystem), typeof(MCXenoPlasmaSystem))]
     public int PlasmaRegenLimit = -1;
 
     [DataField(required: true), AutoNetworkedField]

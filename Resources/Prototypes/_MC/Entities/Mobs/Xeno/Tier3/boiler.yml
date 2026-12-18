@@ -59,6 +59,7 @@
     actionId: MCActionXenoEvolve
     strains:
     - MCXenoBoilerSmoker
+    - MCXenoBoilerSizzler
   # Statistics
   - type: MobThresholds
     thresholds:
@@ -213,3 +214,41 @@
       Sanguinal:
         globId: MCXenoProjectileGlobSanguinal
         shroudGlobId: MCSmokeXenoSanguinalBoiler
+
+- type: entity
+  parent: [MCXenoBoiler, MCXenoComponentSpiting]
+  id: MCXenoBoilerSizzler
+  name: sizzler
+  description: A Boiler that vents steam and spits bursts of acid.
+  components:
+  - type: MCXenoPrimordial
+    tier: 3
+    actions:
+    - MCActionXenoSizzlerHighPressureSpit
+  - type: MCXenoPrimordialShooter
+  - type: XenoHidden
+  - type: FixedIdentity
+    name: mc-job-name-xeno-boiler-sizzler
+  - type: GhostRole
+    name: mc-job-name-xeno-boiler-sizzler
+  - type: Sprite
+    sprite: _MC/Mobs/Xenos/boiler_sizzler.rsi
+  - type: RMCActionOrder
+    id: MCXenoBoilerSizzler
+  - type: MCXenoSkin
+    skins: {}
+  - type: XenoEvolution
+    strains: []
+  - type: Xeno
+    actionIds:
+    - MCActionXenoHiveStatus
+    - MCActionXenoRest
+    - MCActionXenoPsydrain
+    - MCActionXenoPlaceAcidWell
+    - MCActionXenoCorrodeStrong
+    - MCActionXenoSprayAcidBoiler
+    - MCActionXenoSizzlerSpit
+    - MCActionXenoSizzlerSmokescreen
+    - MCActionXenoSizzlerSteamRush
+  - type: MCXenoCorrosion
+  - type: MCXenoSizzler

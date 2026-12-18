@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.Xeno.QueueJoin.Events.Net;
+using Content.Shared._MC.Xeno.QueueJoin.Events.Net;
 using Content.Shared.Ghost;
 
 namespace Content.Shared._MC.Xeno.QueueJoin;
@@ -9,9 +9,22 @@ public sealed partial class MCXenoHiveQueueJoinSystem
     {
         var userId = args.SenderSession.UserId;
 
-        if (!Offers.Remove(userId, out var offer))
+        if (!Offers.TryGetValue(userId, out var offer) || offer.Id != message.OfferId)
             return;
 
+        if (_timing.CurTime >= offer.Expires)
+        {
+            ExpireOffer(userId, removeFromQueue: !offer.KeepQueuePositionOnTimeout);
+            return;
+        }
+
+        if (!_hiveJoin.TryGetLarvaSpawnWindow(offer.HiveEntity.Owner, out _))
+        {
+            ExpireOffer(userId, removeFromQueue: false);
+            return;
+        }
+
+        Offers.Remove(userId);
         if (offer.TargetUid is { } targetUid)
             Reserved.Remove(targetUid);
         else
@@ -33,6 +46,13 @@ public sealed partial class MCXenoHiveQueueJoinSystem
         TryOffer(offer.HiveEntity);
     }
 
-    private void OnOfferReject(MCXenoHiveQueueJoinOfferRejectEvent message, EntitySessionEventArgs args) =>
-        ExpireOffer(args.SenderSession.UserId, true);
+    private void OnOfferReject(MCXenoHiveQueueJoinOfferRejectEvent message, EntitySessionEventArgs args)
+    {
+        var userId = args.SenderSession.UserId;
+        if (!Offers.TryGetValue(userId, out var offer) || offer.Id != message.OfferId)
+            return;
+
+        var expired = _timing.CurTime >= offer.Expires;
+        ExpireOffer(userId, removeFromQueue: !expired || !offer.KeepQueuePositionOnTimeout);
+    }
 }

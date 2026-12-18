@@ -1,0 +1,54 @@
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoSizzlerSpit
+  name: Airburst Spit
+  description: Toggle the Sizzler's fast acid spit. The glob bursts into smoke on impact.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/boiler.rsi
+      state: acid_lance_glob
+    useDelay: 0.1
+  - type: InstantAction
+    event: !type:MCXenoSpitToggleActionEvent
+      projectileId: MCXenoProjectileSizzlerSpit
+      plasmaCost: 50
+      delay: 0.75
+      speed: 30
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoSizzlerSmokescreen
+  name: Smokescreen Spit (350)
+  description: For a brief window, your next airburst spit produces a wider cloud that blocks vision.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/boiler.rsi
+      state: acid_glob
+    useDelay: 30
+  - type: InstantAction
+    event: !type:MCXenoSizzlerSmokescreenActionEvent
+  - type: XenoActionPlasma
+    cost: 350
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoSizzlerSteamRush
+  name: Steam Rush (100)
+  description: Move faster for a short time. Slashes burn targets and extend the effect.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/boiler.rsi
+      state: steam_rush
+    useDelay: 25
+  - type: InstantAction
+    event: !type:MCXenoSizzlerSteamRushActionEvent
+  - type: XenoActionPlasma
+    cost: 100
+  - type: ActionBlockIfResting

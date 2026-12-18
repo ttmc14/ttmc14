@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent:
   # MC
   - MCXenoBase
@@ -47,10 +47,15 @@
     - MCActionXenoHiveStatus
     - MCActionXenoRest
     - MCActionXenoPsydrain
+    - MCActionXenoBlessings
+    - MCActionXenoRoyalOverwatch
+    - MCActionXenoRoyalCall
+    - MCActionXenoRoyalRally
     # Construction
     - MCActionXenoChooseStructure
     - MCActionXenoSecreteStructure
-    - MCActionXenoLayEgg
+    - MCActionXenoQueenLayEgg
+    - MCActionXenoCreateResinJelly
     - MCActionXenoPlaceAcidWell
     # Weeds
     - MCActionXenoSelectWeeds
@@ -58,17 +63,23 @@
     # Main
     - MCActionXenoZoom
     - MCActionXenoPsychicCure
-    - MCActionXenoPheromones
-    - MCActionXenoAcidStrong
+    - MCActionXenoStrainPheromones
+    - MCActionXenoCorrodeStrong
     - MCActionXenoScreech
+    - MCActionXenoQueenPlasmaScreech
+    - MCActionXenoQueenFrenzyScreech
+    - MCActionXenoQueenBulwark
+    - MCActionXenoQueenGivePlasma
     # Spits
     - MCActionXenoToggleXenoSpitStickyResin
     - MCActionXenoToggleXenoSpitQueen
     # Utilities
     - MCActionXenoOzelomelynSting
-    # Primo
-    # - MCActionXenoToggleChargingQueen
     hudOffset: -0.1,0.1
+  - type: MCXenoPrimordial
+    tier: 4
+    actions:
+    - MCActionXenoToggleChargingQueen
   - type: XenoEvolutionCapped
     id: MCXenoQueen
     max: 1
@@ -89,9 +100,30 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.702
     baseSprintSpeed: 3.703
-  - type: XenoPheromones
-    pheromonesMultiplier: 5
-    pheroSuffix: queen
+  - type: MCXenoReagentSelector
+    entries:
+      Off:
+        name: mc-xeno-pheromones-off
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Recovery:
+        name: mc-xeno-pheromones-recovery
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Warding:
+        name: mc-xeno-pheromones-warding
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+      Frenzy:
+        name: mc-xeno-pheromones-frenzy
+        sprite:
+          sprite: _MC/Interface/Actions/Xeno/general.rsi
+          state: emit_pheromones
+  - type: MCXenoPheromonesEmission
+    multiplier: 5
   - type: TunnelRenamer
   - type: TacticalMapIcon
     icon:
@@ -102,8 +134,11 @@
   - type: MCXenoHiveLeader
   - type: RMCSize
     size: Big
-  - type: XenoAcid
-  # - type: MCXenoLayEgg
+  - type: MCXenoCorrosion
+  - type: MCXenoRoyalEggLayer
+  - type: MCXenoCreateResinJelly
+  - type: MCXenoQueenSupport
+  - type: MCXenoRoyalCommand
   # Abilities
   - type: MCXenoAcidicSalve
   - type: MCXenoZoom

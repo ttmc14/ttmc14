@@ -1,3 +1,4 @@
+using Content.Shared._MC.Xeno.Abilities.Royal;
 using Content.Shared._MC.Xeno.Constructions.Silo;
 using Content.Shared._MC.Xeno.Hive.Components;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
@@ -23,6 +24,7 @@ public sealed class MCXenoHiveJoinSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = null!;
 
     [Dependency] private readonly MCSharedXenoHiveSystem _hive = null!;
+    [Dependency] private readonly MCXenoRoyalCommandSystem _royal = null!;
 
     public bool JoinBurrowedLarva(ICommonSession session, Entity<MCXenoHiveComponent> hive)
     {
@@ -61,25 +63,35 @@ public sealed class MCXenoHiveJoinSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Checks whether a burrowed larva can spawn and identifies a temporary royal spawn window.
+    /// </summary>
+    /// <returns>Whether the hive has a usable larva spawn point.</returns>
+    public bool TryGetLarvaSpawnWindow(EntityUid hive, out TimeSpan? royalDeadline)
+    {
+        royalDeadline = _royal.GetLarvaSpawnPoint(hive)?.Expires;
+        return royalDeadline is not null || FindSilos(hive).Count > 0;
+    }
+
     private EntityCoordinates? GetSpawnCoordinates(Entity<MCXenoHiveComponent> hive)
     {
+        if (_royal.GetLarvaSpawnPoint(hive) is { } ruler)
+            return ruler.Coordinates;
+
+        var silos = FindSilos(hive);
+        return silos.Count > 0 ? _random.Pick(silos) : null;
+    }
+
+    private List<EntityCoordinates> FindSilos(EntityUid hive)
+    {
         var coordinates = new List<EntityCoordinates>();
-
         var query = EntityQueryEnumerator<MCXenoSiloComponent, HiveMemberComponent>();
-        while (query.MoveNext(out var uid, out _, out var hiveMemberComponent))
+        while (query.MoveNext(out var uid, out _, out var member))
         {
-            if (hiveMemberComponent.Hive is not { } siloHiveUid)
-                continue;
-
-            if (siloHiveUid != hive.Owner)
-                continue;
-
-            coordinates.Add(uid.ToCoordinates());
+            if (member.Hive == hive && !TerminatingOrDeleted(uid))
+                coordinates.Add(uid.ToCoordinates());
         }
 
-        if (coordinates.Count > 0)
-            return _random.Pick(coordinates);
-
-        return null;
+        return coordinates;
     }
 }

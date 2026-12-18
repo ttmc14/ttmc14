@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent:
   # MC
   - MCXenoBase
@@ -109,6 +109,11 @@
   name: melter
   description: A fast, four-legged terror. It got acid covered all over it.
   components:
+  - type: MCXenoPrimordial
+    tier: 1
+    actions:
+    - MCActionXenoMelterAcidicMissile
+  - type: MCXenoPrimordialDash
   - type: XenoHidden
   # Name
   - type: FixedIdentity

@@ -1,0 +1,84 @@
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoQueenPlasmaScreech
+  name: Plasma Screech (300)
+  description: Grants nearby hive members plasma and improves their recovery on weeds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/queen.rsi
+      state: plasma_screech
+    useDelay: 45
+  - type: InstantAction
+    event: !type:MCXenoQueenSupportActionEvent
+      mode: PlasmaScreech
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoQueenFrenzyScreech
+  name: Frenzy Screech (300)
+  description: Increases nearby hive members’ melee damage for 20 seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/queen.rsi
+      state: frenzy_screech
+    useDelay: 45
+  - type: InstantAction
+    event: !type:MCXenoQueenSupportActionEvent
+      mode: FrenzyScreech
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoQueenBulwark
+  name: Royal Bulwark (100 per second)
+  description: Maintains an armor field around the Queen until she moves or runs out of plasma.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/queen.rsi
+      state: bulwark
+  - type: InstantAction
+    event: !type:MCXenoQueenSupportActionEvent
+      mode: Bulwark
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoQueenGivePlasma
+  name: Give Plasma (150)
+  description: Transfers 300 plasma to a same-hive xenomorph on the same level.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/queen.rsi
+      state: queen_give_plasma
+    useDelay: 8
+  - type: TargetAction
+    range: 64
+    repeat: true
+    checkCanAccess: false
+  - type: EntityTargetAction
+    event: !type:MCXenoQueenGivePlasmaActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoQueenLayEgg
+  name: Lay Egg (200)
+  description: Lays a growing egg on a clear tile covered with weeds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/construction.rsi
+      state: lay_egg
+  - type: InstantAction
+    event: !type:MCXenoRoyalEggActionEvent
+  - type: ActionBlockIfResting

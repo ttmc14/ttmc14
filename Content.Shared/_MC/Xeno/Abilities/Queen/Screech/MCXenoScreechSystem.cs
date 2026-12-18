@@ -1,4 +1,4 @@
-﻿using Content.Shared._MC.Mob.Stamina;
+using Content.Shared._MC.Mob.Stamina;
 using Content.Shared._MC.StatusEffects.Stun;
 using Content.Shared._MC.Stun;
 using Content.Shared._RMC14.Deafness;
@@ -41,6 +41,8 @@ public sealed class MCXenoScreechSystem : MCXenoAbilitySystem
 
         if (Net.IsServer)
         {
+            var screeched = new MCXenoQueenScreechedEvent();
+            RaiseLocalEvent(entity.Owner, ref screeched);
             _audio.PlayPvs(entity.Comp.SoundEffect, entity);
             SpawnAttachedTo(entity.Comp.EntProtoEffect, entity.Owner.ToCoordinates());
         }

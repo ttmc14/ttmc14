@@ -35,3 +35,13 @@ mc-job-name-xeno-widow = Вдова
 mc-job-name-xeno-spiderling = Спайдерлинг
 mc-job-name-xeno-chimera = Химера
 mc-job-name-xeno-gorger-primordial = Первозданный поглотитель
+
+mc-job-name-xeno-praetorian-dancer = Преторианец-танцор
+
+mc-job-name-xeno-spitter-globadier = Глобадир
+
+mc-job-name-xeno-boiler-sizzler = Паровой бойлер
+
+mc-job-name-xeno-praetorian-oppressor = Преторианец-угнетатель
+
+mc-job-name-xeno-king-conqueror = Завоеватель

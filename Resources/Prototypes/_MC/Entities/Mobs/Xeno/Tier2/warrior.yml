@@ -77,8 +77,8 @@
   - type: MCArmor
     soft:
       melee: 45
-      bullet: 45
-      laser: 45
+      bullet: 60
+      laser: 60
       energy: 45
       bomb: 30
       bio: 50

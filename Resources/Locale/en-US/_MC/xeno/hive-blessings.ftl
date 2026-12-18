@@ -38,3 +38,6 @@ mc-hive-pheromone-tower-3-name = Pheromone Tower Tier 3
 mc-hive-pheromone-tower-3-description = Constructs a tower that emanates a selectable type of pheromone.
 mc-hive-strategic-name = Strategic Psychic points
 mc-hive-tactical-name = Tactical Psychic points
+
+mc-xeno-primordial-unlocked = Primordial abilities unlocked for tier { $tier }.
+mc-xeno-primordial-already-unlocked = The hive already has this Primordial blessing.

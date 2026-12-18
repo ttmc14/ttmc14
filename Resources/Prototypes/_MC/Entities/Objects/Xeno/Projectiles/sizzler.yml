@@ -1,0 +1,27 @@
+- type: entity
+  parent: MCXenoProjectileGlob
+  id: MCXenoProjectileSizzlerSpit
+  components:
+  - type: Projectile
+    damage:
+      types:
+        MCBurn: 25
+  - type: ProjectileMaxRange
+    max: 8
+  - type: MCXenoSpawnAcidSprayOnTerminating
+    spawn: MCSmokeXenoSizzlerSpit
+
+- type: entity
+  parent: MCSmokeXenoAcidLight
+  id: MCSmokeXenoSizzlerSpit
+  components:
+  - type: MCEdgeSpreader
+    range: 1
+
+- type: entity
+  parent: MCSmokeXenoAcidLight
+  id: MCSmokeXenoSizzlerWide
+  components:
+  - type: MCEdgeSpreader
+    range: 4
+  - type: Occluder

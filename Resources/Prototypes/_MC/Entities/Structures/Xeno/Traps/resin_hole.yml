@@ -1,0 +1,89 @@
+- type: entity
+  parent: MCXenoTrap
+  id: MCXenoResinTrap
+  name: resin hole
+  description: A small hollow in the resin that can conceal a living facehugger or pressurized acid.
+  components:
+  - type: ContainerContainer
+    containers:
+      hugger: !type:ContainerSlot
+  - type: MCXenoResinTrap
+  - type: Appearance
+  - type: Sprite
+    sprite: _MC/Effects/X_effects.rsi
+    drawdepth: FloorObjects
+    layers:
+    - state: trap
+      map: ["enum.MCXenoResinTrapLayer.Hole"]
+  - type: GenericVisualizer
+    visuals:
+      enum.MCXenoResinTrapVisuals.Charge:
+        enum.MCXenoResinTrapLayer.Hole:
+          Empty: { state: trap }
+          Hugger: { state: trap_hugger }
+          WeakAcid: { state: trap_acid_weak }
+          Acid: { state: trap_acid }
+          StrongAcid: { state: trap_acid_strong }
+          AcidGas: { state: trap_acid_gas }
+          NeuroGas: { state: trap_neuro_gas }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape: !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,0.49"
+        mask: [MobLayer]
+        layer: [FullTileLayer, BulletImpassable]
+  - type: StepTrigger
+    stepOn: true
+    requireSameTile: true
+    requiredTriggeredSpeed: 0
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 5
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+
+- type: entity
+  parent: MCXenoAcidSpraySpitter
+  id: MCXenoResinTrapWeakAcid
+  components:
+  - type: TimedDespawn
+    lifetime: 8
+  - type: MCXenoAcidSprayPool
+    impactDamage:
+      types:
+        MCBurn: 20
+    residualDamage:
+      types:
+        MCBurn: 8
+
+- type: entity
+  parent: MCXenoAcidSprayBoiler
+  id: MCXenoResinTrapStrongAcid
+  components:
+  - type: TimedDespawn
+    lifetime: 12
+  - type: MCXenoAcidSprayPool
+    impactDamage:
+      types:
+        MCBurn: 47
+    residualDamage:
+      types:
+        MCBurn: 20
+
+- type: entity
+  parent: MCXenoAcidSprayPraetorian
+  id: MCXenoResinTrapAcid
+  components:
+  - type: TimedDespawn
+    lifetime: 10
+  - type: MCXenoAcidSprayPool
+    impactDamage:
+      types:
+        MCBurn: 35
+    residualDamage:
+      types:
+        MCBurn: 14

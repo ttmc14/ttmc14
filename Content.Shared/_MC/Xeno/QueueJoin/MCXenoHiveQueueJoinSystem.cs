@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared._MC._Config;
 using Content.Shared._MC.Respawn;
 using Content.Shared._MC.Utilities;
@@ -36,6 +36,9 @@ public sealed partial class MCXenoHiveQueueJoinSingletonComponent : Component
 
     [ViewVariables]
     public readonly Dictionary<EntityUid, int> PendingBurrowedCount = new();
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public uint NextOfferId;
 }
 
 public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<MCXenoHiveQueueJoinSingletonComponent>
@@ -67,6 +70,7 @@ public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<
         _configuration.OnValueChanged(MCConfigVars.XenoQueueJoinOfferTimeoutSeconds, e => _offerTimeout = TimeSpan.FromSeconds(e), true);
 
         SubscribeLocalEvent<MCXenoHiveBurrowedLarvaChangedEvent>(OnBurrowedLarvaChanged);
+        SubscribeLocalEvent<MCBurrowedLarvaSpawnPointAvailableEvent>(OnSpawnPointAvailable);
 
         SubscribeLocalEvent<MCXenoHiveQueueJoinComponent, ComponentStartup>(OnJoinStartup);
         SubscribeLocalEvent<MCXenoHiveQueueJoinComponent, ComponentRemove>(OnJoinRemove);
@@ -98,18 +102,15 @@ public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<
 
         foreach (var userId in expiredOffers)
         {
-            _player.TryGetSessionById(userId, out var expiredSession);
-
-            var notifyPlayer = false;
-            var removeFromQueue = false;
-            if (expiredSession?.AttachedEntity is not null)
-            {
-                notifyPlayer = true;
-                removeFromQueue = true;
-            }
-
-            ExpireOffer(userId, notifyPlayer, removeFromQueue);
+            if (Offers.TryGetValue(userId, out var offer))
+                ExpireOffer(userId, removeFromQueue: !offer.KeepQueuePositionOnTimeout);
         }
+    }
+
+    private void OnSpawnPointAvailable(ref MCBurrowedLarvaSpawnPointAvailableEvent args)
+    {
+        if (_net.IsServer)
+            TryOffer(args.Hive);
     }
 
     private void OnBurrowedLarvaChanged(ref MCXenoHiveBurrowedLarvaChangedEvent args)
@@ -158,7 +159,11 @@ public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<
             _popup.PopupEntity("You have been removed from the queue.", entity, entity);
 
             NotifyQueuePositions(hiveEntity);
-            TryOffer(hiveEntity);
+            if (Offers.TryGetValue(userId, out var offer) && offer.HiveEntity.Owner == hiveUid)
+                ExpireOffer(userId, removeFromQueue: false);
+            else
+                TryOffer(hiveEntity);
+
             return;
         }
 
@@ -170,23 +175,27 @@ public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<
         TryOffer(hiveEntity);
     }
 
-    private void SendOffer(ICommonSession session, Entity<MCXenoHiveComponent> hive, EntityUid? targetUid, int position)
+    private void SendOffer(
+        ICommonSession session,
+        Entity<MCXenoHiveComponent> hive,
+        int position,
+        TimeSpan expires,
+        bool keepQueuePosition)
     {
-        RevokePendingOffer(session);
 
-        var expires = _timing.CurTime + _offerTimeout;
-
+        var id = ++Inst.Comp.NextOfferId;
         Offers[session.UserId] = new MCXenoHiveQueueJoinOffer
         {
-            TargetUid = null,
+            Id = id,
             HiveEntity = hive,
             Expires = expires,
+            KeepQueuePositionOnTimeout = keepQueuePosition,
         };
 
         RaiseNetworkEvent(new MCXenoHiveQueueJoinOfferEvent
         {
-            TargetEntity = targetUid.HasValue ? GetNetEntity(targetUid.Value) : null,
-            TargetEntityName = targetUid.HasValue ? Name(targetUid.Value) : "Burrowed Larva",
+            Id = id,
+            TargetEntityName = "Burrowed Larva",
             Expires = expires,
             HiveName = Name(hive),
             QueuePosition = position,
@@ -203,34 +212,29 @@ public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<
     private void TryOffer(Entity<MCXenoHiveComponent> hive)
     {
         var available = GetAvailableLarva(hive);
-        for (var i = 0; i < available; i++)
+        if (available > 0 && HasAnyQueued(hive.Owner) &&
+            _hiveJoin.TryGetLarvaSpawnWindow(hive.Owner, out var royalDeadline))
         {
-            if (!HasAnyQueued(hive.Owner))
-                break;
+            var expires = _timing.CurTime + _offerTimeout;
+            var keepQueuePosition = false;
+            if (royalDeadline is { } deadline && deadline <= expires)
+            {
+                expires = deadline;
+                keepQueuePosition = true;
+            }
 
-            if (!TryPopNextSessionForOffer(hive, out var session, out var pos))
-                break;
+            for (var i = 0; i < available; i++)
+            {
+                if (!TryGetNextSessionForOffer(hive, out var session, out var position))
+                    break;
 
-            PendingBurrowedCount[hive] = PendingBurrowedCount.GetValueOrDefault(hive, 0) + 1;
-            SendOffer(session, hive, null, pos);
+                PendingBurrowedCount[hive] = PendingBurrowedCount.GetValueOrDefault(hive, 0) + 1;
+                SendOffer(session, hive, position, expires, keepQueuePosition);
+            }
         }
 
         var changed = new MCAvailableLarvaChangedEvent(hive, GetAvailableLarva(hive));
         RaiseLocalEvent(ref changed);
-    }
-
-    private void RevokePendingOffer(ICommonSession session)
-    {
-        if (!Offers.TryGetValue(session.UserId, out var existingOffer))
-            return;
-
-        if (existingOffer.TargetUid is { } existingUid)
-        {
-            Reserved.Remove(existingUid);
-            return;
-        }
-
-        DecrementPendingBurrowed(existingOffer.HiveEntity);
     }
 
     private void DecrementPendingBurrowed(Entity<MCXenoHiveComponent> hive)
@@ -250,32 +254,16 @@ public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<
         return Queue.TryGetValue(hive, out var list) && list.Count > 0;
     }
 
-    private bool TryPopNextSessionForOffer(
+    private bool TryGetNextSessionForOffer(
         Entity<MCXenoHiveComponent> hive,
-        [NotNullWhen(true)] out ICommonSession? nextSession,
+        [NotNullWhen(true)] out ICommonSession? session,
         out int position)
     {
-        nextSession = null;
+        session = null;
         position = 0;
 
-        if (!Queue.TryGetValue(hive, out var queue))
+        if (!Queue.TryGetValue(hive, out var list))
             return false;
-
-        var result = TryPopFromList(queue, 0, out nextSession, out position);
-        if (result)
-            NotifyQueuePositions(hive);
-
-        return result;
-    }
-
-    private bool TryPopFromList(
-        LinkedList<NetUserId> list,
-        int offset,
-        [NotNullWhen(true)] out ICommonSession? session,
-        out int absolutePosition)
-    {
-        session = null;
-        absolutePosition = 0;
 
         var node = list.First;
         var validIndex = 0;
@@ -287,6 +275,7 @@ public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<
 
             if (Offers.ContainsKey(netId))
             {
+                validIndex++;
                 node = next;
                 continue;
             }
@@ -306,17 +295,15 @@ public sealed partial class MCXenoHiveQueueJoinSystem : MCEntitySystemSingleton<
             }
 
             validIndex++;
-            absolutePosition = offset + validIndex;
+            position = validIndex;
             session = commonSession;
-
-            list.Remove(node);
             return true;
         }
 
         return false;
     }
 
-    private void ExpireOffer(NetUserId userId, bool notifyPlayer, bool removeFromQueue = true)
+    private void ExpireOffer(NetUserId userId, bool removeFromQueue = true)
     {
         if (!Offers.Remove(userId, out var offer))
             return;

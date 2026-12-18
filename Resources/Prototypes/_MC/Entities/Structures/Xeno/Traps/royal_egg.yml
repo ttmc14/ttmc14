@@ -1,0 +1,36 @@
+- type: entity
+  parent: MCXenoTrap
+  id: MCXenoRoyalEgg
+  name: hive egg
+  description: A maturing resin egg laid by the Queen.
+  components:
+  - type: MCXenoEgg
+  - type: Appearance
+  - type: ContainerContainer
+    containers:
+      hugger: !type:ContainerSlot
+  - type: Sprite
+    sprite: _RMC14/Structures/Xenos/xeno_egg.rsi
+    drawdepth: FloorObjects
+    layers:
+    - state: egg_growing
+      map: ["enum.MCXenoEggVisuals.Stage"]
+  - type: GenericVisualizer
+    visuals:
+      enum.MCXenoEggVisuals.Stage:
+        enum.MCXenoEggVisuals.Stage:
+          Growing: { state: egg_growing }
+          Ready: { state: egg }
+          Empty: { state: egg_opened }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape: !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        mask: [MobLayer]
+        layer: [FullTileLayer, BulletImpassable]
+  - type: StepTrigger
+    stepOn: true
+    requireSameTile: true
+    requiredTriggeredSpeed: 0

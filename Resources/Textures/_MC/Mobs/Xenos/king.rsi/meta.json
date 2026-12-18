@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-NC-SA",
-  "copyright": "https://github.com/PMC-Unga-Marines/UngaMarines-13",
+  "copyright": "TGMC contributors, converted from https://github.com/tgstation/TerraGov-Marine-Corps/blob/2e995fea06/icons/Xeno/castes/king/king.dmi",
   "size": {
     "x": 64,
     "y": 64
@@ -9,6 +9,10 @@
   "states": [
     {
       "name": "alive",
+      "directions": 4
+    },
+    {
+      "name": "running",
       "directions": 4
     },
     {
@@ -29,10 +33,10 @@
       "delays": [
         [
           0.1,
-          0.05,
-          0.05,
-          0.05,
-          0.05,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
           0.1,
           0.1,
           0.1,
@@ -45,25 +49,7 @@
       "name": "gib_corpse"
     },
     {
-      "name": "wounded_crit_1"
-    },
-    {
-      "name": "wounded_crit_2"
-    },
-    {
-      "name": "wounded_crit_3"
-    },
-    {
-      "name": "wounded_resting_3"
-    },
-    {
-      "name": "wounded_resting_2"
-    },
-    {
-      "name": "wounded_resting_1"
-    },
-    {
-      "name": "wounded_3",
+      "name": "wounded_1",
       "directions": 4
     },
     {
@@ -71,8 +57,26 @@
       "directions": 4
     },
     {
-      "name": "wounded_1",
+      "name": "wounded_3",
       "directions": 4
+    },
+    {
+      "name": "wounded_resting_1"
+    },
+    {
+      "name": "wounded_resting_2"
+    },
+    {
+      "name": "wounded_resting_3"
+    },
+    {
+      "name": "wounded_crit_1"
+    },
+    {
+      "name": "wounded_crit_2"
+    },
+    {
+      "name": "wounded_crit_3"
     },
     {
       "name": "fire",
@@ -119,6 +123,36 @@
           0.1
         ]
       ]
+    },
+    {
+      "name": "alpha_wounded_1",
+      "directions": 4
+    },
+    {
+      "name": "alpha_wounded_2",
+      "directions": 4
+    },
+    {
+      "name": "alpha_wounded_3",
+      "directions": 4
+    },
+    {
+      "name": "alpha_wounded_resting_1"
+    },
+    {
+      "name": "alpha_wounded_resting_2"
+    },
+    {
+      "name": "alpha_wounded_resting_3"
+    },
+    {
+      "name": "alpha_wounded_stunned_1"
+    },
+    {
+      "name": "alpha_wounded_stunned_2"
+    },
+    {
+      "name": "alpha_wounded_stunned_3"
     }
   ]
 }

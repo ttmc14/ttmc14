@@ -1,6 +1,7 @@
-﻿using Content.Shared._MC.Xeno.Construction;
+using Content.Shared._MC.Xeno.Construction;
 using Content.Shared._MC.Xeno.Construction.Blessings.Events;
 using Content.Shared._MC.Xeno.Construction.Blessings.UI;
+using Content.Shared._MC.Xeno.Evolution.Primordial;
 using Content.Shared._MC.Xeno.Hive.Components;
 using Content.Shared._MC.Xeno.Hive.Systems;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
@@ -20,6 +21,7 @@ public sealed class MCXenoBlessingsSystem : EntitySystem
     [Dependency] private readonly SharedUserInterfaceSystem _ui = null!;
     [Dependency] private readonly SharedPopupSystem _popup = null!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
+    [Dependency] private readonly MCXenoPrimordialSystem _primordial = null!;
 
     [Dependency] private readonly MCSharedXenoHiveSystem _mcXenoHive = null!;
     [Dependency] private readonly MCXenoConstructionSystem _mcXenoConstruction = null!;
@@ -50,6 +52,24 @@ public sealed class MCXenoBlessingsSystem : EntitySystem
         if (!_mcXenoHive.MemberHasPsypoints(entity, entry.CostType, entry.Cost))
             return;
 
+        if (entry.PrimordialTier is { } tier)
+        {
+            if (_net.IsServer && _mcXenoHive.GetHive(entity.Owner) is { } hive)
+            {
+                if (_primordial.TryUnlock(hive, tier))
+                {
+                    _mcXenoHive.MemberAddPsypoints(entity, entry.CostType, -entry.Cost);
+                    _popup.PopupEntity(Loc.GetString("mc-xeno-primordial-unlocked", ("tier", tier)), entity, entity);
+                }
+                else
+                {
+                    _popup.PopupEntity(Loc.GetString("mc-xeno-primordial-already-unlocked"), entity, entity);
+                }
+            }
+
+            return;
+        }
+
         if (!_mcXenoConstruction.CanPlace(entity, Transform(entity).Coordinates, out var popupType))
         {
             _popup.PopupClient(Loc.GetString(popupType), entity, entity);
@@ -77,7 +97,7 @@ public sealed class MCXenoBlessingsSystem : EntitySystem
         if (!entity.Comp.Entries.Contains(args.Id))
             return;
 
-        if (!_prototype.TryIndex(args.Id, out var entry))
+        if (!_prototype.TryIndex(args.Id, out var entry) || entry.PrimordialTier is not null)
             return;
 
         if (!_mcXenoHive.MemberHasPsypoints(entity, entry.CostType, entry.Cost))

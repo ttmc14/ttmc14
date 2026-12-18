@@ -1,0 +1,182 @@
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoDancerBatonPass
+  name: Baton Pass (150)
+  description: Grant adjacent hive allies a speed boost for six seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: baton_pass
+    useDelay: 35
+  - type: InstantAction
+    event: !type:MCXenoDancerBatonPassActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoDancerAcidDash
+  name: Acid Dash (250)
+  description: Dash and leave an acid trail. Tackling an enemy gives you two seconds to dash again.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: advance
+  - type: TargetAction
+    range: 6
+    repeat: true
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:MCXenoPrimordialDashActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoMelterAcidicMissile
+  name: Acidic Missile (100)
+  description: Build up acid while moving. Activate again to launch and spread acid on landing.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/runner.rsi
+      state: pounce
+  - type: TargetAction
+    range: 7
+    repeat: true
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:MCXenoPrimordialDashActionEvent
+      missile: true
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoSizzlerHighPressureSpit
+  name: High-Pressure Spit (150)
+  description: Fire a steam glob that knocks back, stuns, and shatters an enemy.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/boiler.rsi
+      state: acid_lance_glob
+    useDelay: 25
+  - type: TargetAction
+    range: 16
+    repeat: true
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:MCXenoPrimordialShotActionEvent
+      projectile: MCXenoProjectileHighPressureSpit
+      plasmaCost: 150
+      windup: 1
+      range: 16
+      speed: 15
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoGlobadierAcidRocket
+  name: Acid Rocket
+  description: Fire a rocket at the cost of 30% of your current health and plasma. Requires at least 200 plasma.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/spitter.rsi
+      state: xadar
+    useDelay: 120
+  - type: TargetAction
+    range: 10
+    repeat: true
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:MCXenoPrimordialShotActionEvent
+      projectile: MCXenoProjectileAcidRocket
+      plasmaCost: 200
+      healthAndPlasmaFraction: 0.3
+      windup: 0.8
+      range: 10
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoRetrogradeToxicGrenade
+  name: Transvitox Grenade (200)
+  description: Throw a lump that bursts into a cloud of transvitox after a short fuse.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/sentinel.rsi
+      state: gas_mine
+    useDelay: 50
+  - type: TargetAction
+    range: 5
+    repeat: true
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:MCXenoPrimordialShotActionEvent
+      projectile: MCXenoTransvitoxGrenade
+      plasmaCost: 200
+      range: 5
+      speed: 5
+      throw: true
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoOppressorItemThrow
+  name: Item Throw (50)
+  description: Grab a nearby item, then pick a direction to throw it. Moving twice drops it.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: item_throw
+  - type: TargetAction
+    range: 10
+    repeat: true
+    checkCanAccess: false
+  - type: EntityTargetAction
+    canTargetSelf: false
+    targetCheckCanInteract: false
+  - type: WorldTargetAction
+    event: !type:MCXenoOppressorThrowActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoRavagerDeathmark
+  name: Deathmark
+  description: Fill your plasma and move faster. Die if you fail to deal 400 damage to living humans within 40 seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/ravager.rsi
+      state: deathmark
+    useDelay: 120
+  - type: InstantAction
+    event: !type:MCXenoDeathmarkActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoConquerorObliteration
+  name: Obliteration (150)
+  description: Charge an expanding area, then activate again to strike the enemies within it in succession.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/king.rsi
+      state: conqueror_domination
+  - type: InstantAction
+    event: !type:MCXenoObliterationActionEvent
+  - type: ActionBlockIfResting

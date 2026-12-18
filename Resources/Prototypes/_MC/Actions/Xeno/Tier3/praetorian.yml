@@ -265,3 +265,77 @@
     chainDamage:
       types:
         MCBurn: 20
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoDancerDodge
+  name: Dodge (100)
+  description: Move faster and pass through mobs, striking each enemy you cross once.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: dodge
+    useDelay: 18
+  - type: InstantAction
+    event: !type:MCXenoDancerDodgeActionEvent
+  - type: XenoActionPlasma
+    cost: 100
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoDancerImpale
+  name: Impale (150)
+  description: Skewer a target. Debilitated targets take more damage and your slash mark lets the strike pierce armor.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: impale
+    useDelay: 15
+  - type: TargetAction
+    range: 1.5
+  - type: EntityTargetAction
+    event: !type:MCXenoDancerImpaleActionEvent
+  - type: XenoActionPlasma
+    cost: 150
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoDancerTailTrip
+  name: Tail Trip (75)
+  description: Knock nearby enemies down and stagger them. Enemies marked by your slash are disabled for longer.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: tail_trip
+    useDelay: 8
+  - type: InstantAction
+    event: !type:MCXenoDancerTailTripActionEvent
+  - type: XenoActionPlasma
+    cost: 75
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoDancerTailHook
+  name: Tail Hook (100)
+  description: Pull nearby enemies towards you and slow them. Enemies marked by your slash are also knocked down.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: tail_hook
+    useDelay: 12
+  - type: InstantAction
+    event: !type:MCXenoDancerTailHookActionEvent
+  - type: XenoActionPlasma
+    cost: 100
+  - type: ActionBlockIfResting

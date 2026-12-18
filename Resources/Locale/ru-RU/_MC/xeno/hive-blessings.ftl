@@ -38,3 +38,6 @@ mc-hive-pheromone-tower-3-name = Башня феромонов 3-го уровн
 mc-hive-pheromone-tower-3-description = Создаёт башню, у которой можно выбрать тип выделяемых феромонов.
 mc-hive-strategic-name = Стратегические пси-очки
 mc-hive-tactical-name = Тактические пси-очки
+
+mc-xeno-primordial-unlocked = Первородные способности открыты для уровня { $tier }.
+mc-xeno-primordial-already-unlocked = Улей уже получил это первородное благословение.

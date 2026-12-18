@@ -114,6 +114,11 @@
   components:
   - type: RMCActionOrder
     id: MCXenoRavager
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      450: Critical
+      550: Dead
   - type: XenoEvolution
     actionId: MCActionXenoEvolve
     strains:
@@ -125,6 +130,11 @@
   name: bloodthirster
   description: A thirsting fighter that knows no rest.
   components:
+  - type: MCXenoPrimordial
+    tier: 3
+    actions:
+    - MCActionXenoRavagerDeathmark
+  - type: MCXenoDeathmark
   - type: XenoHidden
   # Name
   - type: FixedIdentity

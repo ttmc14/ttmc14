@@ -1,0 +1,79 @@
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoOppressorAbduct
+  name: Abduct (50)
+  description: Pull enemies caught along the path of your tail towards you.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: abduct
+    useDelay: 12
+  - type: TargetAction
+    range: 6
+  - type: WorldTargetAction
+    event: !type:MCXenoOppressorAbductActionEvent
+  - type: XenoActionPlasma
+    cost: 50
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoOppressorDislocate
+  name: Dislocate (50)
+  description: Strike a nearby enemy hard enough to throw it backwards.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: tail_seize
+    useDelay: 10
+  - type: TargetAction
+    range: 1.5
+  - type: EntityTargetAction
+    event: !type:MCXenoOppressorDislocateActionEvent
+  - type: XenoActionPlasma
+    cost: 50
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoOppressorAdvance
+  name: Advance (50)
+  description: Gather your strength and rush forward, throwing the first enemy you hit.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: advance
+    useDelay: 10
+  - type: TargetAction
+    range: 5
+  - type: WorldTargetAction
+    event: !type:MCXenoPounceActionEvent
+  - type: XenoActionPlasma
+    cost: 50
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoOppressorTailLash
+  name: Tail Lash (50)
+  description: Swing your tail to knock back enemies in front of you.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/praetorian.rsi
+      state: tail_lash
+    useDelay: 11
+  - type: TargetAction
+    range: 3
+  - type: WorldTargetAction
+    event: !type:MCXenoOppressorTailLashActionEvent
+  - type: XenoActionPlasma
+    cost: 50
+  - type: ActionBlockIfResting

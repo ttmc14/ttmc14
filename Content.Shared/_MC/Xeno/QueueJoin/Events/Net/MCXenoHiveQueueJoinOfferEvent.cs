@@ -1,10 +1,11 @@
-﻿using Robust.Shared.Serialization;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._MC.Xeno.QueueJoin.Events.Net;
 
 [Serializable, NetSerializable]
 public sealed class MCXenoHiveQueueJoinOfferEvent : EntityEventArgs
 {
+    public uint Id;
     public NetEntity? TargetEntity;
     public string TargetEntityName = string.Empty;
     public TimeSpan Expires;

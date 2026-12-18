@@ -1,4 +1,5 @@
-﻿using Content.Shared._MC.Xeno.Abilities.General.Skin.UI;
+using Content.Shared._MC.Xeno.Abilities.General.Skin.UI;
+using Content.Shared._MC.Xeno.Abilities.Royal;
 using Content.Shared._MC.Xeno.Blessings;
 using Content.Shared._MC.Xeno.Construction.Blessings.UI;
 using Content.Shared._MC.Xeno.Heal;
@@ -27,6 +28,7 @@ public sealed class MCXenoHiveStatusSystem : EntitySystem
 
     [Dependency] private readonly SharedUserInterfaceSystem _ui = null!;
     [Dependency] private readonly SharedXenoWatchSystem _rmcWatch = null!;
+    [Dependency] private readonly MCXenoRoyalCommandSystem _royal = null!;
     [Dependency] private readonly MCSharedXenoHiveSystem _hive = null!;
     [Dependency] private readonly MCXenoHealSystem _heal = null!;
     [Dependency] private readonly MCXenoPlasmaSystem _plasma = null!;
@@ -75,8 +77,17 @@ public sealed class MCXenoHiveStatusSystem : EntitySystem
         }
     }
 
-    private void OnMessageWatch(Entity<XenoComponent> entity, ref MCXenoHiveStatusWatchMessage args) =>
-        _rmcWatch.Watch(entity.Owner, GetEntity(args.TagetEntity));
+    private void OnMessageWatch(Entity<XenoComponent> entity, ref MCXenoHiveStatusWatchMessage args)
+    {
+        var target = GetEntity(args.TagetEntity);
+        if (TryComp<MCXenoRoyalCommandComponent>(entity, out var command))
+        {
+            _royal.Watch((entity.Owner, command), target);
+            return;
+        }
+
+        _rmcWatch.Watch(entity.Owner, target);
+    }
 
     private void OnMessageSkin(Entity<XenoComponent> entity, ref MCXenoHiveStatusSkinMessage args) =>
         _ui.TryOpenUi(entity.Owner, MCXenoSkinUI.Key, entity);

@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Xenonids.Pheromones;
+using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
@@ -19,9 +19,17 @@ public sealed class MCXenoPheromonesRelaySystem : EntitySystem
 
     public void AddRelayPheromones(EntityUid uid, XenoPheromones pheromones, int range, float multiplier)
     {
+        SpawnRelayPheromones(uid, pheromones, range, multiplier);
+    }
+
+    /// <summary>
+    /// Creates a pheromone relay that the caller can remove when emission ends.
+    /// </summary>
+    public EntityUid? SpawnRelayPheromones(EntityUid uid, XenoPheromones pheromones, int range, float multiplier)
+    {
         _container.EnsureContainer<Container>(uid, RelayContainerId);
         if (!TrySpawnInContainer(RelayProtoId, uid, RelayContainerId, out var relayUid))
-            return;
+            return null;
 
         var component = EnsureComp<XenoPheromonesComponent>(relayUid.Value);
         component.PheromonesPlasmaCost = 0;
@@ -33,5 +41,6 @@ public sealed class MCXenoPheromonesRelaySystem : EntitySystem
         var componentActive = EnsureComp<XenoActivePheromonesComponent>(relayUid.Value);
         componentActive.Pheromones = pheromones;
         Dirty(relayUid.Value, componentActive);
+        return relayUid;
     }
 }

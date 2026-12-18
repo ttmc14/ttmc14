@@ -1,0 +1,15 @@
+mc-xeno-globadier-acid = Кислота
+mc-xeno-globadier-fire = Огонь
+mc-xeno-globadier-resin = Липкая смола
+mc-xeno-globadier-gas = Нейротоксин
+mc-xeno-globadier-heal = Исцеление
+mc-xeno-globadier-empty = У нас закончились биогранаты.
+ent-MCActionXenoGlobadierSelect = Выбрать биогранату
+    .desc = Выбирает состав следующей биогранаты.
+ent-MCActionXenoGlobadierThrow = Бросить биогранату (150)
+    .desc = Бросает выбранную биогранату. Хранит до шести зарядов, восстанавливая по одному каждые 15 секунд.
+ent-MCActionXenoGlobadierAcidMine = Кислотная мина (150)
+    .desc = Устанавливает на сорняках мину, которая выпускает кислоту при наступании.
+ent-MCActionXenoGlobadierGasMine = Газовая мина (200)
+    .desc = Устанавливает на сорняках мину, которая выпускает нейротоксин при наступании.
+mc-xeno-globadier-mines-empty = У нас закончились мины этого типа.
