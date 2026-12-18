@@ -1,0 +1,65 @@
+- type: entity
+  parent: BaseStructure
+  id: MCValhallaConsole
+  name: Valhalla deployment terminal
+  description: Deploy a marine or a xenomorph for training, or take direct control.
+  categories: [ MCContent, HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Structures/Machines/computers.rsi
+    state: generic
+  - type: MCValhallaConsole
+    playerOffset: 0, -1
+    targetOffset: 0, -2
+    marines:
+    - MCSquadMarine
+    - MCSquadLeader
+    - MCSquadEngineer
+    - MCSquadCorpsman
+    - MCSquadSmartgunner
+    - MCFC
+    - MCCaptain
+    - MCDoctor
+    - MCRO
+    - MCSO
+    - MCCMO
+    - MCResearcher
+    - MCCSE
+    - MCST
+    - MCPilotOfficer
+    - MCAssaultCrewman
+    - MCTransportOfficer
+    xenos:
+    - MCXenoRafik
+    - MCXenoDrone
+    - MCXenoRunner
+    - MCXenoDefender
+    - MCXenoSentinel
+    - MCXenoBull
+    - MCXenoCarrier
+    - MCXenoHivelord
+    - MCXenoHunter
+    - MCXenoSpitter
+    - MCXenoWarrior
+    - MCXenoBoiler
+    - MCXenoCrusher
+    - MCXenoDefiler
+    - MCXenoGorger
+    - MCXenoPraetorian
+    - MCXenoRavager
+    - MCXenoWarlock
+    - MCXenoWidow
+    - MCXenoBehemoth
+    - MCXenoForger
+    - MCXenoChimera
+    - MCXenoShrike
+    - MCXenoQueen
+    - MCXenoKing
+  - type: ActivatableUI
+    key: enum.MCValhallaConsoleUi.Key
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.MCValhallaConsoleUi.Key:
+        type: MCValhallaConsoleBui

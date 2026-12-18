@@ -1,0 +1,178 @@
+- type: entity
+  parent: MCMachineVendingWeaponBase
+  id: MCValhallaVendor
+  abstract: true
+  categories: [ MCContent, HideSpawnMenu ]
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: RemoveComponents
+    components:
+    - type: Damageable
+    - type: Destructible
+    - type: Corrodible
+
+- type: entity
+  parent: MCValhallaVendor
+  id: MCValhallaRequisitionVendor
+  name: training requisition rack
+  description: Issues specialist weapons, armor and implants for training.
+  components:
+  - type: CMAutomatedVendor
+    categoryTabs: true
+    sections:
+    - name: mc-valhalla-category-specialist
+      entries:
+      - id: MCWeaponRifleRailgun
+      - id: MCMagazineRifleRailgun
+      - id: MCMagazineRifleRailgunHvap
+      - id: MCWeaponLauncherRl160
+      - id: MCRocketShell
+      - id: MCRocketShellLight
+      - id: MCRocketShellHeat
+      - id: MCRocketShellSmoke
+      - id: MCRocketShellCloak
+      - id: MCRocketShellTanglefoot
+      - id: MCWeaponLauncherRL152
+      - id: MCRocketSadar
+      - id: MCRocketSadarUnguided
+      - id: MCRocketSadarAP
+      - id: MCRocketSadarWP
+      - id: MCRocketSadarWPUnguided
+      - id: MCWeaponFlamer
+      - id: MCTankFlamer
+      - id: MCTankFlamerGreen
+      - id: MCTankFlamerBlue
+    - name: mc-valhalla-category-emplacements
+      entries:
+      - id: MCSentryBig
+      - id: MCMagazineSentryBig
+      - id: MCSentryMini
+      - id: MCMagazineSentryMini
+      - id: MCSentrySniper
+      - id: MCMagazineSentrySniper
+      - id: MCSentryShotgun
+      - id: MCMagazineSentryShotgun
+      - id: MCSentryFlamer
+      - id: MCMagazineSentryFlamer
+    - name: mc-valhalla-category-equipment
+      entries:
+      - id: MCGlassesHudXeno
+      - id: MCGlassesM56Goggles
+      - id: MCArmorModularJaegerScout
+      - id: MCArmorHelmetModularJaegerScout
+      - id: MCArmorModularJaegerAssault
+      - id: MCArmorHelmetModularJaegerAssault
+    - name: mc-valhalla-category-modules
+      entries:
+      - id: MCArmorModuleMark2TyrArmor
+      - id: MCArmorModuleMark2TyrArmorHelmet
+      - id: MCArmorModuleValkyrieAutomedical
+      - id: MCArmorModuleHelmetNightVision
+    - name: mc-valhalla-category-implants
+      entries:
+      - id: MCImplantSkillMeleeSimple
+      - id: MCImplantSkillMeleeAdvanced
+      - id: MCImplantSkillMedical
+      - id: MCImplantSkillSurgery
+      - id: MCImplantSkillLeadership
+      - id: MCImplantSkillEngineering
+
+- type: entity
+  parent: MCValhallaVendor
+  id: MCValhallaSpecialistVendor
+  name: specialty equipment rack
+  description: Issues faction equipment, precision weapons and smartguns for training.
+  components:
+  - type: CMAutomatedVendor
+    categoryTabs: true
+    sections:
+    - name: mc-valhalla-category-som
+      entries:
+      - id: MCClothingHandsSOM
+      - id: MCClothingBeltSom
+      - id: MCClothingBeltShotgunSom
+      - id: MCKnifeBayonetSOM
+      - id: MCGrenadeSom
+      - id: MCGrenadeSomSmoke
+    - name: mc-valhalla-category-icc
+      entries:
+      - id: MCClothingHandsICC
+      - id: MCClothingBeltIcc
+      - id: MCClothingBeltShotgunIcc
+      - id: MCPouchMedicalInjectorICC
+      - id: MCPouchExplosiveICC
+    - name: mc-valhalla-category-pmc
+      entries:
+      - id: MCJumpsuitVeteranPMCGunner
+      - id: MCHeadsetPMC
+      - id: MCGrenadePmc
+    - name: mc-vendor-category-marksman
+      entries:
+      - id: MCWeaponRifleBR8
+      - id: MCMagazineRifleBR8
+      - id: MCMagazineRifleBR8Incendiary
+      - id: MCMagazineRifleBR8Impact
+      - id: MCWeaponSniperSR81
+      - id: MCMagazineSR81
+    - name: mc-valhalla-category-smartguns
+      entries:
+      - id: MCWeaponSmartGunSG25
+      - id: MCMagazineSmartGunSG25
+      - id: MCMagazineSmartGunSG25Extended
+      - id: MCWeaponSmartGunSG29
+      - id: MCMagazineSmartGunSG29
+      - id: MCGlassesM56Goggles
+
+- type: entity
+  parent: MCValhallaVendor
+  id: MCValhallaMechVendor
+  name: exosuit equipment rack
+  description: Issues cargo loaders and equipment for servicing them.
+  components:
+  - type: CMAutomatedVendor
+    categoryTabs: true
+    minOffset: 0, -3
+    maxOffset: 0, -3
+    sections:
+    - name: mc-valhalla-category-mech
+      entries:
+      - id: MCValhallaPowerLoader
+      - id: RMCPowerCellHigh
+      - id: WelderIndustrial
+      - id: MCReagentContainerJerrycan
+
+- type: entity
+  parent: MCValhallaVendor
+  id: MCValhallaVehicleVendor
+  name: vehicle deployment rack
+  description: Deploys training vehicles and distributes maintenance supplies.
+  components:
+  - type: CMAutomatedVendor
+    categoryTabs: true
+    minOffset: 0, -3
+    maxOffset: 0, -3
+    sections:
+    - name: mc-valhalla-category-vehicles
+      entries:
+      - id: MCVehicleApc
+        name: mc-valhalla-vehicle-apc
+      - id: MCVehicleTankSom
+        name: mc-valhalla-vehicle-som
+      - id: MCVehicleRiddenMotorbike
+      - id: MCVehicleMotorbikeSidecar
+    - name: mc-valhalla-category-maintenance
+      entries:
+      - id: MCReagentContainerJerrycan
+      - id: WelderIndustrial
+
+- type: entity
+  parent: MCMechPowerLoader
+  id: MCValhallaPowerLoader
+  suffix: Valhalla
+  categories: [ MCContent, HideSpawnMenu ]
+  components:
+  - type: PowerLoader
+    skills:
+      all:
+        MCSkillPowerLoader: 1

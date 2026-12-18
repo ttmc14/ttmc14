@@ -1,0 +1,20 @@
+mc-valhalla-console-title = Valhalla deployment
+mc-valhalla-marines = Marine roles
+mc-valhalla-xenos = Xenomorph castes
+mc-valhalla-spawn-target = Spawn target
+mc-valhalla-play-as = Play as
+
+mc-valhalla-category-specialist = Specialist weapons
+mc-valhalla-category-emplacements = Emplacements
+mc-valhalla-category-equipment = Armor and optics
+mc-valhalla-category-modules = Armor modules
+mc-valhalla-category-implants = Skill implants
+mc-valhalla-category-som = Sons of Mars
+mc-valhalla-category-icc = ICC equipment
+mc-valhalla-category-pmc = PMC equipment
+mc-valhalla-category-smartguns = Smartguns
+mc-valhalla-category-mech = Cargo loaders
+mc-valhalla-category-vehicles = Vehicles
+mc-valhalla-category-maintenance = Maintenance
+mc-valhalla-vehicle-apc = Armored personnel carrier
+mc-valhalla-vehicle-som = Sons of Mars tank

@@ -1,0 +1,20 @@
+mc-valhalla-console-title = Развёртывание на полигоне
+mc-valhalla-marines = Роли морпехов
+mc-valhalla-xenos = Касты ксеноморфов
+mc-valhalla-spawn-target = Создать цель
+mc-valhalla-play-as = Играть за
+
+mc-valhalla-category-specialist = Специальное вооружение
+mc-valhalla-category-emplacements = Стационарное вооружение
+mc-valhalla-category-equipment = Броня и оптика
+mc-valhalla-category-modules = Модули брони
+mc-valhalla-category-implants = Импланты навыков
+mc-valhalla-category-som = Сыны Марса
+mc-valhalla-category-icc = Снаряжение МКК
+mc-valhalla-category-pmc = Снаряжение ЧВК
+mc-valhalla-category-smartguns = Смартганы
+mc-valhalla-category-mech = Грузовые экзоскелеты
+mc-valhalla-category-vehicles = Техника
+mc-valhalla-category-maintenance = Обслуживание
+mc-valhalla-vehicle-apc = Бронетранспортёр
+mc-valhalla-vehicle-som = Танк Сынов Марса

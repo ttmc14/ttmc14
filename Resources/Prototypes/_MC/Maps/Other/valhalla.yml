@@ -1,0 +1,18 @@
+- type: gameMap
+  id: MCValhalla
+  mapName: Valhalla
+  mapPath: /Maps/_MC/valhalla.yml
+  minPlayers: 0
+  maxRandomOffset: 0
+  randomRotation: false
+  stations:
+    Valhalla:
+      stationProto: MCValhallaStation
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: Valhalla
+
+- type: entity
+  id: MCValhallaStation
+  parent: [ BaseStation, BaseStationJobsSpawning ]
+  categories: [ HideSpawnMenu ]

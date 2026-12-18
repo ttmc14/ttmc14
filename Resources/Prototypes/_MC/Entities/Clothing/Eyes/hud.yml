@@ -65,3 +65,17 @@
 
 - type: Tag
   id: MCGlassesHudHealth
+
+- type: entity
+  parent: ClothingEyesBase
+  id: MCGlassesHudXeno
+  name: xenomorph HUD visor
+  description: Displays the status of nearby xenomorphs.
+  categories: [ MCContent ]
+  components:
+  - type: Sprite
+    sprite: _MC/Clothing/Eyes/Glasses/m56_goggles.rsi
+    state: icon
+  - type: Clothing
+    sprite: _MC/Clothing/Eyes/Glasses/m56_goggles.rsi
+  - type: MCXenoHudVisor

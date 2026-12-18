@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._RMC14.Medical.HUD;
 using Content.Client._RMC14.NightVision;
 using Content.Shared._MC.Xeno.Heal;
+using Content.Shared._MC.Xeno.Hud;
 using Content.Shared._MC.Xeno.Sunder;
 using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.Shields;
@@ -53,6 +54,7 @@ public sealed partial class XenoHudOverlay : Overlay // mc-changes
     private readonly MobThresholdSystem _mobThresholds;
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;
+    private readonly MCXenoHudVisorSystem _visor;
 
     private readonly EntityQuery<DamageableComponent> _damageableQuery;
     private readonly EntityQuery<XenoParasiteComponent> _xenoParasiteQuery;
@@ -87,6 +89,7 @@ public sealed partial class XenoHudOverlay : Overlay // mc-changes
         _mobThresholds = _entity.System<MobThresholdSystem>();
         _sprite = _entity.System<SpriteSystem>();
         _transform = _entity.System<TransformSystem>();
+        _visor = _entity.System<MCXenoHudVisorSystem>();
 
         _damageableQuery = _entity.GetEntityQuery<DamageableComponent>();
         _xenoParasiteQuery = _entity.GetEntityQuery<XenoParasiteComponent>();
@@ -110,20 +113,12 @@ public sealed partial class XenoHudOverlay : Overlay // mc-changes
     {
         var isAdminGhost = _entity.TryGetComponent(_players.LocalEntity, out GhostComponent? ghost) &&
                            ghost.CanGhostInteract;
-        var isXeno = _entity.HasComponent<XenoComponent>(_players.LocalEntity);
-        var isGhost = false;
+        var isGhost = _entity.HasComponent<CMGhostXenoHudComponent>(_players.LocalEntity);
+        var isXeno = isGhost || _entity.HasComponent<XenoComponent>(_players.LocalEntity);
+        var isVisor = !isXeno && _visor.IsWearingVisor(_players.LocalEntity);
+        if (!isXeno && !isAdminGhost && !isVisor)
+            return;
 
-        if (!_entity.HasComponent<CMGhostXenoHudComponent>(_players.LocalEntity))
-        {
-            if (!isXeno && !isAdminGhost)
-                return;
-        }
-        else
-        {
-            if (_entity.HasComponent<CMGhostXenoHudComponent>(_players.LocalEntity))
-                isGhost = true;
-            isXeno = true;
-        }
         var handle = args.WorldHandle;
         var eyeRot = args.Viewport.Eye?.Rotation ?? default;
 
@@ -132,9 +127,11 @@ public sealed partial class XenoHudOverlay : Overlay // mc-changes
 
         handle.UseShader(_shader);
 
+        if (isXeno || isVisor)
+            DrawBars(in args, scaleMatrix, rotationMatrix);
+
         if (isXeno)
         {
-            DrawBars(in args, scaleMatrix, rotationMatrix);
             if (!isGhost)
                 DrawDeadIcon(in args, scaleMatrix, rotationMatrix);
 
