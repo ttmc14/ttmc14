@@ -7,6 +7,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Repairable;
 
+/// <summary>
+/// Defines tool requirements and healing performed by structural repairs.
+/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(RMCRepairableSystem))]
 public sealed partial class RMCRepairableComponent : Component
@@ -43,4 +46,16 @@ public sealed partial class RMCRepairableComponent : Component
 
     [DataField, AutoNetworkedField]
     public float WeldDelayMinimumSeconds = 2f;
+
+    [DataField]
+    public float WeldSkillDelayReduction;
+
+    [DataField]
+    public float WeldSkillHealBonus;
+
+    [DataField]
+    public bool WeldContinuously;
+
+    [DataField]
+    public bool AllowAnyWelder;
 }

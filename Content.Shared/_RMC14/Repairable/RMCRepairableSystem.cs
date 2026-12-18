@@ -88,7 +88,7 @@ public sealed class RMCRepairableSystem : EntitySystem
         args.Handled = true;
 
         var user = args.User;
-        if (!HasComp<BlowtorchComponent>(used))
+        if (!repairable.Comp.AllowAnyWelder && !HasComp<BlowtorchComponent>(used))
         {
             _popup.PopupClient(Loc.GetString("rmc-repairable-need-blowtorch"), user, user, PopupType.SmallCaution);
             return;
@@ -138,12 +138,13 @@ public sealed class RMCRepairableSystem : EntitySystem
 
         var delay = hasReplace
             ? (float) repairable.Comp.Delay.TotalSeconds
-            : GetWeldRepairDelaySeconds(repairable.Comp, user, damageable.TotalDamage);
+            : GetWeldRepairDelaySeconds(repairable.Comp, user, damageable.TotalDamage, used);
         var ev = new RMCRepairableDoAfterEvent();
         var doAfter = new DoAfterArgs(EntityManager, user, TimeSpan.FromSeconds(delay), ev, repairable, repairable, used: args.Used)
         {
             NeedHand = true,
             BreakOnMove = true,
+            BreakOnDamage = repairable.Comp.WeldContinuously,
             BlockDuplicate = true,
             DuplicateCondition = DuplicateConditions.SameEvent
         };
@@ -221,11 +222,15 @@ public sealed class RMCRepairableSystem : EntitySystem
         if (!CanRepairPopup(args.User, repairable))
             return;
 
-        if (args.Used == null ||
-            !UseFuel(args.Used.Value, args.User, repairable.Comp.FuelUsed))
-        {
+        if (args.Used is not { } tool)
             return;
-        }
+
+        if (repairable.Comp.WeldContinuously && (!_hands.IsHolding(args.User, tool) ||
+            !TryComp<DamageableComponent>(repairable, out var damaged) || damaged.TotalDamage <= FixedPoint2.Zero))
+            return;
+
+        if (!UseFuel(tool, args.User, repairable.Comp.FuelUsed))
+            return;
 
         var user = args.User;
         if (TryComp(repairable, out RMCRepairableReplaceComponent? replace))
@@ -252,13 +257,28 @@ public sealed class RMCRepairableSystem : EntitySystem
             return;
         }
 
-        var heal = -_rmcDamageable.DistributeTypesTotal(repairable.Owner, repairable.Comp.Heal);
-        _damageable.TryChangeDamage(repairable, heal, true);
+        var amount = repairable.Comp.Heal;
+        if (repairable.Comp.WeldSkillHealBonus > 0f)
+        {
+            var skill = _skills.GetSkill(user, repairable.Comp.Skill);
+            var bonusLevels = Math.Max(0, skill - repairable.Comp.SkillRequired - 1);
+            amount = FixedPoint2.New(amount.Float() * (1f + repairable.Comp.WeldSkillHealBonus * bonusLevels));
+        }
+
+        var heal = -_rmcDamageable.DistributeTypesTotal(repairable.Owner, amount);
+        var applied = _damageable.TryChangeDamage(repairable, heal, true);
+        _audio.PlayPredicted(repairable.Comp.Sound, repairable, user);
+
+        if (repairable.Comp.WeldContinuously && applied is not null && applied.GetTotal() < FixedPoint2.Zero &&
+            TryComp<DamageableComponent>(repairable, out var remaining) && remaining.TotalDamage > FixedPoint2.Zero)
+        {
+            args.Repeat = UseFuel(tool, user, repairable.Comp.FuelUsed, attempt: true);
+            return;
+        }
 
         var repairSelfMsg = Loc.GetString("rmc-repairable-finish-self", ("target", repairable));
         var repairOthersMsg = Loc.GetString("rmc-repairable-finish-others", ("user", user), ("target", repairable));
         _popup.PopupPredicted(repairSelfMsg, repairOthersMsg, user, user);
-        _audio.PlayPredicted(repairable.Comp.Sound, repairable, user);
 
         if (TryComp(repairable, out DamageableComponent? damageable) &&
             damageable.TotalDamage > FixedPoint2.Zero &&
@@ -479,8 +499,20 @@ public sealed class RMCRepairableSystem : EntitySystem
             : 0;
     }
 
-    private float GetWeldRepairDelaySeconds(RMCRepairableComponent repairable, EntityUid user, FixedPoint2 totalDamage)
+    private float GetWeldRepairDelaySeconds(
+        RMCRepairableComponent repairable,
+        EntityUid user,
+        FixedPoint2 totalDamage,
+        EntityUid? tool = null)
     {
+        if (repairable.WeldSkillDelayReduction > 0f)
+        {
+            var skill = _skills.GetSkill(user, repairable.Skill);
+            var seconds = (float) repairable.Delay.TotalSeconds - skill * repairable.WeldSkillDelayReduction;
+            var speed = CompOrNull<ToolComponent>(tool)?.SpeedModifier ?? 1f;
+            return MathF.Max(repairable.WeldDelayMinimumSeconds, seconds) / speed;
+        }
+
         var multiplier = _skills.GetSkillDelayMultiplier(user, ConstructionSkill);
         var damage = totalDamage.Float();
         var step = MathF.Max(0.0001f, repairable.WeldDelayDamageStep);
