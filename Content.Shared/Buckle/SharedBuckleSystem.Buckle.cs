@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using System.Linq;
 using Content.Shared._RMC14.Buckle;
 using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Standing;
@@ -13,6 +14,7 @@ using Content.Shared.Hands.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
+using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Popups;
 using Content.Shared.Pulling.Events;
@@ -25,6 +27,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Prototypes;
@@ -151,9 +154,18 @@ public abstract partial class SharedBuckleSystem
         }
 
         // RMC14
-        var delta = (xform.LocalPosition - strapComp.BuckleOffset - _rmcBuckle.GetOffset(buckle.Owner)).LengthSquared();
-        if (delta > 1e-5)
-            Unbuckle(buckle, (strapUid, strapComp), null);
+        var offset = GetRiderOffset(buckle.Owner, strapComp);
+        if (Vector2.DistanceSquared(xform.LocalPosition, offset) <= 1e-5f)
+            return;
+
+        // A moving seat already positions its rider. A second, independent lerp can mimic a dismount.
+        if (_net.IsClient && strapComp.LockClientBuckleOffset)
+        {
+            _transform.SetLocalPositionNoLerp(buckle, offset, xform);
+            return;
+        }
+
+        Unbuckle(buckle, (strapUid, strapComp), null);
     }
 
     #endregion
@@ -390,8 +402,29 @@ public abstract partial class SharedBuckleSystem
         if (!CanBuckle(buckle, user, strap, popup, out var strapComp, buckleComp))
             return false;
 
+        if (!TryReleaseBucklePull(buckle, strap) || !TryReleaseBucklePull(strap, buckle))
+            return false;
+
+        // A joint between the rider and the strap cannot be relayed to the strap itself.
+        if (TryComp<JointComponent>(buckle, out var jointComponent))
+        {
+            foreach (var joint in jointComponent.GetJoints.Values)
+            {
+                if (joint.GetOther(buckle) == strap)
+                    return false;
+            }
+        }
+
         Buckle((buckle, buckleComp), (strap, strapComp), user);
         return true;
+    }
+
+    private bool TryReleaseBucklePull(EntityUid puller, EntityUid pulled)
+    {
+        if (_pulling.GetPulling(puller) != pulled)
+            return true;
+
+        return TryComp<PullableComponent>(pulled, out var pullable) && _pulling.TryStopPull(pulled, pullable);
     }
 
     private void Buckle(Entity<BuckleComponent> buckle, Entity<StrapComponent> strap, EntityUid? user)
@@ -410,10 +443,11 @@ public abstract partial class SharedBuckleSystem
         _rotationVisuals.SetHorizontalAngle(buckle.Owner, strap.Comp.Rotation);
 
         var xform = Transform(buckle);
-        var coords = new EntityCoordinates(strap, strap.Comp.BuckleOffset + _rmcBuckle.GetOffset(buckle.Owner));
+        var coords = new EntityCoordinates(strap, GetRiderOffset(buckle.Owner, strap.Comp));
         _transform.SetCoordinates(buckle, xform, coords, rotation: Angle.Zero);
 
-        _joints.SetRelay(buckle, strap);
+        if (strap.Comp.RelayJoints)
+            _joints.SetRelay(buckle, strap);
 
         switch (strap.Comp.Position)
         {
@@ -436,6 +470,30 @@ public abstract partial class SharedBuckleSystem
 
         DebugTools.AssertEqual(xform.ParentUid, strap.Owner);
     }
+
+    /// <summary>
+    /// Updates a strap's local offset and repositions the riders already attached to it.
+    /// </summary>
+    public void SetBuckleOffset(Entity<StrapComponent> strap, Vector2 offset)
+    {
+        if (strap.Comp.BuckleOffset == offset)
+            return;
+
+        strap.Comp.BuckleOffset = offset;
+        Dirty(strap);
+
+        foreach (var rider in strap.Comp.BuckledEntities.ToArray())
+        {
+            if (!TryComp<TransformComponent>(rider, out var transform) || transform.ParentUid != strap.Owner)
+                continue;
+
+            var coordinates = new EntityCoordinates(strap, GetRiderOffset(rider, strap.Comp));
+            _transform.SetCoordinates(rider, transform, coordinates);
+        }
+    }
+
+    private Vector2 GetRiderOffset(EntityUid rider, StrapComponent strap) =>
+        strap.BuckleOffset + _rmcBuckle.GetOffset(rider);
 
     /// <summary>
     /// Tries to unbuckle the Owner of this component from its current strap.
@@ -510,7 +568,7 @@ public abstract partial class SharedBuckleSystem
             _transform.SetWorldRotationNoLerp((buckle, buckleXform), oldBuckledToWorldRot);
 
             // TODO: This is doing 4 moveevents this is why I left the warning in, if you're going to remove it make it only do 1 moveevent.
-            var offset = strap.Comp.BuckleOffset + _rmcBuckle.GetOffset(buckle.Owner);
+            var offset = GetRiderOffset(buckle.Owner, strap.Comp);
             if (offset != Vector2.Zero)
             {
                 buckleXform.Coordinates = buckledLocation; //RMC14
@@ -591,7 +649,11 @@ public abstract partial class SharedBuckleSystem
         if (args.Cancelled || args.Handled || args.Target == null || args.Used == null)
             return;
 
-        args.Handled = TryBuckle(args.Target.Value, args.User, args.Used.Value, popup: false);
+        var popup = TryComp<StrapComponent>(args.Used, out var strap) && strap.DelayBuckleInteractions;
+        if (popup && entity.Comp.Buckled)
+            return;
+
+        args.Handled = TryBuckle(args.Target.Value, args.User, args.Used.Value, popup: popup);
     }
 
     /// <summary>
@@ -604,6 +666,9 @@ public abstract partial class SharedBuckleSystem
     private void BuckleDoafterEarly(Entity<BuckleComponent> entity, BuckleDoAfterEvent args, CancellableEntityEventArgs ev)
     {
         if (args.Target == null || args.Used == null)
+            return;
+
+        if (TryComp<StrapComponent>(args.Used, out var strap) && strap.DelayBuckleInteractions)
             return;
 
         if (TryComp<CuffableComponent>(args.Target, out var targetCuffableComp) && targetCuffableComp.CuffedHandCount > 0

@@ -36,6 +36,12 @@ public abstract partial class SharedBuckleSystem
         if (!_rmcBuckle.CanBuckle(args.User, args.Dragged))
             return;
 
+        if (component.DelayBuckleInteractions)
+        {
+            args.Handled = TryBuckleFromInteraction(args.Dragged, args.User, uid, component);
+            return;
+        }
+
         if (args.Dragged == args.User)
         {
             if (!TryComp(args.User, out BuckleComponent? buckle))
@@ -106,7 +112,7 @@ public abstract partial class SharedBuckleSystem
             if (!_rmcBuckle.CanBuckle(args.User, args.User, false))
                 return;
 
-            TryBuckle(args.User, args.User, uid, buckle, popup: true);
+            TryBuckleFromInteraction(args.User, args.User, uid, component, buckle);
             args.Handled = true;
             return;
         }
@@ -184,7 +190,7 @@ public abstract partial class SharedBuckleSystem
         {
             InteractionVerb verb = new()
             {
-                Act = () => TryBuckle(args.User, args.User, args.Target, buckle),
+                Act = () => TryBuckleFromInteraction(args.User, args.User, args.Target, component, buckle),
                 Category = VerbCategory.Buckle,
                 Text = Loc.GetString("verb-self-target-pronoun")
             };
@@ -205,7 +211,7 @@ public abstract partial class SharedBuckleSystem
             var isPlayer = _playerManager.TryGetSessionByEntity(@using, out var _);
             InteractionVerb verb = new()
             {
-                Act = () => TryBuckle(@using, args.User, args.Target, usingBuckle),
+                Act = () => TryBuckleFromInteraction(@using, args.User, args.Target, component, usingBuckle),
                 Category = VerbCategory.Buckle,
                 Text = Identity.Name(@using, EntityManager),
                 // just a held object, the user is probably just trying to sit down.
@@ -215,6 +221,31 @@ public abstract partial class SharedBuckleSystem
 
             args.Verbs.Add(verb);
         }
+    }
+
+    private bool TryBuckleFromInteraction(
+        EntityUid buckleUid,
+        EntityUid user,
+        EntityUid strapUid,
+        StrapComponent strap,
+        BuckleComponent? buckle = null)
+    {
+        if (!strap.DelayBuckleInteractions)
+            return TryBuckle(buckleUid, user, strapUid, buckle);
+
+        if (!Resolve(buckleUid, ref buckle, false) || buckle.Buckled ||
+            !CanBuckle(buckleUid, user, strapUid, true, out _, buckle))
+            return false;
+
+        var args = new DoAfterArgs(EntityManager, user, strap.BuckleDoafterTime, new BuckleDoAfterEvent(),
+            buckleUid, buckleUid, strapUid)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            BlockDuplicate = true,
+            CancelDuplicate = false,
+        };
+        return _doAfter.TryStartDoAfter(args);
     }
 
     private void AddUnbuckleVerb(EntityUid uid, BuckleComponent component, GetVerbsEvent<InteractionVerb> args)

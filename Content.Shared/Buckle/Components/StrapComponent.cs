@@ -44,6 +44,18 @@ public sealed partial class StrapComponent : Component
     public Vector2 BuckleOffset = Vector2.Zero;
 
     /// <summary>
+    /// Keeps the rider at the seat offset on the client when the two transforms interpolate independently.
+    /// </summary>
+    [DataField]
+    public bool LockClientBuckleOffset;
+
+    /// <summary>
+    /// Whether the rider's physics joints should act on the strap while buckled.
+    /// </summary>
+    [DataField]
+    public bool RelayJoints = true;
+
+    /// <summary>
     /// The angle to rotate the player by when they get strapped
     /// </summary>
     [DataField]
@@ -84,6 +96,12 @@ public sealed partial class StrapComponent : Component
     /// </summary>
     [DataField]
     public float BuckleDoafterTime = 2f;
+
+    /// <summary>
+    /// Applies the buckle delay to self-buckling and shortcuts such as interaction verbs.
+    /// </summary>
+    [DataField]
+    public bool DelayBuckleInteractions;
 
     /// <summary>
     /// Whether InteractHand will buckle the user to the strap.
