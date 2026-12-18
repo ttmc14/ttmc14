@@ -28,3 +28,59 @@
   - type: MCTimedDespawnDisappearanceVisuals
     maxAlpha: 0.353
     lifetime: 22
+
+- type: entity
+  parent: MCSmoke
+  id: MCSmokeX50
+  suffix: MC, X50
+  components:
+  - type: Sprite
+    color: "#c9b93680"
+  - type: MCEdgeSpreader
+    range: 5
+    delay: 0.2
+  - type: TimedDespawn
+    lifetime: 12
+  - type: MCTimedDespawnDisappearanceVisuals
+    maxAlpha: 0.5
+    lifetime: 12
+  - type: MCSmokeDamage
+    damage:
+      types:
+        MCBurn: 4
+
+- type: entity
+  parent: MCSmoke
+  id: MCSmokePhosphorus
+  suffix: MC, Phosphorus
+  components:
+  - type: Sprite
+    color: "#fff9ed80"
+  - type: MCEdgeSpreader
+    range: 6
+    delay: 0.2
+  - type: TimedDespawn
+    lifetime: 14
+  - type: MCTimedDespawnDisappearanceVisuals
+    maxAlpha: 0.5
+    lifetime: 14
+  - type: MCSmokeDamage
+    damage:
+      types:
+        MCBurn: 6
+
+- type: entity
+  parent: MCSmokeTanglefoot
+  id: MCSmokeRocketTanglefoot
+  suffix: MC, RocketTanglefoot
+  components:
+  - type: Sprite
+    color: "#79169780"
+  - type: MCEdgeSpreader
+    range: 5
+    delay: 0.2
+  - type: TimedDespawn
+    lifetime: 12
+  - type: MCTimedDespawnDisappearanceVisuals
+    maxAlpha: 0.5
+    lifetime: 12

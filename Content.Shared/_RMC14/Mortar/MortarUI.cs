@@ -22,3 +22,9 @@ public sealed class MortarDialBuiMsg(Vector2i target) : BoundUserInterfaceMessag
 
 [Serializable, NetSerializable]
 public sealed class MortarViewCamerasMsg : BoundUserInterfaceMessage;
+
+/// <summary>
+/// Requests a salvo using the server's loaded ammunition and current target.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class MortarFireMsg : BoundUserInterfaceMessage;

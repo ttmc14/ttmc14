@@ -1,4 +1,5 @@
 ﻿using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Mortar;
 
@@ -6,6 +7,15 @@ namespace Content.Shared._RMC14.Mortar;
 [Access(typeof(SharedMortarSystem))]
 public sealed partial class MortarShellComponent : Component
 {
+    [DataField]
+    public MortarCaliber Caliber;
+
+    [DataField]
+    public float FlightSpeed;
+
+    [DataField]
+    public EntProtoId? ImpactSmoke;
+
     [DataField, AutoNetworkedField]
     public TimeSpan LoadDelay = TimeSpan.FromSeconds(1.5);
 

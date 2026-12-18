@@ -136,6 +136,30 @@
         points: 45
       - id: MCRangefinder
         points: 2
+      - id: MCMortarKnee
+        points: 20
+      - id: MCMortarDouble
+        points: 40
+      - id: MCCrateHowitzerKit
+        points: 45
+      - id: MCCrateMLRSKit
+        points: 45
+      - id: MCMortarKneeHE
+        points: 1
+      - id: MCHowitzerHE
+        points: 2
+      - id: MCHowitzerIncendiary
+        points: 2
+      - id: MCHowitzerTanglefoot
+        points: 2
+      - id: MCHowitzerWP
+        points: 2
+      - id: MCMLRSRocket
+        points: 1
+      - id: MCMLRSRocketGas
+        points: 1
+      - id: MCMLRSRocketTangle
+        points: 1
       # AI remote targeting module
       - id: MCMortarShellHE
         points: 1

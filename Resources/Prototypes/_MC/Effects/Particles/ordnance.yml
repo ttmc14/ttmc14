@@ -23,6 +23,30 @@
     color: "#c6c5c0cb"
     endColor: "#96948c97"
     opacityOverLife: [0.71, 1, 0.69, 0.29, 0]
+  - count: 1
+    sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+      state: mortar_he
+    emissionAngle: 180
+    spread: 0
+    speed: 14
+    lifetime: 0.36
+    size: 0.8, 0.8
+    opacityOverLife: [1, 1, 1, 0]
+  - count: 0
+    rate: 36
+    duration: 0.34
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    emissionTravel: 0, 4.76
+    speed: 0.12
+    lifetime: 0.6
+    radius: 0.06
+    size: 0.23, 0.23
+    endScale: 1.8
+    color: "#bbb9afb0"
+    opacityOverLife: [1, 0.5, 0]
 
 - type: mcParticleEffect
   id: MCParticleMortarDescent

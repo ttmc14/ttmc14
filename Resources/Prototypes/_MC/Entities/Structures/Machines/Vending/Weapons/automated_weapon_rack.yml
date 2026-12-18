@@ -120,6 +120,10 @@
         amount: 30
     - name: mc-vendor-category-grenades
       entries:
+      - id: MCMortarKnee
+        amount: 4
+      - id: MCMortarKneeHE
+        amount: 40
       - id: MCWeaponLauncherGl81
         amount: 4
       - id: MCWeaponLauncherGl70

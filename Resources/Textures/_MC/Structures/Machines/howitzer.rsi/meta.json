@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "UngaMarines-13, https://github.com/UngaCo/UngaMarines-13/blob/4393675af57/icons/obj/artillery/howitzer.dmi (repacked as RSI)",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "howitzer",
+      "directions": 4
+    },
+    {
+      "name": "howitzer_deployed",
+      "directions": 4
+    },
+    {
+      "name": "howitzer_deployed_fire",
+      "directions": 4,
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    }
+  ]
+}

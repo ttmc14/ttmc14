@@ -1,0 +1,254 @@
+- type: mcParticleEffect
+  id: MCParticleMLRSLaunch
+  layers:
+  - count: 5
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke4
+    emissionAngle: 180
+    spread: 19
+    radius: 0.11
+    speed: 5.25
+    speedVariation: 1.2
+    drag: 2.4
+    lifetime: 0.85
+    lifetimeVariation: 0.22
+    size: 0.42, 0.42
+    endScale: 2
+    color: "#fbc27aca"
+    opacityOverLife: [1, 0.7, 0]
+  - count: 1
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    lifetime: 0.12
+    size: 0.65, 0.65
+    unshaded: true
+    opacityOverLife: [1, 0]
+  - count: 1
+    sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+      state: shell
+    emissionAngle: 180
+    spread: 0
+    speed: 21
+    lifetime: 0.36
+    size: 0.65, 0.65
+    opacityOverLife: [1, 1, 1, 0]
+  - count: 0
+    rate: 24
+    duration: 0.34
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    emissionTravel: 0, 7.14
+    speed: 0.12
+    lifetime: 0.6
+    radius: 0.06
+    size: 0.23, 0.23
+    endScale: 1.8
+    color: "#bbb9afb0"
+    opacityOverLife: [1, 0.5, 0]
+
+- type: mcParticleEffect
+  id: MCParticleMLRSDescent
+  layers:
+  - count: 0
+    rate: 27
+    duration: 0.35
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, 7.56
+    emissionTravel: 0, -7.35
+    lifetime: 0.75
+    radius: 0.06
+    speed: 0.12
+    size: 0.23, 0.23
+    endScale: 2
+    color: "#fbc27aca"
+    opacityOverLife: [1, 0.65, 0]
+  - count: 1
+    sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+      state: shell
+    offset: 0, 7.56
+    speed: 21
+    lifetime: 0.36
+    spread: 0
+    size: 0.65, 0.65
+    endColor: White
+  - count: 0
+    rate: 28
+    duration: 0.34
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    offset: 0, 7.9
+    emissionTravel: 0, -7.14
+    lifetime: 0.11
+    size: 0.18, 0.33
+    unshaded: true
+    opacityOverLife: [1, 0]
+
+- type: mcParticleEffect
+  id: MCParticleHowitzerLaunch
+  layers:
+  - count: 22
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke4
+    emissionAngle: 180
+    spread: 75
+    radius: 0.45
+    speed: 4.75
+    speedVariation: 1.2
+    drag: 2.4
+    lifetime: 0.85
+    lifetimeVariation: 0.22
+    size: 0.42, 0.42
+    endScale: 2
+    color: "#fbebd3cc"
+    opacityOverLife: [1, 0.7, 0]
+  - count: 1
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    lifetime: 0.12
+    size: 1.2, 1.2
+    unshaded: true
+    opacityOverLife: [1, 0]
+  - count: 1
+    sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+      state: mortar_he
+    emissionAngle: 180
+    spread: 0
+    speed: 19
+    lifetime: 0.36
+    size: 1.2, 1.2
+    opacityOverLife: [1, 1, 1, 0]
+  - count: 0
+    rate: 36
+    duration: 0.34
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    emissionTravel: 0, 6.46
+    speed: 0.12
+    lifetime: 0.6
+    radius: 0.06
+    size: 0.23, 0.23
+    endScale: 1.8
+    color: "#bbb9afb0"
+    opacityOverLife: [1, 0.5, 0]
+
+- type: mcParticleEffect
+  id: MCParticleHowitzerDescent
+  layers:
+  - count: 0
+    rate: 64
+    duration: 0.35
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, 6.84
+    emissionTravel: 0, -6.65
+    lifetime: 0.75
+    radius: 0.06
+    speed: 0.12
+    size: 0.43, 0.43
+    endScale: 2
+    color: "#fbebd3cc"
+    opacityOverLife: [1, 0.65, 0]
+  - count: 1
+    sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+      state: mortar_he
+    offset: 0, 6.84
+    speed: 19
+    lifetime: 0.36
+    spread: 0
+    size: 1.2, 1.2
+    endColor: White
+
+- type: mcParticleEffect
+  id: MCParticleKneeLaunch
+  layers:
+  - count: 6
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_96.rsi
+      state: smoke4
+    emissionAngle: 180
+    spread: 19
+    radius: 0.12
+    speed: 3.5
+    speedVariation: 1.2
+    drag: 2.4
+    lifetime: 0.85
+    lifetimeVariation: 0.22
+    size: 0.42, 0.42
+    endScale: 2
+    color: "#d5d3cacc"
+    opacityOverLife: [1, 0.7, 0]
+  - count: 1
+    sprites:
+    - sprite: Effects/fire.rsi
+      state: fire
+    lifetime: 0.12
+    size: 0.55, 0.55
+    unshaded: true
+    opacityOverLife: [1, 0]
+  - count: 1
+    sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+      state: mortar_he
+    emissionAngle: 180
+    spread: 0
+    speed: 12
+    lifetime: 0.36
+    size: 0.55, 0.55
+    opacityOverLife: [1, 1, 1, 0]
+  - count: 0
+    rate: 36
+    duration: 0.34
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    emissionTravel: 0, 4.08
+    speed: 0.12
+    lifetime: 0.6
+    radius: 0.06
+    size: 0.23, 0.23
+    endScale: 1.8
+    color: "#bbb9afb0"
+    opacityOverLife: [1, 0.5, 0]
+
+- type: mcParticleEffect
+  id: MCParticleKneeDescent
+  layers:
+  - count: 0
+    rate: 32
+    duration: 0.35
+    sprites:
+    - sprite: _MC/Effects/Particles/smoke_32.rsi
+      state: smoke
+    offset: 0, 5.04
+    emissionTravel: 0, -4.90
+    lifetime: 0.75
+    radius: 0.06
+    speed: 0.12
+    size: 0.20, 0.20
+    endScale: 2
+    color: "#d5d3cacc"
+    opacityOverLife: [1, 0.65, 0]
+  - count: 1
+    sprites:
+    - sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+      state: mortar_he
+    offset: 0, 5.04
+    speed: 14
+    lifetime: 0.36
+    spread: 0
+    size: 0.55, 0.55
+    endColor: White

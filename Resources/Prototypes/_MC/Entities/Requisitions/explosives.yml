@@ -112,3 +112,77 @@
         entities:
         - MCMortarShellTanglefoot
         - MCMortarShellTanglefoot
+      # The TA-55DB is supplied as a deployable kit in MC.
+      - icon:
+          sprite: _MC/Structures/Machines/mortar.rsi
+          state: mortar_db_deployed
+        cost: 250
+        entities:
+        - MCMortarDouble
+      - icon:
+          sprite: _MC/Structures/Machines/knee_mortar.rsi
+          state: knee_mortar_deployed
+        cost: 50
+        entities:
+        - MCMortarKnee
+      - icon:
+          sprite: _MC/Structures/Machines/howitzer.rsi
+          state: howitzer_deployed
+        cost: 500
+        entities:
+        - MCHowitzer
+      - icon:
+          sprite: _MC/Structures/Machines/mortar.rsi
+          state: mlrs_deployed
+        cost: 450
+        entities:
+        - MCMLRS
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+          state: mortar_he
+        cost: 5
+        entities:
+        - MCMortarKneeHE
+        - MCMortarKneeHE
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+          state: mortar_he
+        cost: 30
+        entities:
+        - MCHowitzerHE
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+          state: mortar_inc
+        cost: 30
+        entities:
+        - MCHowitzerIncendiary
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+          state: mortar_smk
+        cost: 45
+        entities:
+        - MCHowitzerWP
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
+          state: mortar_fsh
+        cost: 45
+        entities:
+        - MCHowitzerTanglefoot
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+          state: shell
+        cost: 40
+        entities:
+        - MCMLRSCase
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+          state: shell_smoke
+        cost: 50
+        entities:
+        - MCMLRSCaseGas
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+          state: shell_tanglefoot
+        cost: 50
+        entities:
+        - MCMLRSCaseTangle

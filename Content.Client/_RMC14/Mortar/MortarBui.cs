@@ -34,6 +34,8 @@ public sealed class MortarBui(EntityUid owner, Enum uiKey) : BoundUserInterface(
 
         if (EntMan.TryGetComponent(Owner, out MortarComponent? mortar))
         {
+            _window.FireButton.Visible = mortar.Capacity > 0;
+            _window.FireButton.OnPressed += _ => SendMessage(new MortarFireMsg());
             SetSpinBox(_window.TargetX, mortar.MaxTarget, mortar.Target.X);
             SetSpinBox(_window.TargetY, mortar.MaxTarget, mortar.Target.Y);
             SetSpinBox(_window.DialX, mortar.MaxDial, mortar.Dial.X);

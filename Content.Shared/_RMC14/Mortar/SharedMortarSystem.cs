@@ -11,6 +11,7 @@ using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Rangefinder;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Chat;
 using Content.Shared.Construction.Components;
@@ -20,6 +21,7 @@ using Content.Shared.Database;
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
@@ -39,6 +41,7 @@ namespace Content.Shared._RMC14.Mortar;
 
 public abstract class SharedMortarSystem : EntitySystem
 {
+    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
     [Dependency] private readonly MCGunshotAudioSystem _gunshotAudio = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogs = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
@@ -48,6 +51,8 @@ public abstract class SharedMortarSystem : EntitySystem
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly FixtureSystem _fixture = default!;
     [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
@@ -62,6 +67,9 @@ public abstract class SharedMortarSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+
+
+    private const string ChamberId = "mc_artillery_chamber";
 
     private EntityQuery<TransformComponent> _transformQuery;
 
@@ -96,6 +104,7 @@ public abstract class SharedMortarSystem : EntitySystem
         Subs.BuiEvents<MortarComponent>(MortarUiKey.Key,
             subs =>
             {
+                subs.Event<MortarFireMsg>(OnFireRequest);
                 subs.Event<MortarTargetBuiMsg>(OnMortarTargetBui);
                 subs.Event<MortarDialBuiMsg>(OnMortarDialBui);
                 subs.Event<MortarViewCamerasMsg>(OnMortarViewCameras);
@@ -203,6 +212,9 @@ public abstract class SharedMortarSystem : EntitySystem
 
     private void OnMortarInteractUsing(Entity<MortarComponent> mortar, ref InteractUsingEvent args)
     {
+        if (args.Handled)
+            return;
+
         var used = args.Used;
         var user = args.User;
 
@@ -223,14 +235,12 @@ public abstract class SharedMortarSystem : EntitySystem
         if (TryComp(used, out MortarShellComponent? shell))
         {
             args.Handled = true;
-            if (!HasSkillPopup(mortar, user, true))
-                return;
-
-            if (!CanLoadPopup(mortar, (used, shell), user, out _, out _))
+            if (!CanChamber(mortar, (used, shell), user))
                 return;
 
             var ev = new LoadMortarShellDoAfterEvent();
-            var doAfter = new DoAfterArgs(EntityManager, user, shell.LoadDelay, ev, mortar, mortar, used)
+            var delay = mortar.Comp.ReloadTime ?? shell.LoadDelay;
+            var doAfter = new DoAfterArgs(EntityManager, user, delay, ev, mortar, mortar, used)
             {
                 BreakOnMove = true,
                 BreakOnHandChange = true,
@@ -265,27 +275,136 @@ public abstract class SharedMortarSystem : EntitySystem
         if (!TryComp(shellId, out MortarShellComponent? shell))
             return;
 
-        if (!mortar.Comp.Deployed)
+        if (!CanOperate(mortar, user) || !_hands.IsHolding(user, shellId) ||
+            !CanChamber(mortar, (shellId, shell), user))
             return;
 
-        if (HasComp<ActiveMortarShellComponent>(shellId))
+        if (mortar.Comp.Capacity == 0)
+        {
+            TryLaunch(mortar, (shellId, shell), user, TimeSpan.Zero);
+            return;
+        }
+
+        var chamber = _container.EnsureContainer<Container>(mortar, ChamberId);
+        if (!_container.Insert(shellId, chamber))
             return;
 
-        if (!CanLoadPopup(mortar, (shellId, shell), user, out var travelTime, out var coordinates))
+        _popup.PopupEntity(Loc.GetString("mc-artillery-loaded",
+            ("count", chamber.ContainedEntities.Count), ("max", mortar.Comp.Capacity)), user, user);
+    }
+
+    private bool CanChamber(Entity<MortarComponent> mortar, Entity<MortarShellComponent> shell, EntityUid user)
+    {
+        if (!mortar.Comp.Deployed || !Transform(mortar).Anchored || HasComp<XenoComponent>(user) ||
+            HasComp<ActiveMortarShellComponent>(shell) || !HasSkillPopup(mortar, user, false))
+            return false;
+
+        if (!AcceptsShell(mortar.Comp.Caliber, shell.Comp.Caliber))
+        {
+            _popup.PopupClient(Loc.GetString("mc-artillery-caliber"), user, user);
+            return false;
+        }
+
+        if (mortar.Comp.Capacity == 0)
+            return true;
+
+        if (!_container.TryGetContainer(mortar, ChamberId, out var chamber) ||
+            chamber.ContainedEntities.Count < mortar.Comp.Capacity)
+            return true;
+
+        _popup.PopupClient(Loc.GetString("mc-artillery-full"), user, user);
+        return false;
+    }
+
+    /// <summary>
+    /// Checks ammunition compatibility, including the common illumination round.
+    /// </summary>
+    public static bool AcceptsShell(MortarCaliber weapon, MortarCaliber shell) =>
+        weapon == shell || shell == MortarCaliber.Flare &&
+        weapon is MortarCaliber.Standard or MortarCaliber.Knee or MortarCaliber.Howitzer;
+
+    private void OnFireRequest(Entity<MortarComponent> mortar, ref MortarFireMsg args) =>
+        FireSalvo(mortar, args.Actor);
+
+    private bool CanOperate(Entity<MortarComponent> mortar, EntityUid user) =>
+        mortar.Comp.Deployed && Transform(mortar).Anchored && !HasComp<XenoComponent>(user) &&
+        _blocker.CanInteract(user, mortar.Owner) && _interaction.InRangeUnobstructed(user, mortar.Owner);
+
+    private void Unload(Entity<MortarComponent> mortar, EntityUid user)
+    {
+        if (_net.IsClient || !CanOperate(mortar, user) || !HasSkillPopup(mortar, user, false) ||
+            !_container.TryGetContainer(mortar, ChamberId, out var chamber) || chamber.ContainedEntities.Count == 0)
             return;
 
-        _adminLogs.Add(LogType.RMCMortar, LogImpact.High, $"Mortar {ToPrettyString(mortar)} shell {ToPrettyString(shellId)} shot by {ToPrettyString(user)} aimed at {coordinates}");
+        _container.Remove(chamber.ContainedEntities[^1], chamber);
+    }
 
+    private void FireSalvo(Entity<MortarComponent> mortar, EntityUid user)
+    {
+        if (_net.IsClient || mortar.Comp.Capacity <= 0 || !CanOperate(mortar, user))
+            return;
+
+        if (!_container.TryGetContainer(mortar, ChamberId, out var chamber) || chamber.ContainedEntities.Count == 0)
+        {
+            _popup.PopupEntity(Loc.GetString("mc-artillery-empty"), user, user);
+            return;
+        }
+
+        var count = Math.Min(mortar.Comp.SalvoSize, chamber.ContainedEntities.Count);
+        var fired = 0;
+        while (fired < count && chamber.ContainedEntities.Count > 0)
+        {
+            var id = chamber.ContainedEntities[0];
+            if (!TryComp(id, out MortarShellComponent? shell) || HasComp<ActiveMortarShellComponent>(id) ||
+                !AcceptsShell(mortar.Comp.Caliber, shell.Caliber) ||
+                !TryLaunch(mortar, (id, shell), user, mortar.Comp.ShotInterval * fired))
+                break;
+
+            fired++;
+        }
+
+        if (fired > 0)
+        {
+            mortar.Comp.LastFiredAt = _timing.CurTime + mortar.Comp.ShotInterval * (fired - 1);
+            Dirty(mortar);
+        }
+    }
+
+    private bool TryLaunch(
+        Entity<MortarComponent> mortar,
+        Entity<MortarShellComponent> round,
+        EntityUid user,
+        TimeSpan delay)
+    {
+        if (!CanLoadPopup(mortar, round, user, out var travelTime, out var coordinates))
+            return false;
+
+        var shellId = round.Owner;
+        var shell = round.Comp;
         var container = _container.EnsureContainer<Container>(mortar, mortar.Comp.ContainerId);
         if (!_container.Insert(shellId, container))
-            return;
+            return false;
 
-        var time = _timing.CurTime;
-        mortar.Comp.LastFiredAt = time;
+        _adminLogs.Add(LogType.RMCMortar, LogImpact.High,
+            $"Mortar {ToPrettyString(mortar)} shell {ToPrettyString(shellId)} " +
+            $"shot by {ToPrettyString(user)} aimed at {coordinates}");
 
+        var time = _timing.CurTime + delay;
+        if (mortar.Comp.Capacity == 0)
+        {
+            mortar.Comp.LastFiredAt = time;
+            Dirty(mortar);
+        }
+
+        // Keep every impact audible, but avoid stacking two popups per rocket on nearby players.
+        var suppressPopup = delay != TimeSpan.Zero && mortar.Comp.Caliber == MortarCaliber.Rocket;
         var active = new ActiveMortarShellComponent
         {
-            Coordinates = _transform.ToCoordinates(coordinates),
+            WarnRange = suppressPopup ? 0 : 15,
+            ImpactWarned = suppressPopup,
+            Launcher = mortar.Owner,
+            LaunchAt = time,
+            Coordinates = coordinates,
             WarnAt = time + travelTime,
             ImpactWarnAt = time + travelTime + shell.ImpactWarningDelay,
             LandAt = time + travelTime + shell.ImpactDelay,
@@ -295,13 +414,17 @@ public abstract class SharedMortarSystem : EntitySystem
         var scheduled = new MCOrdnanceScheduledEvent(shellId, active.Coordinates, active.LandAt);
         RaiseLocalEvent(shellId, ref scheduled);
 
-        var selfMsg = Loc.GetString("rmc-mortar-shell-load-finish-self", ("mortar", mortar), ("shell", shellId));
-        var othersMsg = Loc.GetString("rmc-mortar-shell-load-finish-others", ("user", user), ("mortar", mortar), ("shell", shellId));
-        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+        if (delay == TimeSpan.Zero)
+        {
+            var message = Loc.GetString("rmc-mortar-shell-fire", ("mortar", mortar));
+            _popup.PopupEntity(message, mortar, PopupType.MediumCaution);
+        }
 
-        othersMsg = Loc.GetString("rmc-mortar-shell-fire", ("mortar", mortar));
-        _popup.PopupEntity(othersMsg, mortar, PopupType.MediumCaution);
+        return true;
+    }
 
+    private void PlayDischarge(Entity<MortarComponent> mortar)
+    {
         var filter = Filter.Pvs(mortar);
         _gunshotAudio.MarkGunshot(_audio.PlayPvs(mortar.Comp.FireSound, mortar));
 
@@ -326,7 +449,9 @@ public abstract class SharedMortarSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (!HasSkillPopup(mortar, args.User, true))
+        if (mortar.Comp.LastFiredAt > _timing.CurTime ||
+            (_container.TryGetContainer(mortar, ChamberId, out var chamber) && chamber.ContainedEntities.Count > 0) ||
+            !HasSkillPopup(mortar, args.User, true))
             args.Cancel();
     }
 
@@ -506,7 +631,7 @@ public abstract class SharedMortarSystem : EntitySystem
         Entity<MortarShellComponent> shell,
         EntityUid user,
         out TimeSpan travelTime,
-        out MapCoordinates coordinates)
+        out EntityCoordinates coordinates)
     {
         travelTime = default;
         coordinates = default;
@@ -526,6 +651,9 @@ public abstract class SharedMortarSystem : EntitySystem
     }
 
 
+    /// <summary>
+    /// Warns nearby players about incoming ordnance on their map.
+    /// </summary>
     public void PopupWarning(MapCoordinates coordinates, float range, LocId warning, LocId warningAbove, bool chat = false)
     {
         foreach (var session in _player.NetworkedSessions)
@@ -538,13 +666,13 @@ public abstract class SharedMortarSystem : EntitySystem
             }
 
             var sessionCoordinates = _transform.GetMapCoordinates(xform);
-            var distanceVec = (coordinates.Position - sessionCoordinates.Position);
-            var distance = distanceVec.Length();
-            if (distance > range)
+            var distanceVec = coordinates.Position - sessionCoordinates.Position;
+            var distanceSquared = distanceVec.LengthSquared();
+            if (distanceSquared > range * range)
                 continue;
 
             var direction = distanceVec.GetDir().ToString().ToUpperInvariant();
-            var msg = distance < 1
+            var msg = distanceSquared < 1
                 ? Loc.GetString(warningAbove)
                 : Loc.GetString(warning, ("direction", direction));
             _popup.PopupEntity(msg, recipient, recipient, PopupType.LargeCaution);
@@ -581,6 +709,7 @@ public abstract class SharedMortarSystem : EntitySystem
         RaiseLocalEvent(explosion, ref scheduled);
     }
 
+    /// <inheritdoc/>
     public override void Update(float frameTime)
     {
         if (_net.IsClient)
@@ -590,20 +719,43 @@ public abstract class SharedMortarSystem : EntitySystem
         var shells = EntityQueryEnumerator<ActiveMortarShellComponent>();
         while (shells.MoveNext(out var uid, out var active))
         {
+            if (time < active.LaunchAt || active.Launcher is null && time < active.WarnAt)
+                continue;
+
+            if (!active.Coordinates.IsValid(EntityManager))
+            {
+                QueueDel(uid);
+                continue;
+            }
+
+            if (active.Launcher is { } launcher)
+            {
+                active.Launcher = null;
+                if (TryComp(launcher, out MortarComponent? weapon))
+                {
+                    PlayDischarge((launcher, weapon));
+                }
+            }
+
             if (!active.Warned && time >= active.WarnAt)
             {
                 active.Warned = true;
-                var coordinates = _transform.ToMapCoordinates(active.Coordinates);
-                PopupWarning(coordinates,
-                    active.WarnRange,
-                    "rmc-mortar-shell-warning",
-                    "rmc-mortar-shell-warning-above");
+                Dirty(uid, active);
+                if (active.WarnRange > 0)
+                {
+                    PopupWarning(_transform.ToMapCoordinates(active.Coordinates),
+                        active.WarnRange,
+                        "rmc-mortar-shell-warning",
+                        "rmc-mortar-shell-warning-above");
+                }
+
                 _audio.PlayPvs(active.WarnSound, active.Coordinates);
             }
 
             if (!active.ImpactWarned && time >= active.ImpactWarnAt)
             {
                 active.ImpactWarned = true;
+                Dirty(uid, active);
                 var coordinates = _transform.ToMapCoordinates(active.Coordinates);
                 PopupWarning(coordinates,
                     active.WarnRange,
@@ -617,6 +769,11 @@ public abstract class SharedMortarSystem : EntitySystem
 
                 var ev = new MortarShellLandEvent(active.Coordinates);
                 RaiseLocalEvent(uid, ref ev);
+
+                if (TryComp(uid, out MortarShellComponent? shell) && shell.ImpactSmoke is { } smoke)
+                {
+                    Spawn(smoke, active.Coordinates);
+                }
 
                 _rmcExplosion.TriggerExplosive(uid);
 
@@ -788,6 +945,23 @@ public abstract class SharedMortarSystem : EntitySystem
         // Xenos cannot toggle mortar targeting mode
         if (HasComp<XenoComponent>(user))
             return;
+
+        if (mortar.Comp.Deployed && mortar.Comp.Capacity > 0 &&
+            _container.TryGetContainer(mortar, ChamberId, out var chamber) && chamber.ContainedEntities.Count > 0)
+        {
+            args.Verbs.Add(new AlternativeVerb
+            {
+                Act = () => Unload(mortar, user),
+                Text = Loc.GetString("mc-artillery-unload"),
+                Priority = -2,
+            });
+            args.Verbs.Add(new AlternativeVerb
+            {
+                Priority = -1,
+                Act = () => FireSalvo(mortar, user),
+                Text = Loc.GetString("mc-artillery-fire", ("count", chamber.ContainedEntities.Count)),
+            });
+        }
 
         // Toggle targeting mode verb
         var toggleModeVerb = new AlternativeVerb

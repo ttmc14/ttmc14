@@ -1,0 +1,418 @@
+- type: entity
+  parent: MCMortarKit
+  id: MCMortarKnee
+  name: TA-10 knee mortar
+  description: Deploy, load one round and fire from the targeting window.
+  components:
+  - type: Mortar
+    drop: MCMortarKnee
+    caliber: Knee
+    capacity: 1
+    salvoSize: 1
+    shotInterval: 0
+    minimumRange: 5
+    fireDelay: 4
+    reloadTime: 0.5
+    tilesPerOffset: 12
+    fireRandomOffset: [-3, -2, -1, 0, 1, 2, 3]
+    deployedState: knee_mortar_deployed
+    animationState: knee_mortar_deployed
+  - type: MCParticleOnDischarge
+    effect: MCParticleKneeLaunch
+  - type: Sprite
+    sprite: _MC/Structures/Machines/knee_mortar.rsi
+    layers:
+    - map: [ "mortar" ]
+      state: knee_mortar
+  - type: GenericVisualizer
+    visuals:
+      enum.MortarVisualLayers.State:
+        mortar:
+          Item: { state: knee_mortar }
+          Deployed: { state: knee_mortar_deployed }
+  - type: Item
+    size: Normal
+
+- type: entity
+  parent: MCMortarKit
+  id: MCMortarDouble
+  name: TA-55DB double mortar
+  description: Deploy, load up to 2 rounds and use the targeting window to fire up to 2 per salvo.
+  components:
+  - type: Mortar
+    drop: MCMortarDouble
+    caliber: Standard
+    capacity: 2
+    salvoSize: 2
+    shotInterval: 0.5
+    minimumRange: 15
+    fireDelay: 6
+    reloadTime: 2
+    tilesPerOffset: 15
+    fireRandomOffset: [-2, -1, 0, 1, 2]
+    deployedState: mortar_db_deployed
+    animationState: mortar_db_deployed_fire
+  - type: MCParticleOnDischarge
+    effect: MCParticleMortarLaunch
+  - type: Sprite
+    scale: 1, 1
+    layers:
+    - map: [ "mortar" ]
+      state: mortar_db
+  - type: GenericVisualizer
+    visuals:
+      enum.MortarVisualLayers.State:
+        mortar:
+          Item: { state: mortar_db }
+          Deployed: { state: mortar_db_deployed }
+
+- type: entity
+  parent: MCMortarKit
+  id: MCHowitzer
+  name: TA-100Y howitzer
+  description: Deploy, load one round and fire from the targeting window.
+  components:
+  - type: Mortar
+    drop: MCHowitzer
+    caliber: Howitzer
+    capacity: 1
+    salvoSize: 1
+    shotInterval: 0
+    minimumRange: 20
+    fireDelay: 10
+    reloadTime: 1
+    tilesPerOffset: 25
+    fireRandomOffset: [-1, 0, 1]
+    deployedState: howitzer_deployed
+    animationTime: 0.9
+    animationState: howitzer_deployed_fire
+  - type: MCParticleOnDischarge
+    effect: MCParticleHowitzerLaunch
+  - type: Sprite
+    sprite: _MC/Structures/Machines/howitzer.rsi
+    layers:
+    - map: [ "mortar" ]
+      state: howitzer
+  - type: GenericVisualizer
+    visuals:
+      enum.MortarVisualLayers.State:
+        mortar:
+          Item: { state: howitzer }
+          Deployed: { state: howitzer_deployed }
+
+- type: entity
+  parent: MCMortarKit
+  id: MCMLRS
+  name: TA-40L multiple rocket launcher
+  description: Deploy, load up to 32 rounds and use the targeting window to fire up to 16 per salvo.
+  components:
+  - type: Mortar
+    drop: MCMLRS
+    caliber: Rocket
+    capacity: 32
+    salvoSize: 16
+    shotInterval: 0.15
+    minimumRange: 20
+    fireDelay: 60
+    reloadTime: 0.25
+    tilesPerOffset: 25
+    fireRandomOffset: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]
+    deployedState: mlrs_deployed
+    animationState: mlrs_deployed_fire
+  - type: MCParticleOnDischarge
+    effect: MCParticleMLRSLaunch
+  - type: Sprite
+    scale: 1.25, 1.25
+    layers:
+    - map: [ "mortar" ]
+      state: mlrs
+  - type: GenericVisualizer
+    visuals:
+      enum.MortarVisualLayers.State:
+        mortar:
+          Item: { state: mlrs }
+          Deployed: { state: mlrs_deployed }
+
+- type: entity
+  parent: MCMortarShellBase
+  id: MCMortarKneeHE
+  name: 50mm HE mortar shell
+  description: Compatible with the TA-10.
+  components:
+  - type: Sprite
+    state: mortar_he
+    scale: 0.7, 0.7
+    color: "#c5e1c4"
+  - type: MortarShell
+    caliber: Knee
+    flightSpeed: 37.5
+  - type: MCParticleOnApproach
+    effect: MCParticleKneeDescent
+  - type: MCExplosive
+    power: 80
+    falloff: 30
+    explosionType: MC
+  - type: RMCScorchEffect
+
+- type: entity
+  parent: MCMortarShellBase
+  id: MCHowitzerHE
+  name: 150mm HE shell
+  description: Compatible with the TA-100Y.
+  components:
+  - type: Sprite
+    state: mortar_he
+    scale: 1.25, 1.25
+    color: "#ffffff"
+  - type: MortarShell
+    caliber: Howitzer
+    flightSpeed: 37.5
+  - type: MCParticleOnApproach
+    effect: MCParticleHowitzerDescent
+  - type: MCExplosive
+    power: 200
+    falloff: 100
+    explosionType: MC
+  - type: RMCScorchEffect
+
+- type: entity
+  parent: MCMortarShellBase
+  id: MCHowitzerIncendiary
+  name: 150mm incendiary shell
+  description: Compatible with the TA-100Y.
+  components:
+  - type: Sprite
+    state: mortar_inc
+    scale: 1.25, 1.25
+    color: "#ffffff"
+  - type: MortarShell
+    caliber: Howitzer
+    flightSpeed: 37.5
+  - type: MCParticleOnApproach
+    effect: MCParticleHowitzerDescent
+  - type: MCExplosive
+    power: 45
+    falloff: 30
+    explosionType: MC
+  - type: RMCScorchEffect
+  - type: TileFireOnTrigger
+    spawn: MCFireMortar
+    range: 5
+
+- type: entity
+  parent: MCMortarShellBase
+  id: MCHowitzerTanglefoot
+  name: 150mm Tanglefoot shell
+  description: Compatible with the TA-100Y.
+  components:
+  - type: Sprite
+    state: mortar_fsh
+    scale: 1.25, 1.25
+    color: "#cc91ff"
+  - type: MortarShell
+    caliber: Howitzer
+    flightSpeed: 37.5
+    impactSmoke: MCSmokeMortarTanglefoot
+  - type: MCParticleOnApproach
+    effect: MCParticleHowitzerDescent
+  - type: MCExplosive
+    power: 75
+    falloff: 25
+    explosionType: MC
+  - type: RMCScorchEffect
+
+- type: entity
+  parent: MCMortarShellBase
+  id: MCHowitzerWP
+  name: 150mm white phosphorus spotting shell
+  description: Compatible with the TA-100Y.
+  components:
+  - type: Sprite
+    state: mortar_smk
+    scale: 1.25, 1.25
+    color: "#ffffff"
+  - type: MortarShell
+    caliber: Howitzer
+    flightSpeed: 37.5
+    impactSmoke: MCSmokePhosphorus
+  - type: MCParticleOnApproach
+    effect: MCParticleHowitzerDescent
+  - type: MCExplosive
+    power: 15
+    falloff: 15
+    explosionType: MC
+  - type: RMCScorchEffect
+  - type: TileFireOnTrigger
+    spawn: MCFireMortar
+    range: 4
+
+- type: entity
+  parent: MCMortarShellBase
+  id: MCMLRSRocket
+  name: 60mm HE rocket
+  description: Compatible with the TA-40L.
+  components:
+  - type: Tag
+    tags:
+    - MCMLRSAmmo
+  - type: Sprite
+    sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+    state: shell
+    scale: 0.8, 0.8
+    color: "#ffcc88"
+  - type: MortarShell
+    caliber: Rocket
+    flightSpeed: 150
+  - type: MCParticleOnApproach
+    effect: MCParticleMLRSDescent
+  - type: MCExplosive
+    power: 70
+    falloff: 25
+    explosionType: MC
+  - type: RMCScorchEffect
+
+- type: entity
+  parent: MCMortarShellBase
+  id: MCMLRSRocketGas
+  name: 60mm X-50 rocket
+  description: Compatible with the TA-40L.
+  components:
+  - type: Tag
+    tags:
+    - MCMLRSAmmo
+  - type: Sprite
+    sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+    state: shell_smoke
+    scale: 0.8, 0.8
+    color: "#ffde55"
+  - type: MortarShell
+    caliber: Rocket
+    flightSpeed: 150
+    impactSmoke: MCSmokeX50
+  - type: MCParticleOnApproach
+    effect: MCParticleMLRSDescent
+  - type: MCExplosive
+    power: 30
+    falloff: 15
+    explosionType: MC
+  - type: RMCScorchEffect
+  - type: TileFireOnTrigger
+    spawn: MCFireMortar
+    range: 4
+
+- type: entity
+  parent: MCMortarShellBase
+  id: MCMLRSRocketTangle
+  name: 60mm T-33 rocket
+  description: Compatible with the TA-40L.
+  components:
+  - type: Tag
+    tags:
+    - MCMLRSAmmo
+  - type: Sprite
+    sprite: _MC/Objects/Weapons/Guns/Ammunition/Rockets/rl160_shell.rsi
+    state: shell_tanglefoot
+    scale: 0.8, 0.8
+    color: "#c584ff"
+  - type: MortarShell
+    caliber: Rocket
+    flightSpeed: 150
+    impactSmoke: MCSmokeRocketTanglefoot
+  - type: MCParticleOnApproach
+    effect: MCParticleMLRSDescent
+  - type: MCExplosive
+    power: 10
+    falloff: 2
+    explosionType: MC
+  - type: RMCScorchEffect
+
+- type: entity
+  parent: RMCCrateMortarAmmo
+  id: MCCrateHowitzerKit
+  name: TA-100Y kit
+  description: TA-100Y kit.
+  components:
+  - type: EntityStorage
+    capacity: 32
+  - type: StorageFill
+    contents:
+    - id: MCHowitzer
+      amount: 1
+    - id: MCRangefinder
+      amount: 1
+    - id: MCHowitzerHE
+      amount: 10
+    - id: MCHowitzerIncendiary
+      amount: 8
+    - id: MCHowitzerWP
+      amount: 4
+    - id: MCHowitzerTanglefoot
+      amount: 4
+    - id: MCMortarShellFlare
+      amount: 4
+
+- type: entity
+  parent: RMCCrateMortarAmmo
+  id: MCCrateMLRSKit
+  name: TA-40L kit
+  description: TA-40L kit.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MCMLRS
+      amount: 1
+    - id: MCRangefinder
+      amount: 1
+    - id: MCMLRSRocket
+      amount: 16
+
+- type: Tag
+  id: MCMLRSAmmo
+
+- type: entity
+  parent: MCStorageCase
+  id: MCMLRSCaseBase
+  abstract: true
+  components:
+  - type: Sprite
+    state: base-grenades
+  - type: Storage
+    grid:
+    - 0,0,15,3
+    whitelist:
+      tags:
+      - MCMLRSAmmo
+  - type: FixedItemSizeStorage
+
+- type: entity
+  parent: MCMLRSCaseBase
+  id: MCMLRSCase
+  name: TA-40L HE rocket case
+  description: Holds 16 60mm HE rockets for a single TA-40L salvo.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MCMLRSRocket
+      amount: 16
+
+- type: entity
+  parent: MCMLRSCaseBase
+  id: MCMLRSCaseGas
+  name: TA-40L X-50 rocket case
+  description: Holds 16 60mm X-50 rockets for a single TA-40L salvo.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MCMLRSRocketGas
+      amount: 16
+
+- type: entity
+  parent: MCMLRSCaseBase
+  id: MCMLRSCaseTangle
+  name: TA-40L T-33 rocket case
+  description: Holds 16 60mm T-33 rockets for a single TA-40L salvo.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MCMLRSRocketTangle
+      amount: 16

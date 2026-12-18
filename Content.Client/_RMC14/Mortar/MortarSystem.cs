@@ -26,7 +26,8 @@ public sealed class MortarSystem : SharedMortarSystem
             return;
         }
 
-        if (_animation.HasRunningAnimation(mortarId.Value, AnimationKey))
+        if (mortar.AnimationState == mortar.DeployedState ||
+            _animation.HasRunningAnimation(mortarId.Value, AnimationKey))
             return;
 
         _animation.Play(mortarId.Value,
@@ -41,7 +42,8 @@ public sealed class MortarSystem : SharedMortarSystem
                         KeyFrames =
                         {
                             new AnimationTrackSpriteFlick.KeyFrame(mortar.AnimationState, 0f),
-                            new AnimationTrackSpriteFlick.KeyFrame(mortar.DeployedState, 0.3f),
+                            new AnimationTrackSpriteFlick.KeyFrame(mortar.DeployedState,
+                                (float) mortar.AnimationTime.TotalSeconds),
                         },
                     },
                 },

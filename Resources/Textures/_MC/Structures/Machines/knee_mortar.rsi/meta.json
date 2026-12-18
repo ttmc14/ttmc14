@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "UngaMarines-13, https://github.com/UngaCo/UngaMarines-13/blob/4393675af57/icons/obj/artillery/knee_mortar.dmi (repacked as RSI)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "knee_mortar",
+      "directions": 1
+    },
+    {
+      "name": "knee_mortar_deployed",
+      "directions": 4
+    }
+  ]
+}

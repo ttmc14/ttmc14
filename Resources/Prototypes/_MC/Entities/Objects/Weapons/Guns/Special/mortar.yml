@@ -1,5 +1,3 @@
-# TODO: FUCKING PARITYYYYYYY
-
 - type: entity
   parent: MCItem
   id: MCMortarKit
@@ -52,7 +50,9 @@
     minimumRange: 15
     maximumRange: 1000
     maxDial: 15
-    fireDelay: 0.1
+    caliber: Standard
+    reloadTime: 0.5
+    fireDelay: 1
     tilesPerOffset: 15
     fireRandomOffset: [-2, -1, 1, 2]
     deployDelay: 1
@@ -146,6 +146,10 @@
   - type: Item
     size: Huge
   - type: MortarShell
+    caliber: Standard
+    flightSpeed: 37.5
+    impactDelay: 1
+    impactWarningDelay: 0.5
 
 - type: entity
   parent: MCMortarShellBase
@@ -192,8 +196,18 @@
     sprite: _MC/Objects/Weapons/Guns/Ammunition/Shells/mortar.rsi
     state: mortar_flr
   - type: MortarShell
+    caliber: Flare
   - type: MortarCameraShell
     flare: MCMortarFlare
+    camera: MCMortarCamera
+
+- type: entity
+  parent: RMCMortarCamera
+  id: MCMortarCamera
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCCamera
+    id: MCMortarKit
 
 - type: entity
   id: MCMortarFlare
@@ -227,9 +241,8 @@
     power: 15
     falloff: 5
     explosionType: MC
-  - type: SpawnOnTerminate
-    spawn: MCSmokeMortar
-    projectileAdjust: false
+  - type: MortarShell
+    impactSmoke: MCSmokeMortar
 
 - type: entity
   parent: MCMortarShellSmoke
@@ -239,8 +252,8 @@
   components:
   - type: Sprite
     state: mortar_fsh
-  - type: SpawnOnTerminate
-    spawn: MCSmokeMortarTanglefoot
+  - type: MortarShell
+    impactSmoke: MCSmokeMortarTanglefoot
 
 - type: entity
   parent: [ MCMPersonalStorage, RMCScabbardBase ]
@@ -314,6 +327,8 @@
   name: TA-50S mortar kit
   description: A crate containing a basic set of a mortar and some shells, to get an engineer started.
   components:
+  - type: EntityStorage
+    capacity: 34
   - type: StorageFill
     contents:
     - id: MCMortarKit
@@ -332,7 +347,8 @@
       amount: 4
     - id: MCMortarShellSmoke
       amount: 4
-    # /obj/item/mortal_shell/plasmaloss = 2
+    - id: MCMortarShellTanglefoot
+      amount: 2
 
 - type: Tag
   id: MCMortarKit

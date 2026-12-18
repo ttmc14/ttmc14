@@ -11,6 +11,21 @@ namespace Content.Shared._RMC14.Mortar;
 [Access(typeof(SharedMortarSystem))]
 public sealed partial class MortarComponent : Component
 {
+    [DataField]
+    public MortarCaliber Caliber;
+
+    [DataField]
+    public int Capacity;
+
+    [DataField]
+    public int SalvoSize = 1;
+
+    [DataField]
+    public TimeSpan ShotInterval;
+
+    [DataField]
+    public TimeSpan? ReloadTime;
+
     [DataField, AutoNetworkedField]
     public string ContainerId = "rmc_mortar_container";
 

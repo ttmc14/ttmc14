@@ -66,6 +66,8 @@
                     </BoxContainer>
                 </BoxContainer>
             </PanelContainer>
+            <Button Name="FireButton" Access="Public" Visible="False" HorizontalExpand="True"
+                    Text="{Loc 'mc-artillery-salvo'}" />
         </BoxContainer>
     </PanelContainer>
 </controls:MortarWindow>

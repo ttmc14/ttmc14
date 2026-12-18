@@ -8,6 +8,12 @@ namespace Content.Shared._RMC14.Mortar;
 [Access(typeof(SharedMortarSystem))]
 public sealed partial class ActiveMortarShellComponent : Component
 {
+    [ViewVariables(VVAccess.ReadWrite)]
+    public EntityUid? Launcher;
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan LaunchAt;
+
     [DataField, AutoNetworkedField]
     public EntityCoordinates Coordinates;
 
