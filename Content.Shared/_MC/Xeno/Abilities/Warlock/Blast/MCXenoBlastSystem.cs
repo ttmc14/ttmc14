@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Shared._MC.Damage;
 using Content.Shared._MC.Knockback;
 using Content.Shared._MC.Line;
@@ -30,7 +30,7 @@ public sealed class MCXenoBlastSystem : MCXenoAbilitySystem
     [Dependency] private readonly MCPhysicsFixtureCacheSystem _mcPhysicsFixtureCache = null!;
     [Dependency] private readonly MCZLevelShootingSystem _mcZLevelShooting = null!;
 
-
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -47,15 +47,44 @@ public sealed class MCXenoBlastSystem : MCXenoAbilitySystem
         if (!CanUseAction(entity, args.Action))
             return;
 
-        if (!_mcZLevelShooting.TryGetAbilityShotCoordinates(entity, args.Target, out var coordinatesStart, out var coordinatesTarget,
-                entity.Comp.Range, projectDownward: true))
+        if (!TryGetImpact(entity, args.Target, out var start, out var target))
             return;
+
+        var doAfter = new DoAfterArgs(
+            EntityManager,
+            entity.Owner,
+            entity.Comp.Delay,
+            new MCXenoBlastDoAfterEvent(args.Action, start, target, EntityManager),
+            entity.Owner)
+        {
+            BreakOnMove = true,
+        };
+
+        _doAfter.TryStartDoAfter(doAfter);
+    }
+
+    /// <summary>
+    /// Resolves the blast path for targeting and casting, including level changes and blocking fixtures.
+    /// </summary>
+    /// <returns>Whether the shot has a valid origin and a nonzero direction.</returns>
+    public bool TryGetImpact(
+        Entity<MCXenoBlastComponent> entity,
+        EntityCoordinates aim,
+        out MapCoordinates coordinatesStart,
+        out MapCoordinates finalTarget)
+    {
+        finalTarget = default;
+        if (!_mcZLevelShooting.TryGetAbilityShotCoordinates(entity, aim, out coordinatesStart,
+                out var coordinatesTarget, entity.Comp.Range, projectDownward: true))
+        {
+            return false;
+        }
 
         var direction = coordinatesTarget.Position - coordinatesStart.Position;
         var distance = direction.Length();
 
         if (distance <= 0)
-            return;
+            return false;
 
         var ray = new CollisionRay(
             coordinatesStart.Position,
@@ -71,24 +100,14 @@ public sealed class MCXenoBlastSystem : MCXenoAbilitySystem
             false
         );
 
-        var finalTarget = coordinatesTarget;
+        finalTarget = coordinatesTarget;
         foreach (var result in results)
         {
             finalTarget = new MapCoordinates(result.HitPos, coordinatesTarget.MapId);
             break;
         }
 
-        var doAfter = new DoAfterArgs(
-            EntityManager,
-            entity.Owner,
-            entity.Comp.Delay,
-            new MCXenoBlastDoAfterEvent(args.Action, coordinatesStart, finalTarget, EntityManager),
-            entity.Owner)
-        {
-            BreakOnMove = true,
-        };
-
-        _doAfter.TryStartDoAfter(doAfter);
+        return true;
     }
 
     private void OnDoAfter(Entity<MCXenoBlastComponent> entity, ref MCXenoBlastDoAfterEvent args)
@@ -152,7 +171,8 @@ public sealed class MCXenoBlastSystem : MCXenoAbilitySystem
             if (_physics.IntersectRayWithPredicate(mapId, ray, distance, Predicate).Any())
                 continue;
 
-            _mcDamageable.DealBombDamage(targetUid, entity.Comp.ArmorPiercing, entity.Comp.Damage, origin: entity, tool: entity);
+            _mcDamageable.DealBombDamage(targetUid, entity.Comp.ArmorPiercing, entity.Comp.Damage,
+                origin: entity, tool: entity);
             _mcStun.Slowdown(targetUid, entity.Comp.SlowdownDuration);
             _mcKnockback.Knockback(targetUid, direction, entity.Comp.KnockbackEntry);
 

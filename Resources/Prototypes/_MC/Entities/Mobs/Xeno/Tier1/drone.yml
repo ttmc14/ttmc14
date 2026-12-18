@@ -57,6 +57,7 @@
     - MCActionXenoPlantWeeds
     # Main
     - MCActionXenoAcidicSalve
+    - MCActionXenoEssenceLink
     - MCActionXenoTransferPlasma
     - MCActionXenoPheromones
     # Utilities
@@ -95,6 +96,7 @@
   # Abilities
   - type: XenoPheromones
     pheromonesMultiplier: 2
+  - type: MCXenoEssenceLink
   - type: MCXenoAcidicSalve
     range: 1.5
   - type: MCXenoTransferPlasma

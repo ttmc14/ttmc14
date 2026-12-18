@@ -1,2 +1,2 @@
-ent-MCXenoHive = Main
+ent-MCXenoHive = Основной улей
     .desc = { "" }

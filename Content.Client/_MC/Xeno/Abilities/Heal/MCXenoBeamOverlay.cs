@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Shared._MC.Line;
+using Content.Shared._MC.Xeno.Abilities.Drone.EssenceLink;
 using Content.Shared._MC.Xeno.Abilities.Gorger.PsychicLink.Components;
 using Content.Shared._MC.Xeno.Abilities.Gorger.Transfusion.Components;
 using Content.Shared._MC.Xeno.Abilities.Heal.HealingInfusion.Components;
@@ -19,29 +21,47 @@ public sealed class MCXenoBeamOverlay : Overlay
     private static readonly SpriteSpecifier.Rsi Link = new(BeamPath, "blood_light");
     private static readonly SpriteSpecifier.Rsi Transfusion = new(BeamPath, "lichbeam");
 
-    private static readonly SpriteSpecifier.Rsi Infusion = new(new ResPath("/Textures/_RMC14/Effects/beam.rsi"), "medbeam");
+    private static readonly SpriteSpecifier.Rsi Infusion =
+        new(new ResPath("/Textures/_RMC14/Effects/beam.rsi"), "medbeam");
 
     [Dependency] private readonly IEntityManager _entities = null!;
     [Dependency] private readonly IGameTiming _timing = null!;
 
+    private readonly MCBeamSystem _beams;
     private readonly SpriteSystem _sprites;
     private readonly SharedTransformSystem _transform;
 
+    /// <inheritdoc/>
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
+    /// <summary>
+    /// Resolves the shared beam layout and client sprite renderer.
+    /// </summary>
     public MCXenoBeamOverlay()
     {
         IoCManager.InjectDependencies(this);
+        _beams = _entities.System<MCBeamSystem>();
         _sprites = _entities.System<SpriteSystem>();
         _transform = _entities.System<SharedTransformSystem>();
     }
 
+    /// <inheritdoc/>
     protected override void Draw(in OverlayDrawArgs args)
     {
         var links = _entities.EntityQueryEnumerator<MCXenoPsychicLinkComponent, TransformComponent>();
         while (links.MoveNext(out var link, out var origin))
         {
             DrawBeam(args, origin, link.Target, link.Range, Link, Color.White);
+        }
+
+        var essence = _entities.EntityQueryEnumerator<MCXenoEssenceLinkComponent, TransformComponent>();
+        while (essence.MoveNext(out var link, out var origin))
+        {
+            if (link.Target is null)
+                continue;
+
+            var alpha = 1f / (MCXenoEssenceLinkComponent.MaxLevel + 1 - link.Level);
+            DrawBeam(args, origin, link.Target, link.Range, Infusion, Color.White.WithAlpha(alpha));
         }
 
         var infusions = _entities.EntityQueryEnumerator<MCXenoHealingInfusionBeamComponent, TransformComponent>();
@@ -54,7 +74,8 @@ public sealed class MCXenoBeamOverlay : Overlay
         while (transfusions.MoveNext(out var channel, out var origin))
         {
             // Lichbeam scrolls towards the top of each frame.
-            DrawBeam(args, origin, channel.Recipient, channel.Range, Transfusion, Color.White.WithAlpha(0.5f), Angle.FromDegrees(180));
+            DrawBeam(args, origin, channel.Recipient, channel.Range, Transfusion,
+                Color.White.WithAlpha(0.5f), Angle.FromDegrees(180));
         }
     }
 
@@ -75,20 +96,15 @@ public sealed class MCXenoBeamOverlay : Overlay
         if (!Box2.FromTwoPoints(start, finish).Enlarged(0.5f).Intersects(args.WorldAABB))
             return;
 
-        var delta = finish - start;
-        var length = delta.Length();
-        if (length <= 0 || length > range)
+        if (!_beams.TryCreate(start, finish, range, out var beam))
             return;
 
-        var direction = delta / length;
-        var angle = direction.ToWorldAngle() + spriteRotation;
+        var angle = beam.Direction.ToWorldAngle() + spriteRotation;
         var texture = _sprites.GetFrame(icon, _timing.CurTime);
-        var segments = (int) MathF.Ceiling(length);
-        var step = length / segments;
-        for (var i = 0; i < segments; i++)
+        for (var i = 0; i < beam.Count; i++)
         {
-            var center = start + direction * ((i + 0.5f) * step);
-            var box = Box2.CenteredAround(center, new Vector2(1f, step));
+            var center = beam.GetCenter(i);
+            var box = Box2.CenteredAround(center, new Vector2(1f, beam.Step));
             args.WorldHandle.DrawTextureRect(texture, new Box2Rotated(box, angle, center), color);
         }
     }

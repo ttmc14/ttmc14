@@ -63,7 +63,7 @@ public sealed class MCXenoReagentSlashSystem : MCXenoAbilitySystem
 
     private void OnRemove(Entity<MCXenoReagentSlashActiveComponent> entity, ref ComponentRemove args)
     {
-        _popup.PopupPredicted("Reagent slash over", entity, null, PopupType.MediumXeno);
+        _popup.PopupPredicted(Loc.GetString("mc-xeno-reagent-slash-end"), entity, null, PopupType.MediumXeno);
     }
 
     private void OnMeleeHit(Entity<MCXenoReagentSlashActiveComponent> entity, ref MeleeHitEvent args)

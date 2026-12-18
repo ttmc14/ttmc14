@@ -54,3 +54,21 @@
   - type: XenoActionPlasma
     cost: 100
   - type: ActionBlockIfResting
+
+- type: entity
+  parent: MCActionXenoStaggerable
+  id: MCActionXenoEssenceLink
+  name: Essence Link
+  description: Link to an adjacent hive member. Stay within six tiles to heal them and share active healing. Target yourself to unlink.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    icon:
+      sprite: _MC/Interface/Actions/Xeno/drone.rsi
+      state: essence_link_0
+  - type: TargetAction
+    range: 1.5
+  - type: EntityTargetAction
+    canTargetSelf: true
+    event: !type:MCXenoEssenceLinkActionEvent
+  - type: ActionBlockIfResting

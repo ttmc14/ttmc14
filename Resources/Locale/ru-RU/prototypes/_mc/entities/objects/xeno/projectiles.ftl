@@ -1,6 +1,6 @@
-ent-MCXenoProjectileMedium = acid spatter
-    .desc = { ent-XenoBaseProjectile.desc }
-ent-MCXenoProjectileToxinHeavy = neurotoxic splash
-    .desc = { ent-XenoBaseProjectile.desc }
-ent-MCXenoProjectileStickyResin = sticky resin spit
-    .desc = { ent-XenoBaseProjectile.desc }
+ent-MCXenoProjectileMedium = брызги кислоты
+    .desc = { "" }
+ent-MCXenoProjectileToxinHeavy = брызги нейротоксина
+    .desc = { "" }
+ent-MCXenoProjectileStickyResin = плевок липкой смолой
+    .desc = { "" }

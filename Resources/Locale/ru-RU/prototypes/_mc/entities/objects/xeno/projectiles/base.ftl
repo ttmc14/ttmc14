@@ -1,2 +1,2 @@
-ent-MCXenoProjectile = projectile
+ent-MCXenoProjectile = снаряд
     .desc = { "" }

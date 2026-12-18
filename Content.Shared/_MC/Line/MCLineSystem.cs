@@ -1,4 +1,4 @@
-﻿using Content.Shared._CE.ZLevels.Core;
+using Content.Shared._CE.ZLevels.Core;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -14,9 +14,13 @@ public sealed class MCLineSystem : EntitySystem
     [Dependency] private readonly INetManager _net = null!;
     [Dependency] private readonly IPrototypeManager _prototype = null!;
 
+    [Dependency] private readonly MCBeamSystem _beams = null!;
     [Dependency] private readonly SharedMapSystem _map = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
 
+    /// <summary>
+    /// Shows a segmented effect between two points on the same map.
+    /// </summary>
     public void SpawnEffect(
         EntProtoId spawnId,
         EntityCoordinates start,
@@ -25,6 +29,9 @@ public sealed class MCLineSystem : EntitySystem
         SpawnEffect(spawnId, spawnId, start, end);
     }
 
+    /// <summary>
+    /// Shows a segmented effect between two points on the same map.
+    /// </summary>
     public void SpawnEffect(
         EntProtoId spawnId,
         EntProtoId dataId,
@@ -32,9 +39,13 @@ public sealed class MCLineSystem : EntitySystem
         EntityCoordinates end,
         ICommonSession? predictingSession = null)
     {
-        SpawnEffect(spawnId, dataId, _transform.ToMapCoordinates(start), _transform.ToMapCoordinates(end), predictingSession);
+        SpawnEffect(spawnId, dataId, _transform.ToMapCoordinates(start),
+            _transform.ToMapCoordinates(end), predictingSession);
     }
 
+    /// <summary>
+    /// Shows a segmented effect between two points on the same map.
+    /// </summary>
     public void SpawnEffect(
         EntProtoId spawnId,
         MapCoordinates start,
@@ -43,6 +54,9 @@ public sealed class MCLineSystem : EntitySystem
         SpawnEffect(spawnId, spawnId, start, end);
     }
 
+    /// <summary>
+    /// Shows a segmented effect between two points on the same map.
+    /// </summary>
     public void SpawnEffect(
         EntProtoId spawnId,
         EntProtoId dataId,
@@ -50,7 +64,7 @@ public sealed class MCLineSystem : EntitySystem
         MapCoordinates end,
         ICommonSession? predictingSession = null)
     {
-        if (_net.IsClient && predictingSession == null)
+        if (_net.IsClient && predictingSession is null)
             return;
 
         if (start.MapId != end.MapId)
@@ -59,63 +73,38 @@ public sealed class MCLineSystem : EntitySystem
         if (!_prototype.TryIndex(dataId, out var entityPrototype))
             return;
 
-        var lineComponentName = _componentFactory.GetComponentName<MCLineComponent>();
-        if (!entityPrototype.TryGetComponent<MCLineComponent>(lineComponentName, out var component))
+        if (!entityPrototype.TryComp<MCLineComponent>(out var component, _componentFactory))
             return;
 
-        var delta = end.Position - start.Position;
-        var distance = delta.Length();
-
-        if (distance is <= 0f or > MaxBeamDistance)
-            return;
-
-        var direction = delta.Normalized();
-        var angle = direction.ToAngle();
-
-        var mapUid = _map.GetMap(start.MapId);
-        var startCoords = new EntityCoordinates(mapUid, start.Position);
-
-        var sprites = new List<MCLineSpriteData>();
-
-        if (component.Head is not null)
+        if (!_beams.TryCreate(start.Position, end.Position, MaxBeamDistance, out var beam,
+                component.Head is not null, component.Tail is not null, component.TailOffset))
         {
-            var coords = startCoords.Offset(direction * 0.5f);
-            sprites.Add(new MCLineSpriteData(GetNetCoordinates(coords), angle, component.Head, 1f, spawnId));
+            return;
         }
 
-        if (component.Body is not null)
+        var angle = beam.Direction.ToAngle();
+        var mapUid = _map.GetMap(start.MapId);
+        var startCoords = new EntityCoordinates(mapUid, start.Position);
+        var sprites = new List<MCLineSpriteData>(beam.Count + 2);
+        if (component.Head is { } head)
         {
-            var tileSize = 1f;
-            var startOffset = component.Head is not null ? 1f : 0f;
-            var endOffset = component.Tail is not null ? distance - 1f : distance;
-            var bodyLength = endOffset - startOffset;
+            var coords = GetNetCoordinates(new EntityCoordinates(mapUid, beam.Head));
+            sprites.Add(new MCLineSpriteData(coords, angle, head, 1f, spawnId));
+        }
 
-            if (bodyLength > 0.01f)
+        if (component.Body is { } body)
+        {
+            for (var i = 0; i < beam.Count; i++)
             {
-                var count = (int) float.Ceiling(bodyLength / tileSize);
-                var step = bodyLength / count;
-                var scale = step / tileSize;
-
-                for (var i = 0; i < count; i++)
-                {
-                    var offset = startOffset + (step * i) + (step * 0.5f);
-                    var coords = startCoords.Offset(direction * offset);
-
-                    sprites.Add(new MCLineSpriteData(
-                        GetNetCoordinates(coords),
-                        angle,
-                        component.Body,
-                        scale,
-                        spawnId));
-                }
+                var coords = GetNetCoordinates(new EntityCoordinates(mapUid, beam.GetCenter(i)));
+                sprites.Add(new MCLineSpriteData(coords, angle, body, beam.Step, spawnId));
             }
         }
 
-        if (component.Tail is not null)
+        if (component.Tail is { } tail)
         {
-            var tailPos = float.Max(0.5f, distance - 0.5f);
-            var coords = startCoords.Offset(direction * tailPos);
-            sprites.Add(new MCLineSpriteData(GetNetCoordinates(coords), angle.FlipPositive(), component.Tail, 1f, spawnId));
+            var coords = GetNetCoordinates(new EntityCoordinates(mapUid, beam.Tail));
+            sprites.Add(new MCLineSpriteData(coords, angle.FlipPositive(), tail, 1f, spawnId));
         }
 
         if (sprites.Count == 0)
@@ -129,8 +118,10 @@ public sealed class MCLineSystem : EntitySystem
         }
 
         var filter = CEFilter.ZPvs(startCoords);
-        if (predictingSession != null)
+        if (predictingSession is not null)
+        {
             filter.RemovePlayer(predictingSession);
+        }
 
         RaiseNetworkEvent(effect, filter);
     }

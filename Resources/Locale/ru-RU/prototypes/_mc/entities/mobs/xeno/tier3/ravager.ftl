@@ -1,5 +1,5 @@
-ent-MCXenoRavagerBase = Ravager
-    .desc = A brutal, devastating front-line attacker.
+ent-MCXenoRavagerBase = { ent-MCXenoRavager }
+    .desc = { ent-MCXenoRavager.desc }
 ent-MCXenoRavager = опустошитель
     .desc = Жестокий, разрушительный нападающий на передовой.
 ent-MCXenoRavagerBloodthirster = жнец
