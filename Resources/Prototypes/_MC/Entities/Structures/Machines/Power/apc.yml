@@ -66,6 +66,14 @@
   - type: RMCApc
     startingCell: MCPowerCellApcNoPower
     skillLevel: 0
+  - type: MCParticleOnBreak
+    effect: MCParticleApcBreak
+    # Centers of the four APC frames in entity-local coordinates, including the Sprite offset.
+    originOffsets:
+      South: -0.015625, -0.390625
+      North: -0.015625, -0.8125
+      East: 0.171875, -0.609375
+      West: -0.171875, -0.609375
   - type: ContainerContainer
     containers:
       rmc_apc_power_cell: !type:ContainerSlot

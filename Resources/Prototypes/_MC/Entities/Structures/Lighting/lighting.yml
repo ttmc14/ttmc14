@@ -38,6 +38,9 @@
     # graph: MCLightFixture
     # node: tubeLight
   - type: RMCBreakLightOnAttack
+  - type: MCParticleOnBreak
+    effect: MCParticleLightBreak
+    originOffset: 0, -0.453125
   - type: InteractedBlacklist
     blacklist:
       components:
@@ -243,11 +246,17 @@
   #  graph: CMLightFixture
   #  node: bulbLight
   - type: RMCBreakLightOnAttack
+  - type: MCParticleOnBreak
+    effect: MCParticleLightBreak
+    originOffset: 0, -0.359375
 
 - type: entity
   parent: RMCLightFixtureSmallAlwaysPowered
   id: MCLightFixtureSmallBlueAlwaysPowered
   components:
+  - type: MCParticleOnBreak
+    effect: MCParticleLightBreak
+    originOffset: 0, -0.359375
   - type: Sprite
     state: bbulb1
     layers:

@@ -238,6 +238,8 @@ namespace Content.Server.Light.EntitySystems
             _bulbSystem.SetState(bulbUid.Value, LightBulbState.Broken, lightBulb);
             _bulbSystem.PlayBreakSound(bulbUid.Value, lightBulb);
             UpdateLight(uid, light);
+            var broken = new FixtureLightBrokenEvent(lightBulb.Color);
+            RaiseLocalEvent(uid, ref broken);
             return true;
         }
         #endregion

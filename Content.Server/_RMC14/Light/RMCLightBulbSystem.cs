@@ -51,17 +51,22 @@ public sealed class RMCLightBulbSystem : EntitySystem
             return;
         }
 
+        Color color;
         if (TryComp<LightBulbComponent>(ent, out var lightBulb))
         {
+            color = lightBulb.Color;
             _lightBulb.SetState(ent, LightBulbState.Broken, lightBulb);
         }
         else
         {
+            color = _pointLight.TryGetLight(ent, out var light) ? light.Color : Color.White;
             _pointLight.SetEnabled(ent, false);
             var appearance = EnsureComp<AppearanceComponent>(ent);
             _appearance.SetData(ent, PoweredLightVisuals.BulbState, PoweredLightState.Broken, appearance);
         }
 
         _audio.PlayPvs(ent.Comp.Sound, ent);
+        var broken = new FixtureLightBrokenEvent(color);
+        RaiseLocalEvent(ent, ref broken);
     }
 }
