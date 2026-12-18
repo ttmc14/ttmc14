@@ -1,7 +1,8 @@
-﻿using Content.Shared._RMC14.Marines.Skills;
-using Content.Shared.Body.Prototypes;
+﻿using Content.Shared.Body.Prototypes;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
+using Content.Shared._MC.Particles.Prototypes;
+using Content.Shared._RMC14.Marines.Skills;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -9,7 +10,11 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._MC.Medical.Defibrillator.Components;
 
+/// <summary>
+/// Configures the charge, treatment, and feedback of an MC defibrillator.
+/// </summary>
 [RegisterComponent, NetworkedComponent]
+[Access(typeof(MCDefibrillatorSystem))]
 public sealed partial class MCDefibrillatorComponent : Component
 {
     #region Delay
@@ -19,6 +24,9 @@ public sealed partial class MCDefibrillatorComponent : Component
 
     [DataField]
     public TimeSpan UsageDelay = TimeSpan.FromSeconds(5);
+
+    [DataField]
+    public bool RequiresWorn;
 
     #endregion
 
@@ -81,6 +89,9 @@ public sealed partial class MCDefibrillatorComponent : Component
     public SoundSpecifier? EffectSoundZap = new SoundPathSpecifier("/Audio/Items/Defib/defib_zap.ogg");
 
     [DataField]
+    public ProtoId<MCParticleEffectPrototype> ZapParticles = "MCParticleDefibrillatorZap";
+
+    [DataField]
     public SoundSpecifier? EffectSoundFailure = new SoundPathSpecifier("/Audio/Items/Defib/defib_failed.ogg");
 
     [DataField]
@@ -92,7 +103,7 @@ public sealed partial class MCDefibrillatorComponent : Component
     [DataField]
     public SoundSpecifier? EffectSoundCharge = new SoundPathSpecifier("/Audio/Items/Defib/defib_charge.ogg");
 
-    [DataField]
+    [ViewVariables(VVAccess.ReadWrite)]
     public EntityUid? EffectSoundChargeEntity;
 
     #endregion

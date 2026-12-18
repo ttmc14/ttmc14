@@ -21,10 +21,9 @@ public sealed class MCReviveSystem : MCReviveSharedSystem
         if (!_player.TryGetSessionById(mind.UserId, out var sessionFromMind))
             return false;
 
-        if (mind.CurrentEntity == targetUid)
-            return false;
+        if (mind.CurrentEntity != targetUid)
+            _eui.OpenEui(new ReturnToBodyEui(mind, _mind, _player), sessionFromMind);
 
-        _eui.OpenEui(new ReturnToBodyEui(mind, _mind, _player), sessionFromMind);
         return true;
     }
 }

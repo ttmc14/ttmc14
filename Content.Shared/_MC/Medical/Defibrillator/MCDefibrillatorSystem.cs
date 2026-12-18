@@ -1,6 +1,5 @@
 ﻿using Content.Shared._MC.Medical.Defibrillator.Components;
 using Content.Shared.Interaction;
-using Content.Shared.Traits.Assorted;
 
 namespace Content.Shared._MC.Medical.Defibrillator;
 
@@ -12,25 +11,24 @@ public sealed partial class MCDefibrillatorSystem : EntitySystem
         SubscribeLocalEvent<InteractHandEvent>(OnAnyInteractHand);
         SubscribeLocalEvent<MCDefibrillatorComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<MCDefibrillatorComponent, MCDefibrillatorApplyDoAfterEvent>(OnDoAfter);
+        SubscribeLocalEvent<MCDefibrillatorComponent, ComponentShutdown>(OnShutdown);
     }
 
     private void OnAnyInteractHand(InteractHandEvent args)
     {
-        var user = args.User;
-        var target = args.Target;
-
-        if (!_inventory.TryGetSlotEntity(user, "gloves", out var glovesUid) || glovesUid is not { } gloves)
+        if (_net.IsClient || args.Handled || !_mobState.IsDead(args.Target) ||
+            !_inventory.TryGetSlotEntity(args.User, "gloves", out var glovesUid) || glovesUid is not { } gloves)
             return;
 
         if (!TryComp<MCDefibrillatorComponent>(gloves, out var glovesComp))
             return;
 
-        args.Handled = TryStart((gloves, glovesComp), target, user);
+        args.Handled = TryStart((gloves, glovesComp), args.Target, args.User);
     }
 
     private void OnAfterInteract(Entity<MCDefibrillatorComponent> entity, ref AfterInteractEvent args)
     {
-        if (args.Handled || args.Target is not { } target)
+        if (_net.IsClient || args.Handled || args.Target is not { } target)
             return;
 
         args.Handled = TryStart(entity, target, args.User);
@@ -38,36 +36,21 @@ public sealed partial class MCDefibrillatorSystem : EntitySystem
 
     private void OnDoAfter(Entity<MCDefibrillatorComponent> entity, ref MCDefibrillatorApplyDoAfterEvent args)
     {
-        if (args.Handled)
+        if (_net.IsClient || args.Handled)
             return;
 
-        if (args.Cancelled)
-        {
-            StopChargingAudio(entity);
-            return;
-        }
+        StopChargingAudio(entity);
 
-        if (args.Target is not { } target)
-            return;
-
-        if (!CanUse(entity, target, args.User))
+        if (args.Cancelled || args.Target is not { } target)
             return;
 
         args.Handled = true;
         TryApply(entity, target, args.User);
     }
 
-    private void SendMessage(Entity<MCDefibrillatorComponent> entity, string message)
+    private void OnShutdown(Entity<MCDefibrillatorComponent> entity, ref ComponentShutdown args)
     {
-        // _chatManager.TrySendInGameICMessage(uid, Loc.GetString("defibrillator-rotten"), InGameICChatType.Speak, true);
-    }
-
-    private void HandleSpecialCases(Entity<MCDefibrillatorComponent> entity, EntityUid target, EntityUid user)
-    {
-        if (_rotting.IsRotten(target))
-            SendMessage(entity, Loc.GetString("defibrillator-rotten"));
-
-        if (TryComp<UnrevivableComponent>(target, out var unrevivable))
-            SendMessage(entity, Loc.GetString(unrevivable.ReasonMessage));
+        if (_net.IsServer)
+            StopChargingAudio(entity);
     }
 }

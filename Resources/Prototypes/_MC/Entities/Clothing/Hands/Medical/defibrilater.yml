@@ -1,5 +1,5 @@
 - type: entity
-  parent: MCClothingHands
+  parent: [MCClothingHands, RMCPowerCellSlotUnremovable]
   id: MCClothingHandsDefibrillator
   name: medical combat gloves
   description: Advanced medical gauntlets with small but powerful electrodes to resuscitate incapacitated patients. No more bulky units!
@@ -9,6 +9,7 @@
   - type: Clothing
     sprite: _MC/Clothing/Hands/Gloves/defib_out.rsi
   - type: MCDefibrillator
+    requiresWorn: true
     effectSoundZap:
       path: /Audio/_RMC14/Medical/defib_release.ogg
       params:
@@ -29,9 +30,16 @@
       path: /Audio/_RMC14/Medical/defib_charge.ogg
       params:
         volume: -1
+  - type: ItemToggle
+  - type: Speech
+    speechVerb: Robotic
+  - type: UseDelay
+  - type: PowerCellDraw
+    enabled: false
+    useRate: 66
 
 - type: entity
-  parent: MCClothingHands
+  parent: MCClothingHandsDefibrillator
   id: MCClothingHandsDefibrillatorAdvanced
   name: advanced medical combat gloves
   description: Advanced medical gauntlets with small but powerful electrodes to resuscitate incapacitated patients. No more bulky units!
@@ -41,24 +49,6 @@
   - type: Clothing
     sprite: _MC/Clothing/Hands/Gloves/defib_out_v2.rsi
   - type: MCDefibrillatorNoBlock
-  - type: MCDefibrillator
-    effectSoundZap:
-      path: /Audio/_RMC14/Medical/defib_release.ogg
-      params:
-        volume: -1
-    effectSoundFailure:
-      path: /Audio/_RMC14/Medical/defib_failed.ogg
-      params:
-        volume: -1
-    effectSoundSuccess:
-      path: /Audio/_RMC14/Medical/defib_success.ogg
-      params:
-        volume: -1
-    effectSoundReady:
-      path: /Audio/_RMC14/Medical/defib_ready.ogg
-      params:
-        volume: -1
-    effectSoundCharge:
-      path: /Audio/_RMC14/Medical/defib_charge.ogg
-      params:
-        volume: -1
+  - type: PowerCellDraw
+    enabled: false
+    useRate: 100
