@@ -14,3 +14,12 @@ ent-MCActionXenoAcidMedium = Кислота (100)
     .desc = Со временем расплавляет конструкцию или предмет.
 ent-MCActionXenoAcidStrong = Сильная кислота (100)
     .desc = Со временем расплавляет конструкцию или предмет.
+
+ent-MCActionXenoHiveStatus = Состояние улья
+    .desc = Посмотрите, кто из сестёр жив и чем занят улей.
+
+ent-MCActionXenoSkin = Облик
+    .desc = Выберите внешний вид своего ксеноморфа.
+
+ent-MCActionXenoPsydrainLowCost = Пси-поглощение (10)
+    .desc = { ent-MCActionXenoPsydrain.desc }

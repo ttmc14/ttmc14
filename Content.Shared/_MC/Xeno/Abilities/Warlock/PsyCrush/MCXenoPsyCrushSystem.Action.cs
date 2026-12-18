@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Shared.DoAfter;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
@@ -64,10 +64,14 @@ public sealed partial class MCXenoPsyCrushSystem
 
         var orbUid = ServerSpawn(entity.Comp.OrbEffectId, centered);
         if (orbUid.Valid)
+        {
             activeComponent.OrbUid = orbUid;
+        }
 
         if (entity.Comp.EffectSoundAction is not null)
+        {
             _audio.PlayPredicted(entity.Comp.EffectSoundAction, entity, entity);
+        }
 
         ActionSetState<MCXenoPsyCrushActionEvent>(entity, "crush_activate");
     }
@@ -88,7 +92,7 @@ public sealed partial class MCXenoPsyCrushSystem
 
         if (distance > entity.Comp.Range)
         {
-            _popup.PopupClient("Too far!", entity, entity);
+            _popup.PopupClient(Loc.GetString("mc-xeno-psy-crush-too-far"), entity, entity);
             return false;
         }
 
@@ -110,7 +114,7 @@ public sealed partial class MCXenoPsyCrushSystem
         if (!results.Any())
             return true;
 
-        _popup.PopupClient("Out of sight!!", entity, entity);
+        _popup.PopupClient(Loc.GetString("mc-xeno-psy-crush-out-of-sight"), entity, entity);
         return false;
     }
 }
