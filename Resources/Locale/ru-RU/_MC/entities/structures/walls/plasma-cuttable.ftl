@@ -1,0 +1,9 @@
+ent-MCWallInvinciblePlasmaCuttable = тяжёлая укреплённая стена
+    .desc = Массивная стена из укреплённого металла.
+    .suffix = Только плазмакаттер
+ent-MCWallBigCavePlasmaCuttable = скала
+    .desc = Плотная скальная порода.
+    .suffix = Только плазмакаттер
+ent-MCWallBigBasaltPlasmaCuttable = базальтовая скала
+    .desc = Массивная стена из тёмной вулканической породы.
+    .suffix = Только плазмакаттер

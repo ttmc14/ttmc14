@@ -1,0 +1,55 @@
+- type: entity
+  parent:
+  - MCTool
+  - RMCBaseMeleeWeapon
+  id: MCPlasmaCutter
+  name: plasma cutter
+  description: A powered cutting tool with a self-charging battery. Wear eye protection while cutting.
+  components:
+  - type: Sprite
+    sprite: _MC/Objects/Tools/plasma_cutter.rsi
+    layers:
+    - state: base
+      map: [ "cutter" ]
+  - type: Item
+    size: Large
+  - type: Clothing
+    slots:
+    - Belt
+    - Back
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        cutter:
+          False: { state: base }
+          True: { state: on }
+  - type: UseDelay
+  - type: ItemToggle
+    soundActivate: /Audio/_RMC14/Handling/weldingtool_on.ogg
+    soundDeactivate: /Audio/_RMC14/Handling/weldingtool_off.ogg
+  - type: PointLight
+    enabled: false
+    radius: 2
+    energy: 0.6
+    color: "#b879ff"
+    netsync: false
+  - type: ItemTogglePointLight
+  - type: RequiresEyeProtection
+  - type: MeleeWeapon
+    damage:
+      types:
+        MCBrute: 15
+  - type: ItemToggleMeleeWeapon
+    activatedDamage:
+      types:
+        MCBurn: 70
+    activatedSoundOnHit: /Audio/Weapons/plasma_cutter.ogg
+  - type: MCBattery
+    charge: 7500
+    maxCharge: 7500
+  - type: MCBatteryRecharge
+    timeInterval: 2
+    amount: 25
+  - type: MCPlasmaCutter
+    cutSound: /Audio/Weapons/plasma_cutter.ogg
