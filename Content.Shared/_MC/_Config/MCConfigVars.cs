@@ -52,6 +52,12 @@ public sealed partial class MCConfigVars : CVars
     public static readonly CVarDef<bool> UIRadialSpawnAtMouse =
         CVarDef.Create("mc.ui.radial_mouse_coords", true, CVar.ARCHIVE | CVar.CLIENT);
 
+    /// <summary>
+    /// Shows configured markers over walls on the local client.
+    /// </summary>
+    public static readonly CVarDef<bool> ShowWallMarkers =
+        CVarDef.Create("mc.ui.show_wall_markers", false, CVar.REPLICATED | CVar.SERVER);
+
     /**
      * Z-Levels
      */

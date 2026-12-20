@@ -536,6 +536,10 @@
   name: rock wall
   description: A rough wall of hardened rock.
   components:
+  - type: MCWallOverlay
+    sprite:
+      sprite: _MC/Interface/wall_markers.rsi
+      state: auto_smooth
   - type: Sprite
     sprite: _RMC14/Structures/Walls/cave.rsi
     color: "#826161"
@@ -623,6 +627,10 @@
   name: jungle vegetation
   description: Exceptionally dense vegetation that you can't see through.
   components:
+  - type: MCWallOverlay
+    sprite:
+      sprite: _MC/Interface/wall_markers.rsi
+      state: dense
   - type: Sprite
     sprite: _RMC14/Structures/Walls/jungle.rsi
   - type: Icon

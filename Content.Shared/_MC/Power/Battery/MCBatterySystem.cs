@@ -28,6 +28,10 @@ public sealed class MCBatterySystem : EntitySystem
         args.PushMarkup(Loc.GetString("power-cell-component-examine-details", ("currentCharge", $"{charge:F0}")));
     }
 
+    [PublicAPI]
+    public void AddCharge(Entity<MCBatteryComponent> entity, float value) =>
+        SetCharge(entity.AsNullable(), entity.Comp.Charge + value);
+
     /// <summary>
     /// Sets the charge within the battery's capacity and raises a charge notification.
     /// </summary>

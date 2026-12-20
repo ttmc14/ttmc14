@@ -18,6 +18,17 @@
     isCorrodible: false
 
 - type: entity
+  id: MCWallCuttable
+  abstract: true
+  suffix: Plasma cutter
+  components:
+  - type: MCPlasmaCuttable
+  - type: MCWallOverlay
+    sprite:
+      sprite: _MC/Interface/wall_markers.rsi
+      state: cut
+
+- type: entity
   parent: MCWallCaveInvincible
   id: MCWallBigBasaltInvincible
   name: rock
@@ -28,6 +39,12 @@
     sprite: _MC/Structures/Walls/Caves/basalt.rsi
   - type: IconSmooth
     base: basaltwall-
+
+- type: entity
+  parent:
+  - MCWallCuttable
+  - MCWallBigBasaltInvincible
+  id: MCWallBigBasaltInvincibleCuttable
 
 - type: entity
   parent: MCWallCaveInvincible
@@ -45,6 +62,12 @@
     base: bluefrostwall-
 
 - type: entity
+  parent:
+  - MCWallCuttable
+  - MCWallBigBlueFrostInvincible
+  id: MCWallBigBlueFrostInvincibleCuttable
+
+- type: entity
   parent: MCWallCaveInvincible
   id: MCWallBigCaveInvincible
   name: rock
@@ -55,6 +78,12 @@
     sprite: _MC/Structures/Walls/Caves/cave.rsi
   - type: IconSmooth
     base: cave-
+
+- type: entity
+  parent:
+  - MCWallCuttable
+  - MCWallBigCaveInvincible
+  id: MCWallBigCaveInvincibleCuttable
 
 - type: entity
   parent: MCWallCaveInvincible
@@ -74,6 +103,12 @@
     key: mcCaveDarkFrost
 
 - type: entity
+  parent:
+  - MCWallCuttable
+  - MCWallBigDarkFrostInvincible
+  id: MCWallBigDarkFrostInvincibleCuttable
+
+- type: entity
   parent: MCWallCaveInvincible
   id: MCWallBigLavaInvincible
   name: rock
@@ -84,6 +119,12 @@
     sprite: _MC/Structures/Walls/Caves/lava.rsi
   - type: IconSmooth
     base: lavawall-
+
+- type: entity
+  parent:
+  - MCWallCuttable
+  - MCWallBigLavaInvincible
+  id: MCWallBigLavaInvincibleCuttable
 
 - type: entity
   parent: MCWallCaveInvincible
@@ -98,6 +139,12 @@
     base: red_wall-
 
 - type: entity
+  parent:
+  - MCWallCuttable
+  - MCWallBigRedInvincible
+  id: MCWallBigRedInvincibleCuttable
+
+- type: entity
   parent: MCWallCaveInvincible
   id: MCWallLvRock
   name: rock
@@ -108,3 +155,9 @@
     sprite: _MC/Structures/Walls/Caves/lvrock.rsi
   - type: IconSmooth
     base: lvwall-
+
+- type: entity
+  parent:
+  - MCWallCuttable
+  - MCWallLvRock
+  id: MCWallLvRockCuttable

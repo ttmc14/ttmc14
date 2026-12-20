@@ -90,6 +90,9 @@
     damage:
       types:
         MCBurn: 4.8
+  - type: MCPlasmaCuttable
+    chargeCost: 100
+    delay: 2
 
 - type: entity
   parent: MCDoorXenoResin

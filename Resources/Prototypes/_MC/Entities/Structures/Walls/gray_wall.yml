@@ -27,6 +27,10 @@
   id: MCWallgraywall
   suffix: reinforced
   components:
+  - type: MCWallOverlay
+    sprite:
+      sprite: _MC/Interface/wall_markers.rsi
+      state: tough
   - type: ReceiverXenoClaws
     maxHealth: 3000
     minimumClawStrength: VerySharp
