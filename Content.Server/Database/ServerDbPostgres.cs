@@ -220,7 +220,7 @@ namespace Content.Server.Database
             {
                 var newQ = set
                     .Include(p => p.Unban)
-                    .Where(b => b.HWId != null && b.HWId.Type == HwidType.Modern && modernByteArrays.Contains(b.HWId.Hwid));
+                    .Where(b => b.HWId != null && b.HWId.Type == HwidType.Modern && Enumerable.Contains(modernByteArrays, b.HWId.Hwid));
                 query = query == null ? newQ : query.Union(newQ);
             }
 
