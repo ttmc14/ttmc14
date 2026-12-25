@@ -249,7 +249,14 @@ public sealed class MentorManager : IPostInjectInit
         try
         {
             var msg = $"SERVER: {args.Channel.UserName} has disconnected.";
-            SendMentorMessage(args.Channel.UserId, args.Channel.UserName, null, null, msg, args.Channel, false);
+            SendMentorMessage(
+                args.Channel.UserId,
+                args.Channel.UserName,
+                null,
+                null,
+                msg,
+                destinationChannel: null,
+                create: false);
         }
         catch (Exception e)
         {
@@ -366,6 +373,9 @@ public sealed class MentorManager : IPostInjectInit
         {
             try
             {
+                if (recipient is { IsConnected: false })
+                    continue;
+
                 _net.ServerSendMessage(receive, recipient);
             }
             catch (Exception e)

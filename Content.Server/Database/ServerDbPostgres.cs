@@ -196,25 +196,32 @@ namespace Content.Server.Database
                 query = query == null ? newQ : query.Union(newQ);
             }
 
-            if (hwId != null && hwId.Value.Length > 0)
+            if (hwId is { Length: > 0 } legacyHwId)
             {
+                var legacyBytes = legacyHwId.ToArray();
                 var newQ = set
                     .Include(p => p.Unban)
-                    .Where(b => b.HWId!.Type == HwidType.Legacy && b.HWId!.Hwid.SequenceEqual(hwId.Value.ToArray()));
+                    .Where(b => b.HWId != null && b.HWId.Type == HwidType.Legacy && b.HWId.Hwid == legacyBytes);
 
                 query = query == null ? newQ : query.Union(newQ);
             }
 
-            if (modernHWIds != null)
-            {
-                foreach (var modernHwid in modernHWIds)
-                {
-                    var newQ = set
-                        .Include(p => p.Unban)
-                        .Where(b => b.HWId!.Type == HwidType.Modern && b.HWId!.Hwid.SequenceEqual(modernHwid.ToArray()));
+            if (modernHWIds is not { Length: > 0 } modernList)
+                return query;
 
-                    query = query == null ? newQ : query.Union(newQ);
-                }
+            var modernByteArrays = modernList
+                .Where(m => !m.IsDefaultOrEmpty)
+                .Select(m => m.ToArray())
+                .ToArray();
+
+            if (modernByteArrays.Length <= 0)
+                return query;
+
+            {
+                var newQ = set
+                    .Include(p => p.Unban)
+                    .Where(b => b.HWId != null && b.HWId.Type == HwidType.Modern && modernByteArrays.Contains(b.HWId.Hwid));
+                query = query == null ? newQ : query.Union(newQ);
             }
 
             return query;
