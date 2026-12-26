@@ -1,0 +1,22 @@
+- type: entity
+  parent: MCWallCaveInvincible
+  id: MCWallCaveRedInvincible
+  name: rock
+  components:
+  - type: Sprite
+    sprite: _MC/Structures/Walls/Caves/red.rsi
+    state: icon-hull
+  - type: Icon
+    sprite: _MC/Structures/Walls/Caves/red.rsi
+    state: icon-hull
+  - type: IconSmooth
+    base: wall-
+
+- type: entity
+  parent: [ MCWallCaveRedInvincible, MCWallCuttable ]
+  id: MCWallCaveRedInvincibleCuttable
+  components:
+  - type: Sprite
+    state: icon-cut
+  - type: Icon
+    state: icon-cut

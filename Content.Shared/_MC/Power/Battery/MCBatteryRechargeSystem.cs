@@ -19,10 +19,10 @@ public sealed partial class MCBatteryRechargeSystem : EntitySystem
         var query = EntityQueryEnumerator<MCBatteryRechargeComponent, MCBatteryComponent>();
         while (query.MoveNext(out var uid, out var component, out var batteryComponent))
         {
-            if (component.TimeNext < time)
+            if (component.TimeNext > time)
                 continue;
 
-            component.TimeNext = time + component.TimeNext;
+            component.TimeNext = time + component.TimeInterval;
             Dirty(uid, component);
 
             _battery.AddCharge((uid, batteryComponent), component.Amount);

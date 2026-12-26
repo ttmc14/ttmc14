@@ -23,7 +23,7 @@ public sealed partial class MCWeaponValiSystem
             || _doAfter.IsRunning(entity.Comp.ReagentFillDoAfterId)
             || _doAfter.IsRunning(entity.Comp.ReagentSelectDoAfterId)
             || _doAfter.IsRunning(entity.Comp.HealDoAfterId)
-            || !TryGetFillReagent(entity, args.Used, out _, out _, out _))
+            || !TryGetFillReagents(entity, args.Used, out _, out _, out _))
             return;
 
         var used = args.Used;
@@ -48,16 +48,22 @@ public sealed partial class MCWeaponValiSystem
         entity.Comp.ReagentFillDoAfterId = null;
         if (args.Cancelled || args.Handled
             || !TryGetEntity(args.UsedUid, out var used)
-            || !TryGetFillReagent(entity, used.Value, out var solution, out var reagent, out var deleteContainer))
+            || !TryGetFillReagents(entity, used.Value, out var solution, out var reagents, out var deleteContainer))
             return;
 
-        var current = entity.Comp.Reagents.GetValueOrDefault(reagent.Reagent.Prototype);
-        var amount = FixedPoint2.Min(reagent.Quantity, entity.Comp.ReagentCapacity - current);
-        _solutionContainer.RemoveReagent(solution, new ReagentQuantity(reagent.Reagent, amount));
-        entity.Comp.Reagents[reagent.Reagent.Prototype] = current + amount;
+        foreach (var reagent in reagents)
+        {
+            var current = entity.Comp.Reagents.GetValueOrDefault(reagent.Reagent.Prototype);
+            var amount = FixedPoint2.Min(reagent.Quantity, entity.Comp.ReagentCapacity - current);
+            if (amount <= FixedPoint2.Zero)
+                continue;
 
-        if (entity.Comp.Reagents.Count == 1 && entity.Comp.SelectedReagent == null && entity.Comp.Reagent == null)
-            SelectReagent(entity, reagent.Reagent.Prototype);
+            _solutionContainer.RemoveReagent(solution, new ReagentQuantity(reagent.Reagent, amount));
+            entity.Comp.Reagents[reagent.Reagent.Prototype] = current + amount;
+        }
+
+        if (entity.Comp.Reagents.Count > 0 && entity.Comp.SelectedReagent == null && entity.Comp.Reagent == null)
+            SelectReagent(entity, reagents[0].Reagent.Prototype);
 
         Dirty(entity);
         args.Handled = true;
@@ -65,15 +71,15 @@ public sealed partial class MCWeaponValiSystem
             PredictedDel(used.Value);
     }
 
-    private bool TryGetFillReagent(
+    private bool TryGetFillReagents(
         Entity<MCWeaponValiComponent> entity,
         EntityUid container,
         out Entity<SolutionComponent> solution,
-        out ReagentQuantity reagent,
+        out List<ReagentQuantity> reagents,
         out bool deleteContainer)
     {
         solution = default;
-        reagent = default;
+        reagents = new List<ReagentQuantity>();
         deleteContainer = false;
         string solutionId;
         if (TryComp<SolutionSpikerComponent>(container, out var spiker))
@@ -94,13 +100,17 @@ public sealed partial class MCWeaponValiSystem
             return false;
         }
 
-        if (!_solutionContainer.TryGetSolution(container, solutionId, out var solutionEntity, out var contents)
-            || contents.Contents.Count != 1)
+        if (!_solutionContainer.TryGetSolution(container, solutionId, out var solutionEntity, out var contents))
             return false;
 
         solution = solutionEntity.Value;
-        reagent = contents.Contents[0];
-        return entity.Comp.ReagentData.ContainsKey(reagent.Reagent.Prototype)
-            && entity.Comp.Reagents.GetValueOrDefault(reagent.Reagent.Prototype) < entity.Comp.ReagentCapacity;
+        foreach (var reagent in contents.Contents)
+        {
+            if (entity.Comp.ReagentData.ContainsKey(reagent.Reagent.Prototype)
+                && entity.Comp.Reagents.GetValueOrDefault(reagent.Reagent.Prototype) < entity.Comp.ReagentCapacity)
+                reagents.Add(reagent);
+        }
+
+        return reagents.Count > 0;
     }
 }

@@ -38,6 +38,7 @@
     skins:
       rouny: _MC/Mobs/Xenos/Drone/rouny.rsi
       king: _MC/Mobs/Xenos/Drone/king.rsi
+      worker: _MC/Mobs/Xenos/Drone/worker.rsi
   # Actions
   - type: MCXenoEvolutionIgnoreRulerRequirement
   - type: Xeno

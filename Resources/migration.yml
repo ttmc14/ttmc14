@@ -8,6 +8,22 @@
 # WallSolid: Window
 # Table: null
 
+# 27-12-2026
+MCWallBigCaveInvincible: MCWallCaveInvincible
+MCWallBigCaveInvincibleCuttable: MCWallCaveInvincibleCuttable
+MCWallBigRedInvincible: MCWallCaveRedInvincible
+MCWallBigRedInvincibleCuttable: MCWallCaveRedInvincibleCuttable
+MCWallLvRock: MCWallCaveLVInvincible
+MCWallLvRockCuttable: MCWallCaveLVInvincibleCuttable
+MCWallBigLavaInvincible: MCWallCaveLavaInvincible
+MCWallBigLavaInvincibleCuttable: MCWallCaveLavaInvincibleCuttable
+MCWallBigDarkFrostInvincible: MCWallCaveDarkFrostInvincible
+MCWallBigDarkFrostInvincibleCuttable: MCWallCaveDarkFrostInvincibleCuttable
+MCWallBigBlueFrostInvincible: MCWallCaveBlueFrostInvincible
+MCWallBigBlueFrostInvincibleCuttable: MCWallCaveBlueFrostInvincibleCuttable
+MCWallBigBasaltInvincible: MCWallCaveBasaltInvincible
+MCWallBigBasaltInvincibleCuttable: MCWallCaveBasaltInvincibleCuttable
+
 # 27-10-2026
 CMDropshipDestination: MCDropshipDestination
 

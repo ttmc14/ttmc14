@@ -1,0 +1,40 @@
+- type: entity
+  parent: MCWallInvincibleBase
+  id: MCWallCaveInvincible
+  name: rock
+  components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactRock
+    destruction: MCParticleDebris
+  - type: Sprite
+    sprite: _MC/Structures/Walls/Caves/cave.rsi
+    state: icon-hull
+  - type: Icon
+    sprite: _MC/Structures/Walls/Caves/cave.rsi
+    state: icon-hull
+  - type: IconSmooth
+    key: caveWalls
+    mode: MCCardinalFlagsExtended
+    base: wall-
+  - type: Corrodible
+    isCorrodible: false
+
+- type: entity
+  parent: [ MCWallCaveInvincible, MCWallCuttable ]
+  id: MCWallCaveInvincibleCuttable
+  components:
+  - type: Sprite
+    state: icon-cut
+  - type: Icon
+    state: icon-cut
+
+- type: entity
+  id: MCWallCuttable
+  abstract: true
+  suffix: Plasma cutter
+  components:
+  - type: MCPlasmaCuttable
+  - type: MCWallOverlay
+    sprite:
+      sprite: _MC/Interface/wall_markers.rsi
+      state: cut

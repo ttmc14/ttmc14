@@ -10,8 +10,10 @@ namespace Content.Client._MC.Xeno.Abilities.Rewind;
 
 public sealed class MCXenoRewindSystem : MCSharedXenoRewindSystem
 {
+    private const string PostShaderId = "mc-rewind";
     private const int MaxAfterimages = 24;
     private const float SampleDistance = 0.3f;
+    private static readonly ProtoId<ShaderPrototype> BlurShader = "MCRewindBlur";
     private static readonly TimeSpan ImageInterval = TimeSpan.FromMilliseconds(40);
     private static readonly Color ImageTint = new(0.62f, 0.9f, 1f, 0.65f);
 
@@ -23,6 +25,7 @@ public sealed class MCXenoRewindSystem : MCSharedXenoRewindSystem
     private ShaderInstance _mark = default!;
     private ShaderInstance _rewind = default!;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -36,7 +39,7 @@ public sealed class MCXenoRewindSystem : MCSharedXenoRewindSystem
 
     private ShaderInstance CreateBlur(float strength)
     {
-        var shader = _prototypes.Index<ShaderPrototype>("MCRewindBlur").InstanceUnique();
+        var shader = _prototypes.Index(BlurShader).InstanceUnique();
         shader.SetParameter("strength", strength);
         shader.MakeImmutable();
         return shader;
@@ -56,8 +59,7 @@ public sealed class MCXenoRewindSystem : MCSharedXenoRewindSystem
         var transform = Transform(entity);
         visuals.Path.Add((transform.Coordinates, transform.LocalRotation));
 
-        if (sprite.PostShader == null || sprite.PostShader == _rewind)
-            sprite.PostShader = _mark;
+        _sprite.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(PostShaderId, _mark));
     }
 
     private void OnMove(Entity<MCXenoRewindVisualsComponent> entity, ref MoveEvent args)
@@ -91,16 +93,15 @@ public sealed class MCXenoRewindSystem : MCSharedXenoRewindSystem
 
         visuals.ImageCount = Math.Min(visuals.Path.Count, MaxAfterimages);
         visuals.PlaybackStart = _timing.CurTime;
-        if (sprite.PostShader == _mark || sprite.PostShader == null)
-            sprite.PostShader = _rewind;
+        _sprite.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(PostShaderId, _rewind));
     }
 
     private void OnVisualsShutdown(Entity<MCXenoRewindVisualsComponent> entity, ref ComponentShutdown args)
     {
-        if (TryComp<SpriteComponent>(entity, out var sprite) && (sprite.PostShader == _rewind || sprite.PostShader == _mark))
-            sprite.PostShader = null;
+        _sprite.RemovePostShader(entity.Owner, PostShaderId);
     }
 
+    /// <inheritdoc/>
     public override void FrameUpdate(float frameTime)
     {
         var now = _timing.CurTime;
@@ -137,7 +138,7 @@ public sealed class MCXenoRewindSystem : MCSharedXenoRewindSystem
 
         var image = Comp<SpriteComponent>(uid);
         _sprite.CopySprite((target.Owner, target.Comp), (uid, image));
-        image.PostShader = null;
+        _sprite.ClearPostShaders(image);
         _sprite.SetDrawDepth((uid, image), (int) DrawDepth.BelowMobs);
         _sprite.SetColor((uid, image), (target.Comp.Color * ImageTint).WithAlpha(ImageTint.A));
     }

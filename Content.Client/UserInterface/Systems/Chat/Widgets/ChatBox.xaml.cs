@@ -148,7 +148,9 @@ public partial class ChatBox : UIWidget
         if (_entManager.SystemOrNull<CMChatSystem>()?.TryRepetition(this, Contents, formatted, sender, unwrapped, channel, repeatCheckSender) ?? false)
             return;
 
-        Contents.AddMessage(formatted);
+        // MC Changes: the engine default tag list rejects custom tags such as mcchatemoji. Tags are already filtered by name above.
+        Contents.AddMessage(formatted, tagsAllowed: null);
+        // MC Changes
         Contents.InvalidateArrange();
     }
 

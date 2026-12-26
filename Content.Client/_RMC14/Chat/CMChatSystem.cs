@@ -41,7 +41,9 @@ public sealed class CMChatSystem : SharedCMChatSystem
             var copy = new FormattedMessage(old.FormattedMessage);
             old.Count++;
             copy.AddMarkupPermissive($" [color=red]x{old.Count}[/color]");
-            contents.SetMessage(old.Index, copy);
+            // MC Changes: allow custom tags such as mcchatemoji, they were already filtered by ChatBox.
+            contents.SetMessage(old.Index, copy, tagsAllowed: null);
+            // MC Changes
             repeated = true;
             break;
         }

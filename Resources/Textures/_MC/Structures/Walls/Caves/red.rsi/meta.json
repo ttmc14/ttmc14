@@ -8,148 +8,157 @@
   },
   "states": [
     {
-      "name": "wall-invincible"
+      "name": "icon"
     },
     {
-      "name": "red_wall-0"
+      "name": "icon-cut"
     },
     {
-      "name": "red_wall-1"
+      "name": "icon-hull"
     },
     {
-      "name": "red_wall-2"
+      "name": "icon-tough"
     },
     {
-      "name": "red_wall-3"
+      "name": "wall-0"
     },
     {
-      "name": "red_wall-4"
+      "name": "wall-1"
     },
     {
-      "name": "red_wall-5"
+      "name": "wall-2"
     },
     {
-      "name": "red_wall-6"
+      "name": "wall-3"
     },
     {
-      "name": "red_wall-7"
+      "name": "wall-4"
     },
     {
-      "name": "red_wall-8"
+      "name": "wall-5"
     },
     {
-      "name": "red_wall-9"
+      "name": "wall-6"
     },
     {
-      "name": "red_wall-10"
+      "name": "wall-7"
     },
     {
-      "name": "red_wall-11"
+      "name": "wall-8"
     },
     {
-      "name": "red_wall-12"
+      "name": "wall-9"
     },
     {
-      "name": "red_wall-13"
+      "name": "wall-10"
     },
     {
-      "name": "red_wall-14"
+      "name": "wall-11"
     },
     {
-      "name": "red_wall-15"
+      "name": "wall-12"
     },
     {
-      "name": "red_wall-21"
+      "name": "wall-13"
     },
     {
-      "name": "red_wall-23"
+      "name": "wall-14"
     },
     {
-      "name": "red_wall-29"
+      "name": "wall-15"
     },
     {
-      "name": "red_wall-31"
+      "name": "wall-21"
     },
     {
-      "name": "red_wall-38"
+      "name": "wall-23"
     },
     {
-      "name": "red_wall-39"
+      "name": "wall-29"
     },
     {
-      "name": "red_wall-46"
+      "name": "wall-31"
     },
     {
-      "name": "red_wall-47"
+      "name": "wall-38"
     },
     {
-      "name": "red_wall-55"
+      "name": "wall-39"
     },
     {
-      "name": "red_wall-63"
+      "name": "wall-46"
     },
     {
-      "name": "red_wall-74"
+      "name": "wall-47"
     },
     {
-      "name": "red_wall-75"
+      "name": "wall-55"
     },
     {
-      "name": "red_wall-78"
+      "name": "wall-63"
     },
     {
-      "name": "red_wall-79"
+      "name": "wall-74"
     },
     {
-      "name": "red_wall-95"
+      "name": "wall-75"
     },
     {
-      "name": "red_wall-110"
+      "name": "wall-78"
     },
     {
-      "name": "red_wall-111"
+      "name": "wall-79"
     },
     {
-      "name": "red_wall-127"
+      "name": "wall-95"
     },
     {
-      "name": "red_wall-137"
+      "name": "wall-110"
     },
     {
-      "name": "red_wall-139"
+      "name": "wall-111"
     },
     {
-      "name": "red_wall-141"
+      "name": "wall-127"
     },
     {
-      "name": "red_wall-143"
+      "name": "wall-137"
     },
     {
-      "name": "red_wall-157"
+      "name": "wall-139"
     },
     {
-      "name": "red_wall-159"
+      "name": "wall-141"
     },
     {
-      "name": "red_wall-175"
+      "name": "wall-143"
     },
     {
-      "name": "red_wall-191"
+      "name": "wall-157"
     },
     {
-      "name": "red_wall-203"
+      "name": "wall-159"
     },
     {
-      "name": "red_wall-207"
+      "name": "wall-175"
     },
     {
-      "name": "red_wall-223"
+      "name": "wall-191"
     },
     {
-      "name": "red_wall-239"
+      "name": "wall-203"
     },
     {
-      "name": "red_wall-255"
+      "name": "wall-207"
+    },
+    {
+      "name": "wall-223"
+    },
+    {
+      "name": "wall-239"
+    },
+    {
+      "name": "wall-255"
     }
   ]
 }

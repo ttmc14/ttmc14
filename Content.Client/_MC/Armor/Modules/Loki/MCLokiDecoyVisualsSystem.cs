@@ -23,8 +23,8 @@ public sealed class MCLokiDecoyVisualsSystem : EntitySystem
                     continue;
 
                 _sprite.CopySprite((source, original), (uid, sprite));
-                sprite.PostShader = null;
-                _sprite.SetDrawDepth((uid, sprite), (int)DrawDepth.Mobs);
+                _sprite.ClearPostShaders(sprite);
+                _sprite.SetDrawDepth((uid, sprite), (int) DrawDepth.Mobs);
                 AddComp<MCLokiDecoyVisualsComponent>(uid);
             }
 

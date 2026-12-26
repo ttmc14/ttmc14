@@ -9,5 +9,5 @@ void fragment()
         discard;
 
     highp vec2 offset = vec2(20.0) * mask;
-    COLOR = zTextureSpec(SCREEN_TEXTURE, (FRAGCOORD.xy + offset) * SCREEN_PIXEL_SIZE);
+    COLOR = zTextureSpec(SCREEN_TEXTURE, SCREEN_UV + offset * SCREEN_PIXEL_SIZE);
 }

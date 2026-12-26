@@ -1,3 +1,5 @@
+light_mode unshaded;
+
 // Active outlines are packed in priority order, closest to the sprite first.
 uniform highp vec4[16] outlineColors;
 uniform highp float[16] outlineWidths;
@@ -29,14 +31,14 @@ void fragment() {
 
     highp vec4 body = zTexture(uv);
     if (tint > 0.0 && body.a > 0.0) {
-        highp vec4 srgb = zToSrgb(body);
+        highp vec4 srgb = zToSrgb(vec4(body.rgb / body.a, body.a));
         srgb.r = clamp(srgb.r * (1.0 + tint) - srgb.g * (0.5 + tint) + srgb.b * (0.8 * tint), 0.0, 1.0);
-        body.r = zFromSrgb(srgb).r;
+        body.r = zFromSrgb(srgb).r * body.a;
     }
 
     highp float radius = 0.0;
     highp float covered = body.a;
-    highp vec4 result = vec4(body.rgb * body.a, body.a);
+    highp vec4 result = body;
     for (int i = 0; i < 16; i++) {
         if (i >= outlineCount || covered >= 1.0)
             break;
@@ -61,7 +63,6 @@ void fragment() {
         }
     }
 
-    COLOR = vec4(result.rgb / max(result.a, 0.0001), result.a);
-    // The sprite in the post-processing texture has already been lit.
-    lightSample = vec3(1.0);
+    // Clyde composites post-shaders with premultiplied alpha.
+    COLOR = result;
 }

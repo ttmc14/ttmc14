@@ -17,14 +17,18 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
 {
     // Uniform capacity of the aura shader. Slots are assigned by priority for each sprite.
     private const int MaxOutlines = 16;
+    private const string PostShaderId = "mc-aura";
+    private static readonly ProtoId<ShaderPrototype> AuraShader = "MCAura";
     private static readonly IComparer<string> LayerNameComparer = Comparer<string>.Create(string.CompareOrdinal);
 
     [Dependency] private readonly IPrototypeManager _prototypes = null!;
     [Dependency] private readonly IResourceCache _resources = null!;
+    [Dependency] private readonly SpriteSystem _sprite = null!;
 
     private readonly Dictionary<EntityUid, AuraVisual> _visuals = [];
     private Texture? _rayTexture;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -48,7 +52,7 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
     {
         if (!_visuals.TryGetValue(ent, out var visual))
         {
-            visual = new AuraVisual(_prototypes.Index<ShaderPrototype>("MCAura").InstanceUnique());
+            visual = new AuraVisual(_prototypes.Index(AuraShader).InstanceUnique());
             _visuals.Add(ent, visual);
         }
 
@@ -89,18 +93,18 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
         shader.SetParameter("tint", tint);
     }
 
-    private void OnBeforeRender(EntityUid uid, MCAuraComponent component, BeforePostShaderRenderEvent args)
+    private void OnBeforeRender(Entity<MCAuraComponent> entity, ref BeforePostShaderRenderEvent args)
     {
-        if (!_visuals.TryGetValue(uid, out var visual) || !visual.Rays || _rayTexture is null ||
-            args.Sprite.PostShader != visual.Shader || args.Viewport.Eye is not { } eye)
+        if (args.Id != PostShaderId || _rayTexture is null || args.Viewport.Eye is not { } eye)
             return;
 
         var size = (Vector2) _rayTexture.Size * Vector2.Abs(args.Sprite.Scale) * eye.Scale * args.Viewport.RenderScale;
         // Clyde shares texture units between shaders. Another draw may have replaced the ray texture.
-        visual.Shader.SetParameter("rayTexture", _rayTexture);
-        visual.Shader.SetParameter("raySize", size);
+        args.Shader.SetParameter("rayTexture", _rayTexture);
+        args.Shader.SetParameter("raySize", size);
     }
 
+    /// <inheritdoc/>
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
@@ -111,33 +115,21 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
 
             if (HasComp<EntityActiveInvisibleComponent>(uid))
             {
-                if (sprite.PostShader == visual.Shader)
-                {
-                    sprite.PostShader = null;
-                    if (visual.EnabledShaderEvent)
-                    {
-                        sprite.RaiseShaderEvent = false;
-                        visual.EnabledShaderEvent = false;
-                    }
-                }
+                _sprite.RemovePostShader((uid, sprite), PostShaderId);
                 continue;
             }
 
-            sprite.PostShader ??= visual.Shader;
-            if (sprite.PostShader != visual.Shader)
+            if (_sprite.TryGetPostShader(sprite, PostShaderId, out var entry) &&
+                entry.Shader == visual.Shader &&
+                entry.RaiseShaderEvent == visual.Rays)
+            {
                 continue;
-
-            if (visual.Rays && !sprite.RaiseShaderEvent)
-            {
-                sprite.RaiseShaderEvent = true;
-                visual.EnabledShaderEvent = true;
             }
 
-            if (!visual.Rays && visual.EnabledShaderEvent)
+            _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(PostShaderId, visual.Shader)
             {
-                sprite.RaiseShaderEvent = false;
-                visual.EnabledShaderEvent = false;
-            }
+                RaiseShaderEvent = visual.Rays,
+            });
         }
     }
 
@@ -146,14 +138,8 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
         if (!_visuals.Remove(ent, out var visual))
             return;
 
-        if (TryComp<SpriteComponent>(ent, out var sprite) && sprite.PostShader == visual.Shader)
-        {
-            sprite.PostShader = null;
-            if (visual.EnabledShaderEvent)
-            {
-                sprite.RaiseShaderEvent = false;
-            }
-        }
+        if (TryComp<SpriteComponent>(ent, out var sprite))
+            _sprite.RemovePostShader((ent.Owner, sprite), PostShaderId);
 
         visual.Shader.Dispose();
     }
@@ -164,6 +150,5 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
         public readonly Color[] Colors = new Color[MaxOutlines];
         public readonly float[] Widths = new float[MaxOutlines];
         public bool Rays;
-        public bool EnabledShaderEvent;
     }
 }

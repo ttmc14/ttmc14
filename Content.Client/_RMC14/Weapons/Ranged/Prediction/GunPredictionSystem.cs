@@ -52,7 +52,9 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
         var query = EntityQueryEnumerator<PredictedProjectileClientComponent>();
         while (query.MoveNext(out var uid, out var predicted))
         {
-            predicted.Coordinates = Transform(uid).Coordinates;
+            var transform = Transform(uid);
+            // A detached projectile's coordinates are relative to itself and cannot be restored.
+            predicted.Coordinates = transform.ParentUid.IsValid() ? transform.Coordinates : null;
         }
     }
 
