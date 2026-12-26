@@ -220,7 +220,7 @@ public sealed class CMArmorSystem : EntitySystem
         var examineMarkup = GetArmorExamine(component);
 
         _examine.AddDetailedExamineVerb(args, component, examineMarkup,
-            Loc.GetString("armor-examinable-verb-text"), "/Textures/Interface/Actions/actions_fakemindshield.rsi/icon-on.png",
+            Loc.GetString("armor-examinable-verb-text"), "/Textures/Interface/VerbIcons/armor-shield.png",
             Loc.GetString("armor-examinable-verb-message"));
     }
 
