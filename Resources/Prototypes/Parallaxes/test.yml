@@ -7,12 +7,12 @@
   layers:
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Decals/Dirty/damaged.png"
+        path: "/Textures/Parallaxes/Test/damaged.png"
       slowness: 0.5
       scale: "2, 2"
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Decals/Dirty/rust.png"
+        path: "/Textures/Parallaxes/Test/rust.png"
       slowness: 3.0
       scale: "3, 3"
     - texture:
@@ -47,7 +47,7 @@
   layersLQ:
     - texture:
         !type:ImageParallaxTextureSource
-        path: "/Textures/Decals/Dirty/rust.png"
+        path: "/Textures/Parallaxes/Test/rust.png"
       slowness: 3.0
       scale: "3, 3"
   layersLQUseHQ: false
