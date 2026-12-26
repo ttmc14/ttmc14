@@ -5,6 +5,12 @@
   components:
   - type: InputMover
   - type: MCAIAgent
+    presets:
+      survival: MCXenoSurvivalSenses
+#      retreat: MCXenoRetreat Spiderling will retreat ignoring owner
+      recovery: MCXenoRecovery
+      grenade: MCXenoAvoidGrenade
+      fire: MCXenoFireResponse
     # Goals
     goals:
 
