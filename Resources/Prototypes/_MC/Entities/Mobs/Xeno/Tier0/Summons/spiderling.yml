@@ -18,6 +18,7 @@
   - type: FixedIdentity
     name: mc-job-name-xeno-spiderling
   - type: Xeno
+    ignorePheromones: Frenzy # Spiderling will not get any buff from frenzy
     tier: -1
     role: MCXenoSummonSpiderling
     hudOffset: 0, 0
