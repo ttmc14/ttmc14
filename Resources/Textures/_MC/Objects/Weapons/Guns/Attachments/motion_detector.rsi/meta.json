@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "UngaMarines-13 contributors. Extracted from https://github.com/UngaCo/UngaMarines-13/blob/4393675af57677a89e941e124b4cf911ed835e81/icons/obj/items/attachments/attachments.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "minidetector"
+    },
+    {
+      "name": "minidetector_on",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "minidetector_a"
+    },
+    {
+      "name": "minidetector_on_a"
+    }
+  ]
+}

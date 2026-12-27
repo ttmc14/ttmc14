@@ -70,6 +70,7 @@
       mc-attachment-rail:
         whitelist:
           tags:
+          - MCAttachmentMotionDetector
           - MCAttachmentMagneticHarness
           - MCAttachmentRailFlashlight
           - MCAttachmentMiniScope

@@ -1,5 +1,6 @@
 mc-ui-options-tab-audio = Sound
 mc-ui-options-audio-gunshot-volume = Gunshot volume
+mc-ui-options-audio-motion-detector-volume = Motion detector volume
 mc-ui-options-tab-graphics = Graphics
 mc-ui-options-graphics-particle-quality = Particle quality
 mc-ui-options-graphics-particles-off = Off

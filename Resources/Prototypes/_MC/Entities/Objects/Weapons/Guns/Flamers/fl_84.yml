@@ -68,9 +68,10 @@
   - type: RMCFlamerAmmoProvider
   - type: AttachableHolder
     slots:
-      mc-aslot-rail:
+      mc-attachment-rail:
         whitelist:
           tags:
+          - MCAttachmentMotionDetector
           - MCAttachmentRailFlashlight
           - MCAttachmentMagneticHarness
       mc-attachment-underbarrel:
@@ -114,9 +115,10 @@
   components:
   - type: AttachableHolder
     slots:
-      mc-aslot-rail:
+      mc-attachment-rail:
         whitelist:
           tags:
+          - MCAttachmentMotionDetector
           - MCAttachmentRailFlashlight
           - MCAttachmentMagneticHarness
       mc-attachment-underbarrel:
@@ -147,9 +149,10 @@
   components:
   - type: AttachableHolder
     slots:
-      mc-aslot-rail:
+      mc-attachment-rail:
         whitelist:
           tags:
+          - MCAttachmentMotionDetector
           - MCAttachmentRailFlashlight
           - MCAttachmentMagneticHarness
       mc-attachment-underbarrel:

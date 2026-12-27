@@ -18,6 +18,8 @@
                 </BoxContainer>
                 <Label StyleClasses="LabelHeading" Margin="0 10 0 2" Text="{Loc 'mc-ui-options-tab-audio'}" />
                 <ui:OptionSlider Name="GunshotVolume" Title="{Loc 'mc-ui-options-audio-gunshot-volume'}" />
+                <ui:OptionSlider Name="MotionDetectorVolume"
+                                 Title="{Loc 'mc-ui-options-audio-motion-detector-volume'}" />
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />
