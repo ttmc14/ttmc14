@@ -83,6 +83,7 @@
       rmc-aslot-rail:
         whitelist:
           tags:
+          - MCAttachmentMotionDetector
           - MCAttachmentMagneticHarness
           - MCAttachmentRailFlashlight
           - MCAttachmentMiniScope

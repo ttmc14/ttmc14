@@ -13,6 +13,7 @@
   - type: MCXenoHeal
   - type: MCXenoOverheal
   - type: MCXenoPlasma
+  - type: MCMotionDetectorTarget
   - type: XenoAnnounceDeath
     message: mc-xeno-death
     color: "#459A62"

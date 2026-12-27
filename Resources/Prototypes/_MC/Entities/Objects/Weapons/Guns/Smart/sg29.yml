@@ -92,6 +92,7 @@
       mc-attachment-rail:
         whitelist:
           tags:
+          - MCAttachmentMotionDetector
           - MCAttachmentMagneticHarness
           - MCAttachmentRedDotSight
           - MCAttachmentRailFlashlight
@@ -105,6 +106,7 @@
   - type: AttachableHolderVisuals
     offsets:
       mc-attachment-barrel: 0.8125, 0.03125
+      mc-attachment-rail: -0.03125, 0.15625
       mc-attachment-underbarrel: -0.25, -0.5625
 
 # Boxes SG-62

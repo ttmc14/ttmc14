@@ -7,6 +7,7 @@
   - type: Sprite
     drawdepth: Mobs
   - type: MCLokiDecoy
+  - type: MCMotionDetectorTarget
   - type: TimedDespawn
     lifetime: 15
   - type: Damageable

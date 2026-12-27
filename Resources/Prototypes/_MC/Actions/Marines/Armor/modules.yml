@@ -34,6 +34,23 @@
 
 - type: entity
   parent: ActionMarineBase
+  id: MCActionModuleToggleMotionDetector
+  name: Toggle helmet tactical sensor
+  description: Enable or disable the helmet's motion scan.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _MC/Clothing/modular.rsi
+      state: mod_head_scanner
+    backgroundOn:
+      sprite: _MC/Actions/actions.rsi
+      state: selected_frame
+  - type: InstantAction
+    event: !type:MCArmorModuleActivateActionEvent
+
+- type: entity
+  parent: ActionMarineBase
   id: MCActionModuleAntenna
   save: false
   name: Toggle HM-9 supply beacon

@@ -19,6 +19,12 @@ public sealed partial class MCConfigVars : CVars
         CVarDef.Create("mc.audio.gunshot_volume", 1f, CVar.ARCHIVE | CVar.CLIENT);
 
     /// <summary>
+    /// Gain applied to tactical sensor detection alerts on the listening client.
+    /// </summary>
+    public static readonly CVarDef<float> MotionDetectorVolume =
+        CVarDef.Create("mc.audio.motion_detector_volume", 1f, CVar.ARCHIVE | CVar.CLIENT);
+
+    /// <summary>
     /// Selects the client particle preset. Values 0 through 3 retain the original presets and 4 uses custom values.
     /// </summary>
     public static readonly CVarDef<int> ParticleQuality =
