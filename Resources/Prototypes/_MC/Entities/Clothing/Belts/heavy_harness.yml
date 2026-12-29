@@ -1,0 +1,30 @@
+- type: entity
+  parent: ClothingBeltBase
+  id: MCClothingBeltHeavyHarness
+  name: M45 pattern belt harness
+  description: A shoulder strap with a clamp that keeps a clipped item from falling to the ground.
+  categories: [ MCContent ]
+  components:
+  - type: Sprite
+    sprite: _MC/Clothing/Belt/heavy_harness.rsi
+    layers:
+    - state: icon
+      map: [ "harness" ]
+  - type: Clothing
+    sprite: _MC/Clothing/Belt/heavy_harness.rsi
+    equipDelay: 2
+    unequipDelay: 1
+    equipSound:
+      path: /Audio/_RMC14/Machines/click.ogg
+  - type: Item
+    size: Large
+  - type: MCBeltHarness
+    clipSound:
+      path: /Audio/_RMC14/Machines/click.ogg
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.MCBeltHarnessVisuals.Clipped:
+        harness:
+          True: { state: icon_clipped }
+          False: { state: icon }

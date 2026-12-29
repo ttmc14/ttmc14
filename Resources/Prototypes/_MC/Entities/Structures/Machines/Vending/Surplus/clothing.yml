@@ -38,6 +38,7 @@
       - id: MCClothingBeltMarine
       - id: MCClothingBeltShotgun
       - id: MCClothingBeltGrenade
+      - id: MCClothingBeltHeavyHarness
       - id: MCBeltMedical
       - id: MCBeltMedicalHypospray
       - id: MCClothingBeltUtility
