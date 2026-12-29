@@ -1,4 +1,4 @@
-using Content.Shared.Stealth.Components;
+using Content.Shared._MC.Stealth;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared._MC.Armor.Modules.Features.Loki;
@@ -14,5 +14,5 @@ public sealed partial class MCModuleLokiCloakComponent : Component
     public TimeSpan ExpiresAt;
 
     [ViewVariables(VVAccess.ReadWrite)]
-    public StealthComponent? Stealth;
+    public MCFullInvisibilityComponent? Invisibility;
 }

@@ -1,6 +1,5 @@
 ﻿using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
-using Content.Shared.Mobs.Components;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -30,7 +29,7 @@ public sealed partial class MCXenoWhirlwindProjectileComponent : Component
     public float MaxRange = 8;
 
     /// <summary>
-    /// Radius in meters within which the whirlwind burns a mob.
+    /// Radius in meters within which the whirlwind deals contact damage.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float ContactRadius = 0.45f;
@@ -72,8 +71,8 @@ public sealed partial class MCXenoWhirlwindProjectileComponent : Component
     public EntityCoordinates Destination;
 
     /// <summary>
-    /// Mobs currently touching the whirlwind. A mob can be hit again after leaving the radius.
+    /// Targets currently touching the whirlwind. A target can be hit again after leaving the radius.
     /// </summary>
     [ViewVariables]
-    public readonly HashSet<Entity<MobStateComponent>> Contacts = new();
+    public readonly HashSet<EntityUid> Contacts = new();
 }

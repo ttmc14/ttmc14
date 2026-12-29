@@ -8,4 +8,10 @@ public sealed partial class CMArmorPiercingComponent : Component
 {
     [DataField, AutoNetworkedField]
     public int Amount;
+
+    /// <summary>
+    /// Additional armor points ignored when the damage recipient is a xenomorph.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public int XenoBonus;
 }

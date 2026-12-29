@@ -6,7 +6,6 @@ using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Jittering;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
@@ -20,7 +19,7 @@ public sealed class MCXenoPsydrainSystem : EntitySystem
     [Dependency] private readonly ISharedAdminLogManager _adminLogger = null!;
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly SharedActionsSystem _actions = null!;
-    [Dependency] private readonly MobStateSystem _mobState = null!;
+    [Dependency] private MCXenoAbilityTargetSystem _targets = null!;
     [Dependency] private readonly DamageableSystem _damageable = null!;
     [Dependency] private readonly SharedRMCFlammableSystem _flammable = null!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
@@ -50,7 +49,7 @@ public sealed class MCXenoPsydrainSystem : EntitySystem
 
     private void OnStartup(Entity<MCXenoPsydrainableComponent> entity, ref ComponentStartup args)
     {
-        // entity.Comp.Available = !_mobState.IsDead(entity.Owner);
+        // entity.Comp.Available = !_targets.IsDead(entity.Owner);
         // Dirty(entity);
     }
 
@@ -73,7 +72,7 @@ public sealed class MCXenoPsydrainSystem : EntitySystem
             return;
         }
 
-        if (!_mobState.IsDead(target))
+        if (!_targets.IsDead(target))
         {
             var notDead = Loc.GetString("psydrain-not-dead");
             _popup.PopupClient(notDead, entity, entity, PopupType.MediumXeno);

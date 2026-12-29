@@ -1,20 +1,15 @@
 ﻿using System.Linq;
-using Content.Shared._MC.Damage;
 using Content.Shared._MC.Flammable;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Stun;
-using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
-using Content.Shared.Humanoid;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Weapons.Melee;
 using JetBrains.Annotations;
 using Robust.Shared.Map.Components;
@@ -45,13 +40,12 @@ public abstract class MCXenoAbilitySystem : EntitySystem
     [Dependency, PublicAPI] protected readonly MCSharedXenoHiveSystem MCXenoHive = null!;
     [Dependency, PublicAPI] protected readonly MCSharedFlammableSystem MCFlammable = null!;
 
-    [Dependency, PublicAPI] private readonly MobStateSystem _mobState = null!;
-    [Dependency] private readonly MCDamageableSystem _areaDamage = null!;
+    [Dependency] protected MCXenoAbilityTargetSystem Targets = null!;
 
     [PublicAPI]
     protected bool TryUseAction(EntityUid uid, EntityUid actionUid, EntityUid? targetUid = null, bool affectOnStructures = false, bool affectOnDead = false, bool allowUseOnFire = true)
     {
-        if (!ValidateTarget(uid, targetUid, affectOnStructures, affectOnDead))
+        if (!Targets.CanTarget(uid, targetUid, affectOnStructures, affectOnDead))
             return false;
 
         if (MCFlammable.OnFire(uid) && !allowUseOnFire)
@@ -63,7 +57,7 @@ public abstract class MCXenoAbilitySystem : EntitySystem
     [PublicAPI]
     protected bool CanUseAction(EntityUid uid, EntityUid actionUid, EntityUid? targetUid = null, bool affectOnStructures = false, bool affectOnDead = false, bool allowUseOnFire = true)
     {
-        if (!ValidateTarget(uid, targetUid, affectOnStructures, affectOnDead))
+        if (!Targets.CanTarget(uid, targetUid, affectOnStructures, affectOnDead))
             return false;
 
         if (MCFlammable.OnFire(uid) && !allowUseOnFire)
@@ -71,27 +65,6 @@ public abstract class MCXenoAbilitySystem : EntitySystem
 
         return RMCActions.CanUseActionPopup(uid, actionUid, uid);
     }
-
-    [PublicAPI]
-    protected bool ValidateTarget(EntityUid uid, EntityUid? targetUid, bool affectOnStructures = false, bool affectOnDead = false)
-    {
-        if (targetUid is null)
-            return true;
-
-        if (!IsMob(targetUid.Value) && !affectOnStructures)
-            return false;
-
-        if (_mobState.IsDead(targetUid.Value) && !affectOnDead)
-            return false;
-
-        return !MCXenoHive.FromSameHive(uid, targetUid.Value);
-    }
-
-    /// <summary>
-    /// Determines whether an area attack can hit a living mob or eligible structure outside the attacker's hive.
-    /// </summary>
-    protected bool CanAreaAttackTarget(EntityUid attacker, EntityUid target)
-        => _areaDamage.CanAreaAttackTarget(attacker, target);
 
     [PublicAPI]
     protected bool IsOnMap(EntityUid uid)
@@ -102,7 +75,7 @@ public abstract class MCXenoAbilitySystem : EntitySystem
     [PublicAPI]
     protected bool IsDamageable(EntityUid uid)
     {
-        return HasComp<DamageableComponent>(uid);
+        return Targets.IsDamageable(uid);
     }
 
     #region Effects
@@ -283,19 +256,13 @@ public abstract class MCXenoAbilitySystem : EntitySystem
     [PublicAPI]
     protected bool IsDead(EntityUid uid)
     {
-        return _mobState.IsDead(uid);
-    }
-
-    [PublicAPI]
-    protected bool IsMob(EntityUid uid)
-    {
-        return HasComp<MobStateComponent>(uid);
+        return Targets.IsDead(uid);
     }
 
     [PublicAPI]
     protected bool IsXeno(EntityUid uid)
     {
-        return HasComp<XenoComponent>(uid);
+        return Targets.IsXeno(uid);
     }
 
     /// <summary>
@@ -303,7 +270,7 @@ public abstract class MCXenoAbilitySystem : EntitySystem
     /// </summary>
     protected bool IsOrganicHuman(EntityUid uid)
     {
-        return HasComp<HumanoidAppearanceComponent>(uid) && !HasComp<SynthComponent>(uid) && !IsXeno(uid);
+        return Targets.IsOrganicHuman(uid);
     }
 
     /// <summary>
@@ -311,7 +278,7 @@ public abstract class MCXenoAbilitySystem : EntitySystem
     /// </summary>
     protected bool IsLivingHiveMember(EntityUid owner, EntityUid target)
     {
-        return IsXeno(target) && !IsDead(target) && (owner == target || MCXenoHive.FromSameHive(owner, target));
+        return Targets.IsLivingHiveMember(owner, target);
     }
 
     [PublicAPI]

@@ -1,12 +1,10 @@
 using Content.Shared._MC.Xeno.Abilities.Drone.EssenceLink;
 using Content.Shared._MC.Xeno.Heal;
-using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._MC.Xeno.Sunder;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared.Coordinates;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mobs.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Timing;
 
@@ -16,14 +14,12 @@ public sealed class MCXenoAcidicSlaveSystem : MCXenoAbilitySystem
 {
     [Dependency] private readonly IGameTiming _timing = null!;
     [Dependency] private readonly MCXenoEssenceLinkSystem _links = null!;
-    [Dependency] private readonly MobStateSystem _mobState = null!;
 
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
     [Dependency] private readonly SharedRMCFlammableSystem _flammable = null!;
 
-    [Dependency] private readonly MCSharedXenoHiveSystem _mcXenoHive = null!;
     [Dependency] private readonly MCXenoHealSystem _mcXenoHeal = null!;
     [Dependency] private readonly MCXenoSunderSystem _mcXenoSunder = null!;
 
@@ -37,8 +33,7 @@ public sealed class MCXenoAcidicSlaveSystem : MCXenoAbilitySystem
     }
 
     private bool CanApplySalve(Entity<MCXenoAcidicSalveComponent> drone, EntityUid target) =>
-        !_mobState.IsDead(target) && !_flammable.IsOnFire(target) &&
-        _mcXenoHive.FromSameHive(drone.Owner, target) &&
+        Targets.IsLivingHiveMember(drone, target) && !_flammable.IsOnFire(target) &&
         _interaction.InRangeUnobstructed(drone.Owner, target, drone.Comp.Range);
 
     private void OnAction(Entity<MCXenoAcidicSalveComponent> entity, ref MCXenoAcidicSlaveActionEvent args)

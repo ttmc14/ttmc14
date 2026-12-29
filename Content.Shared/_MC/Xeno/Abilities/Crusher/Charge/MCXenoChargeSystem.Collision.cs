@@ -1,7 +1,6 @@
 ﻿using System.Numerics;
 using Content.Shared._RMC14.Map;
 using Content.Shared.Damage;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Random;
@@ -18,10 +17,20 @@ public sealed partial class MCXenoChargeSystem
         if (args.OtherFixture.CollisionLayer == (int) CollisionGroup.SlipLayer)
             return;
 
+        if (_targets.IsVehicle(args.OtherEntity))
+            return;
+
         _hit.Add((ent, args.OtherEntity));
 
-        if (HasComp<MobStateComponent>(args.OtherEntity))
+        if (_targets.IsMob(args.OtherEntity))
             args.Cancelled = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnVehicleHit(Entity<MCXenoChargeActiveComponent> entity, ref StartCollideEvent args)
+    {
+        if (_targets.IsVehicle(args.OtherEntity) && _targets.CanTarget(entity, args.OtherEntity))
+            _hit.Add((entity, args.OtherEntity));
     }
 
     private void OnDamageableHit(Entity<DamageableComponent> entity, ref MCXenoChargeCollideEvent args)
@@ -36,13 +45,13 @@ public sealed partial class MCXenoChargeSystem
 
         var throwDirection = GetPerpendicularThrowDirection(chargerComp.Direction);
 
-        if (Transform(entity).Anchored)
+        if (Transform(entity).Anchored || _targets.IsVehicle(entity))
         {
             HandleStructureCollision(entity, args, chargerProto);
             return;
         }
 
-        if (HasComp<MobStateComponent>(entity) && !_mobState.IsDead(entity))
+        if (_targets.IsMob(entity) && !_targets.IsDead(entity))
             HandleMobCollision(entity, args, chargerProto, throwDirection);
     }
 

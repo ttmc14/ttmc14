@@ -1,0 +1,10 @@
+mc-unmanned-linked = Пульт привязан к { $vehicle }. Активируйте его в руке.
+mc-unmanned-unlinked = Пульт отвязан.
+mc-unmanned-busy = Машина занята или недоступна.
+mc-unmanned-unpaired = Сначала примените пульт к машине.
+mc-unmanned-incompatible = Проверьте совместимость модуля и крепления.
+mc-unmanned-rounds = Осталось выстрелов — { $count }.
+mc-unmanned-payload-slot = крепление оборудования
+mc-unmanned-installed-slot = { CAPITALIZE($slot) } — { $item }.
+mc-unmanned-service-slot = Обслужить крепление «{ $slot }»
+mc-unmanned-select-weapon = Выбрать оружие «{ $weapon }»

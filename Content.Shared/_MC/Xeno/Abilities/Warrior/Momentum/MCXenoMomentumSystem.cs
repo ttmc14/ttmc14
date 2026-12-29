@@ -52,7 +52,7 @@ public sealed class MCXenoMomentumSystem : MCXenoAbilitySystem
 
     private void OnMeleeHit(Entity<MCXenoMomentumComponent> entity, ref MeleeHitEvent args)
     {
-        var count = args.HitEntities.Where(IsMob).Where(uid => !IsDead(uid)).Count(uid => !MCXenoHive.FromSameHive(entity.Owner, uid));
+        var count = args.HitEntities.Count(uid => Targets.IsMob(uid) && Targets.IsEnemy(entity, uid));
         if (count == 0)
             return;
 

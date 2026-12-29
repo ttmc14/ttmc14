@@ -36,10 +36,13 @@ public sealed class MCXenoWarpBlastSystem : MCXenoAbilitySystem
 
         foreach (var targetUid in entities)
         {
-            if (!CanAreaAttackTarget(entity, targetUid))
+            if (!Targets.CanAreaAttackTarget(entity, targetUid))
                 continue;
 
             _mcDamageable.DealBombDamage(targetUid, 0, entity.Comp.Damage, origin: entity);
+            if (Targets.IsVehicle(targetUid))
+                continue;
+
             _mcStamina.ApplyDamage(targetUid, entity.Comp.DamageStamina);
             _mcStun.Paralyze(targetUid, entity.Comp.ParalyzeDuration);
             _mcKnockback.KnockbackFrom(targetUid, entity, entity.Comp.Knockback);

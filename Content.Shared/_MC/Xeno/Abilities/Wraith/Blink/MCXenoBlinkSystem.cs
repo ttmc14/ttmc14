@@ -11,8 +11,6 @@ using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Robust.Shared.Map;
@@ -24,7 +22,6 @@ public sealed class MCXenoBlinkSystem : MCXenoAbilitySystem
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
     [Dependency] private readonly ExamineSystemShared _examine = null!;
     [Dependency] private readonly EntityLookupSystem _lookup = null!;
-    [Dependency] private readonly MobStateSystem _mobState = null!;
     [Dependency] private readonly PullingSystem _pulling = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
 
@@ -146,16 +143,15 @@ public sealed class MCXenoBlinkSystem : MCXenoAbilitySystem
 
     private void DebuffAoe(Entity<MCXenoBlinkComponent> entity, MapCoordinates position)
     {
-        foreach (var taget in _lookup.GetEntitiesInRange<MobStateComponent>(position, entity.Comp.Range))
+        foreach (var target in _lookup.GetEntitiesInRange(position, entity.Comp.Range))
         {
-            if (IsDead(taget))
+            if (!Targets.CanTarget(entity, target))
                 continue;
 
-            if (MCXenoHive.FromSameHive(entity.Owner, taget.Owner))
-                continue;
+            if (Targets.IsMob(target))
+                _mcStun.Stagger(target, entity.Comp.StaggerDuration);
 
-            _mcStun.Stagger(taget, entity.Comp.StaggerDuration);
-            _mcSlowdownStacks.AdjustSlowdown(taget, entity.Comp.SlowdownStacks);
+            _mcSlowdownStacks.AdjustSlowdown(target, entity.Comp.SlowdownStacks);
         }
     }
 }

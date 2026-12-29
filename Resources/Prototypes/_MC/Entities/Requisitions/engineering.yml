@@ -61,3 +61,76 @@
         entities:
         - MCASRSTeleporterPad
         - MCASRSTeleporterPad
+      # Unmanned vehicles
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned.rsi
+          state: light_uv
+        cost: 300
+        entities:
+        - MCUnmannedIguana
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned.rsi
+          state: medium_uv
+        cost: 500
+        entities:
+        - MCUnmannedGecko
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned.rsi
+          state: heavy_uv
+        cost: 700
+        entities:
+        - MCUnmannedKomodo
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned.rsi
+          state: droidcombat
+        cost: 400
+        entities:
+        - MCCombatDroid
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned.rsi
+          state: droidscout
+        cost: 300
+        entities:
+        - MCReconDrone
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned.rsi
+          state: light_cannon_obj
+        cost: 200
+        entities:
+        - MCUnmannedLightCannon
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned.rsi
+          state: heavy_cannon_obj
+        cost: 200
+        entities:
+        - MCUnmannedHeavyCannon
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned.rsi
+          state: droidlaser_obj
+        cost: 200
+        entities:
+        - MCDroidCannon
+      - icon:
+          sprite: _MC/Objects/Weapons/Guns/Ammunition/Batteries/terra.rsi
+          state: base
+        cost: 30
+        entities:
+        - MCDroidCannonChargePack
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned-ammo.rsi
+          state: ltbcannon_4
+        cost: 30
+        entities:
+        - MCUnmannedLightAmmo
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned-ammo.rsi
+          state: ltbcannon_4
+        cost: 30
+        entities:
+        - MCUnmannedHeavyAmmo
+      - icon:
+          sprite: _MC/Objects/Vehicles/unmanned-remote.rsi
+          state: multitool2
+        cost: 10
+        entities:
+        - MCUnmannedRemote

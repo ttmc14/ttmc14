@@ -8,7 +8,6 @@ using Content.Shared._MC.Xeno.Abilities.Runner.Pounce;
 using Content.Shared._MC.Xeno.Heal;
 using Content.Shared._MC.Xeno.Plasma.Systems;
 using Content.Shared._MC.Xeno.Sunder;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Melee.Events;
@@ -115,7 +114,7 @@ public sealed class MCXenoRageActivationSystem : MCXenoAbilitySystem
             .Float();
 
         var power = _rage.GetPower(entity);
-        var count = args.HitEntities.Count(HasComp<MobStateComponent>);
+        var count = args.HitEntities.Count(Targets.IsMob);
 
         _heal.Heal(entity, damage * power * count);
         _endure.ExtendDuration(entity, TimeSpan.FromSeconds(count * 2f));

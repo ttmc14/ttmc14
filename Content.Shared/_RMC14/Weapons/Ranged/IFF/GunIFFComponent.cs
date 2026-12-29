@@ -12,4 +12,7 @@ public sealed partial class GunIFFComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool Enabled;
+
+    [DataField]
+    public bool ProtectMarkedAlliesWhenDisabled = true;
 }

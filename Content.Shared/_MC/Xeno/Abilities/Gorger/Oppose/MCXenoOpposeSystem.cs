@@ -6,7 +6,6 @@ using Content.Shared._MC.Xeno.Abilities.Gorger.Oppose.Components;
 using Content.Shared._MC.Xeno.Abilities.Gorger.Oppose.Events;
 using Content.Shared._MC.Xeno.Heal;
 using Content.Shared.Coordinates;
-using Content.Shared.Mobs.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 
@@ -36,31 +35,34 @@ public sealed class MCXenoOpposeSystem : MCXenoAbilitySystem<MCXenoOpposeCompone
         _audio.PlayPredicted(ent.Comp.StompSound, ent, ent);
 
         var center = coords.ToVector2i(EntityManager, _transform);
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, (ent.Comp.HealRange + 0.5f) * MathF.Sqrt(2), LookupFlags.Uncontained))
+        foreach (var target in _lookup.GetEntitiesInRange(coords, (ent.Comp.HealRange + 0.5f) * MathF.Sqrt(2), LookupFlags.Uncontained))
         {
-            if (IsDead(mob.Owner))
+            if (!Targets.IsLivingTarget(target))
                 continue;
 
-            var tile = Transform(mob).Coordinates.ToVector2i(EntityManager, _transform);
+            var tile = Transform(target).Coordinates.ToVector2i(EntityManager, _transform);
 
             var distance = Math.Max(Math.Abs(tile.X - center.X), Math.Abs(tile.Y - center.Y));
-            if (distance <= ent.Comp.HealRange && IsLivingHiveMember(ent, mob.Owner))
+            if (distance <= ent.Comp.HealRange && IsLivingHiveMember(ent, target))
             {
-                _overheal.Restore(mob.Owner, _heal.GetHealthAlive(mob.Owner) * ent.Comp.HealFraction, effect: "MCEffectBloodHealing");
+                _overheal.Restore(target, _heal.GetHealthAlive(target) * ent.Comp.HealFraction, effect: "MCEffectBloodHealing");
                 continue;
             }
 
-            if (distance > 1)
+            if (distance > 1 || !Targets.CanTarget(ent, target))
                 continue;
 
             if (distance == 0)
-                _damage.AdjustBruteLoss(mob.Owner, ent.Comp.Damage);
+                _damage.AdjustBruteLoss(target, ent.Comp.Damage);
+
+            if (Targets.IsVehicle(target))
+                continue;
 
             var strength = distance == 0 ? 3 : 2;
 
-            _shake.ShakeCamera(mob.Owner, strength, strength);
-            _stun.Stagger(mob.Owner, ent.Comp.StaggerDuration);
-            _slowdown.AdjustSlowdown(mob.Owner, ent.Comp.Slowdown);
+            _shake.ShakeCamera(target, strength, strength);
+            _stun.Stagger(target, ent.Comp.StaggerDuration);
+            _slowdown.AdjustSlowdown(target, ent.Comp.Slowdown);
         }
     }
 }

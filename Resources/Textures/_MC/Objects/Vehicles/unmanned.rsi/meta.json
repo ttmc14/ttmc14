@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "UngaMarines-13 and TGMC contributors. Source: https://github.com/UngaCo/UngaMarines-13/blob/4393675af57677a89e941e124b4cf911ed835e81/icons/obj/unmanned_vehicles.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "light_cannon_obj",
+      "directions": 1
+    },
+    {
+      "name": "light_cannon",
+      "directions": 4
+    },
+    {
+      "name": "heavy_cannon_obj",
+      "directions": 1
+    },
+    {
+      "name": "heavy_cannon",
+      "directions": 4
+    },
+    {
+      "name": "light_uv",
+      "directions": 4
+    },
+    {
+      "name": "medium_uv",
+      "directions": 4
+    },
+    {
+      "name": "heavy_uv",
+      "directions": 4
+    },
+    {
+      "name": "bomb",
+      "directions": 4
+    },
+    {
+      "name": "droidscout",
+      "directions": 4
+    },
+    {
+      "name": "droidcombat",
+      "directions": 4
+    },
+    {
+      "name": "droidlaser_obj",
+      "directions": 1
+    },
+    {
+      "name": "droidlaser",
+      "directions": 4
+    }
+  ]
+}

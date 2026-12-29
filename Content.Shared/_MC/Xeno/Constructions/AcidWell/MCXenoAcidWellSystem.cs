@@ -123,16 +123,14 @@ public sealed class MCXenoAcidWellSystem : MCXenoAbilitySystem
 
     private void OnCollideStart(Entity<MCXenoAcidWellComponent> entity, ref StartCollideEvent args)
     {
-        if (!IsMob(args.OtherEntity))
-            return;
-
         if (IsXeno(args.OtherEntity))
         {
             OnStepXeno(entity, args.OtherEntity);
             return;
         }
 
-        OnStep(entity, args.OtherEntity);
+        if (Targets.CanTarget(entity, args.OtherEntity))
+            OnStep(entity, args.OtherEntity);
     }
 
     private static void OnExamined(Entity<MCXenoAcidWellComponent> entity, ref ExaminedEvent args)

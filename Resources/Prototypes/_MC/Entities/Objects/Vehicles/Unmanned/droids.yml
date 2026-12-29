@@ -1,0 +1,87 @@
+- type: entity
+  parent: MCUnmannedPoweredVehicle
+  id: MCCombatDroid
+  name: XN-43-H combat droid
+  description: Supplied with an energy cannon. The mount accepts droid weapons or a C4 charge.
+  components:
+  - type: Sprite
+    layers:
+    - state: droidcombat
+    - state: bomb
+      map: [ payload ]
+      visible: false
+  - type: MCIntegrity
+    thresholds:
+      Destruction: 150
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.33
+    baseSprintSpeed: 3.33
+  - type: PointLight
+    enabled: false
+    radius: 6
+    energy: 3
+  - type: CombatMode
+    isInCombatMode: true
+  - type: MouseRotator
+  - type: MCUnmannedMount
+    slots:
+      vehicle-payload:
+        interfaces: [ DroidWeapon, Demolition ]
+        name: mc-unmanned-payload-slot
+        startingModule: MCDroidCannon
+        layer: payload
+        removalTool: Anchoring
+        fireControl: true
+
+- type: entity
+  parent: MCUnmannedVehicle
+  id: MCReconDrone
+  name: XN-43-S reconnaissance drone
+  description: A fast scout with active camouflage and a mount for a C4 charge.
+  components:
+  - type: Sprite
+    layers:
+    - state: droidscout
+    - state: bomb
+      map: [ payload ]
+      visible: false
+  - type: MCIntegrity
+    thresholds:
+      Destruction: 200
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5
+    baseSprintSpeed: 5
+  - type: MCUnmannedMount
+    slots:
+      vehicle-payload:
+        interfaces: [ Demolition ]
+        name: mc-unmanned-payload-slot
+        layer: payload
+        removalTool: Anchoring
+  - type: MCScoutCloak
+    chargeSound:
+      path: /Audio/_MC/Vehicles/Cloak/seedling_chargeup.ogg
+      params:
+        variation: 0.1
+    activateSound:
+      path: /Audio/_MC/Vehicles/Cloak/pred_cloakon.ogg
+      params:
+        volume: -4.4
+    deactivateSound:
+      path: /Audio/_MC/Vehicles/Cloak/pred_cloakoff.ogg
+      params:
+        volume: -4.4
+  - type: MCVehicleDrivingEffects
+    suppressMovementEffectsWhenInvisible: true
+    movementParticles: MCParticleMotorbikeExhaust
+    particleInterval: 0.25
+    movementSound:
+      path: /Audio/_MC/Effects/Vehicles/carrev.ogg
+      params:
+        volume: -22
+        maxDistance: 4
+  - type: ActionGrant
+    actions:
+    - MCActionScoutCloak
+  - type: Eye
+    drawLight: false

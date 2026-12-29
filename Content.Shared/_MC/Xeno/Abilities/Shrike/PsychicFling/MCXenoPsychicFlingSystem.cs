@@ -2,7 +2,6 @@
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Xenonids.Hive;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Shared.Audio;
@@ -32,7 +31,7 @@ public sealed class MCXenoPsychicFlingSystem : MCXenoAbilitySystem
         if (args.Handled)
             return;
 
-        if (MCXenoHive.FromSameHive(entity.Owner, args.Target))
+        if (!Targets.IsEnemy(entity, args.Target, affectOnDead: true))
             return;
 
         if (!_rmcActions.TryUseAction(entity, args.Action, entity))
@@ -44,7 +43,7 @@ public sealed class MCXenoPsychicFlingSystem : MCXenoAbilitySystem
         _audio.PlayPredicted(new SoundPathSpecifier("/Audio/_MC/Effects/alien_claw_block.ogg"), entity, entity);
 
         var distance = entity.Comp.ItemDistance;
-        if (HasComp<MobStateComponent>(args.Target))
+        if (Targets.IsMob(args.Target))
         {
             distance = entity.Comp.MobDistance;
 

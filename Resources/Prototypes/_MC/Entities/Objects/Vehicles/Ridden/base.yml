@@ -11,7 +11,7 @@
         MCBrute: 5
   - type: Tag
     tags:
-    - DoorBumpOpener
+    - MCDoorBumpOpener
   - type: Corrodible
     isCorrodible: false
   - type: Sprite

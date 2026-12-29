@@ -1,0 +1,162 @@
+- type: entity
+  parent: MCItem
+  id: MCUnmannedCannon
+  abstract: true
+  components:
+  - type: Item
+    size: Large
+  - type: MagazineAmmoProvider
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+
+- type: entity
+  parent: MCUnmannedCannon
+  id: MCUnmannedLightCannon
+  name: light UCP cannon
+  description: A weapon for tracked unmanned combat platforms. Reload with an 11x35 mm vehicle magazine.
+  components:
+  - type: Sprite
+    sprite: _MC/Objects/Vehicles/unmanned.rsi
+    state: light_cannon_obj
+  - type: MCUnmannedModule
+    interface: TrackedWeapon
+    overlay:
+      sprite: _MC/Objects/Vehicles/unmanned.rsi
+      state: light_cannon
+  - type: Gun
+    fireRate: 10
+    minAngle: 0
+    maxAngle: 0
+    selectedMode: FullAuto
+    availableModes: FullAuto
+    soundGunshot:
+      path: /Audio/_MC/Weapons/Guns/Fire/smartgun1.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MCUnmannedLightAmmo
+        whitelist:
+          tags: [ MCUnmannedLightMagazine ]
+        whitelistFailPopup: gun-magazine-whitelist-fail
+
+- type: entity
+  parent: MCBullet
+  id: MCBulletUnmannedLight
+  name: 11x35 mm vehicle round
+  components:
+  - type: Projectile
+    damage:
+      types:
+        MCBrute: 17
+  - type: CMArmorPiercing
+    amount: 5
+    xenoBonus: 10
+  - type: RMCProjectileDamageFalloff
+    minRemainingDamageMult: 0
+    thresholds:
+    - range: 0
+      falloff: 1
+      ignoreModifiers: true
+  - type: ProjectileMaxRange
+    max: 20
+
+- type: entity
+  parent: MCUnmannedCannon
+  id: MCUnmannedHeavyCannon
+  name: heavy UCP cannon
+  description: A weapon for tracked unmanned combat platforms. Reload with a 12x40 mm vehicle magazine.
+  components:
+  - type: Sprite
+    sprite: _MC/Objects/Vehicles/unmanned.rsi
+    state: heavy_cannon_obj
+  - type: MCUnmannedModule
+    interface: TrackedWeapon
+    overlay:
+      sprite: _MC/Objects/Vehicles/unmanned.rsi
+      state: heavy_cannon
+  - type: Gun
+    fireRate: 5
+    minAngle: 0
+    maxAngle: 0
+    selectedMode: FullAuto
+    availableModes: FullAuto
+    soundGunshot:
+      path: /Audio/_MC/Weapons/Guns/Gunshots/gun_mg60.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MCUnmannedHeavyAmmo
+        whitelist:
+          tags: [ MCUnmannedHeavyMagazine ]
+        whitelistFailPopup: gun-magazine-whitelist-fail
+
+- type: entity
+  parent: MCBullet
+  id: MCBulletUnmannedHeavy
+  name: 12x40 mm vehicle round
+  components:
+  - type: Projectile
+    damage:
+      types:
+        MCBrute: 40
+  - type: CMArmorPiercing
+    amount: 40
+  - type: MCXenoSunderDamageOnHit
+    amount: 5
+  - type: RMCProjectileDamageFalloff
+    minRemainingDamageMult: 0
+    thresholds:
+    - range: 0
+      falloff: 1
+      ignoreModifiers: true
+  - type: ProjectileMaxRange
+    max: 20
+
+- type: entity
+  parent: MCUnmannedCannon
+  id: MCDroidCannon
+  name: XN-43-H energy cannon
+  description: An energy cannon for combat droids. Reload it with an XN-43-H charge pack.
+  components:
+  - type: Sprite
+    sprite: _MC/Objects/Vehicles/unmanned.rsi
+    state: droidlaser_obj
+  - type: MCUnmannedModule
+    interface: DroidWeapon
+    overlay:
+      sprite: _MC/Objects/Vehicles/unmanned.rsi
+      state: droidlaser
+  - type: Gun
+    fireRate: 4
+    minAngle: 0
+    maxAngle: 0
+    selectedMode: FullAuto
+    availableModes: FullAuto
+    soundGunshot:
+      path: /Audio/_MC/Weapons/Guns/Fire/Laser/overcharge_standard.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MCDroidCannonStartingChargePack
+        whitelist:
+          tags: [ MCDroidCannonMagazine ]
+        whitelistFailPopup: gun-magazine-whitelist-fail
+
+- type: entity
+  parent: MCLaserRifleOvercharge
+  id: MCLaserUnmannedOvercharge
+  components:
+  - type: CMArmorPiercing
+    amount: 20
+    xenoBonus: 10
+  - type: MCLaserProjectile
+    maxLength: 30
+  - type: MCXenoSunderDamageOnHit
+    amount: 0
+  - type: RMCProjectileDamageFalloff
+    minRemainingDamageMult: 0
+    thresholds:
+    - range: 0
+      falloff: 1
+      ignoreModifiers: true

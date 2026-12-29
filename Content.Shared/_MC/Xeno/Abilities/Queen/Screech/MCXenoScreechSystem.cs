@@ -2,9 +2,9 @@
 using Content.Shared._MC.StatusEffects.Stun;
 using Content.Shared._MC.Stun;
 using Content.Shared._RMC14.Deafness;
+using Content.Shared._RMC14.Slow;
 using Content.Shared.Coordinates;
 using Content.Shared.Examine;
-using Content.Shared.Mobs.Components;
 using Robust.Shared.Audio.Systems;
 
 namespace Content.Shared._MC.Xeno.Abilities.Queen.Screech;
@@ -20,7 +20,9 @@ public sealed class MCXenoScreechSystem : MCXenoAbilitySystem
     [Dependency] private readonly MCStunSystem _mcStun = null!;
     [Dependency] private readonly MCStaminaSystem _mcStamina = null!;
 
-    private readonly HashSet<Entity<MobStateComponent>> _mobs = new();
+    [Dependency] private RMCSlowSystem _slow = null!;
+
+    private readonly HashSet<EntityUid> _targetsInRange = new();
 
     public override void Initialize()
     {
@@ -47,14 +49,11 @@ public sealed class MCXenoScreechSystem : MCXenoAbilitySystem
 
         var xform = Transform(entity);
 
-        _mobs.Clear();
-        _entityLookup.GetEntitiesInRange(xform.Coordinates, entity.Comp.StunRange, _mobs);
-        foreach (var receiver in _mobs)
+        _targetsInRange.Clear();
+        _entityLookup.GetEntitiesInRange(xform.Coordinates, entity.Comp.StunRange, _targetsInRange);
+        foreach (var receiver in _targetsInRange)
         {
-            if (receiver.Owner == entity.Owner)
-                continue;
-
-            if (!ValidateTarget(entity, receiver))
+            if (!Targets.CanTarget(entity, receiver))
                 continue;
 
             ApplyScreechEffects(entity, receiver);
@@ -74,6 +73,12 @@ public sealed class MCXenoScreechSystem : MCXenoAbilitySystem
 
         var stunMultiplier = MathHelper.Lerp(1.0f, 0.4f, distPct) * reduction;
         var stunTime = TimeSpan.FromSeconds(2.0f * stunMultiplier);
+
+        if (Targets.IsVehicle(target))
+        {
+            _slow.TryRoot(target, stunTime);
+            return;
+        }
 
         _deaf.TryDeafen(target, stunTime);
 

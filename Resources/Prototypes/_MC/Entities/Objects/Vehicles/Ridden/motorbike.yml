@@ -61,11 +61,11 @@
     containers:
       storagebase: !type:Container
       motorbike-sidecar: !type:ContainerSlot
+  - type: MCExplodeOnDestruction
   - type: MCExplosive
     explosionType: MC
     power: 50
     falloff: 20
-    explodeOnDestruction: true
   - type: MCIntegrityDestructible
   - type: MCParticleVehicleDamage
     maximumDamage: 200

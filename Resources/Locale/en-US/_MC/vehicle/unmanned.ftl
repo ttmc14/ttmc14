@@ -1,0 +1,10 @@
+mc-unmanned-linked = Paired with { $vehicle }. Activate the controller in hand.
+mc-unmanned-unlinked = Controller unpaired.
+mc-unmanned-busy = Vehicle occupied or unavailable.
+mc-unmanned-unpaired = Use the controller on a vehicle first.
+mc-unmanned-incompatible = Check whether the module fits the mount.
+mc-unmanned-rounds = { $count } rounds remaining.
+mc-unmanned-payload-slot = payload mount
+mc-unmanned-installed-slot = { CAPITALIZE($slot) }: { $item }.
+mc-unmanned-service-slot = Service { $slot }
+mc-unmanned-select-weapon = Select { $weapon }

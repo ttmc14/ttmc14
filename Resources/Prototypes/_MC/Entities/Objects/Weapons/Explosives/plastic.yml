@@ -1,0 +1,20 @@
+- type: entity
+  parent: RMCExplosivePlastic
+  id: MCExplosivePlastic
+  name: C4 plastic explosive
+  description: A breaching charge that can also be mounted on an unmanned vehicle for self-destruction.
+  categories: [ MCContent ]
+  components:
+  - type: Explosive
+    explosionType: MC
+  - type: MCUnmannedModule
+    interface: Demolition
+    overlay:
+      sprite: _MC/Objects/Vehicles/unmanned.rsi
+      state: bomb
+    actions: [ MCActionUnmannedDetonate ]
+  - type: MCUnmannedDetonator
+    detonationDelay: 1.5
+    armingSpeedMultiplier: 0.8
+    destroyVehicle: true
+    releaseControl: true

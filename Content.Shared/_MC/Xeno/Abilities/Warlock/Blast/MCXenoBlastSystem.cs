@@ -139,7 +139,7 @@ public sealed class MCXenoBlastSystem : MCXenoAbilitySystem
 
         foreach (var targetUid in entities)
         {
-            if (!CanAreaAttackTarget(entity, targetUid))
+            if (!Targets.CanAreaAttackTarget(entity, targetUid))
                 continue;
 
             // Ignore entities in storages etc.
@@ -173,8 +173,11 @@ public sealed class MCXenoBlastSystem : MCXenoAbilitySystem
 
             _mcDamageable.DealBombDamage(targetUid, entity.Comp.ArmorPiercing, entity.Comp.Damage,
                 origin: entity, tool: entity);
-            _mcStun.Slowdown(targetUid, entity.Comp.SlowdownDuration);
-            _mcKnockback.Knockback(targetUid, direction, entity.Comp.KnockbackEntry);
+            if (!Targets.IsVehicle(targetUid))
+            {
+                _mcStun.Slowdown(targetUid, entity.Comp.SlowdownDuration);
+                _mcKnockback.Knockback(targetUid, direction, entity.Comp.KnockbackEntry);
+            }
 
             RaiseEffect(entity, targetUid);
         }
@@ -183,7 +186,7 @@ public sealed class MCXenoBlastSystem : MCXenoAbilitySystem
 
         bool Predicate(EntityUid uid)
         {
-            return IsMob(uid);
+            return Targets.IsMob(uid);
         }
     }
 }

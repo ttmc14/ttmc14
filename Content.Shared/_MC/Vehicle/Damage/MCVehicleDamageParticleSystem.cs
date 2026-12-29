@@ -49,7 +49,7 @@ public sealed class MCVehicleDamageParticleSystem : EntitySystem
             return;
 
         var ratio = damageable.Damage.GetMCStructuralDamage() / vehicle.Comp.MaximumDamage;
-        ProtoId<MCParticleEffectPrototype>? effect = ratio switch
+        var effect = ratio switch
         {
             _ when ratio >= vehicle.Comp.HeavyThreshold => vehicle.Comp.HeavySmoke,
             _ when ratio >= vehicle.Comp.LightThreshold => vehicle.Comp.LightSmoke,

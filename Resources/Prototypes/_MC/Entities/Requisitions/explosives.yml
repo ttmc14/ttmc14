@@ -68,8 +68,8 @@
           state: icon
         cost: 30
         entities:
-        - RMCExplosivePlastic
-        - RMCExplosivePlastic
+        - MCExplosivePlastic
+        - MCExplosivePlastic
       # Mortar
       - icon:
           sprite: _MC/Structures/Machines/mortar.rsi

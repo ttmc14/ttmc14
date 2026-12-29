@@ -60,6 +60,9 @@ public sealed class GunIFFSystem : EntitySystem
 
     private void OnGunIFFAmmoShot(Entity<GunIFFComponent> ent, ref AmmoShotEvent args)
     {
+        if (!ent.Comp.Enabled && !ent.Comp.ProtectMarkedAlliesWhenDisabled)
+            return;
+
         GiveAmmoIFF(ent.Owner, ref args, ent.Comp.Intrinsic, ent.Comp.Enabled);
     }
 

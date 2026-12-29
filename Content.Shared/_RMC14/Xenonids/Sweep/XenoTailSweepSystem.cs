@@ -1,3 +1,4 @@
+using Content.Shared._MC.Xeno.Abilities;
 using Content.Shared._RMC14.Damage.ObstacleSlamming;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
@@ -6,7 +7,6 @@ using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
 using Content.Shared.Interaction;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
@@ -33,7 +33,9 @@ public sealed class XenoTailSweepSystem : EntitySystem
     [Dependency] private readonly RMCSizeStunSystem _size = default!;
     [Dependency] private readonly RMCObstacleSlammingSystem _obstacleSlamming = default!;
 
-    private readonly HashSet<Entity<MobStateComponent>> _hit = new();
+    [Dependency] private MCXenoAbilityTargetSystem _targets = null!;
+
+    private readonly HashSet<EntityUid> _hit = new();
 
     public override void Initialize()
     {
@@ -67,29 +69,37 @@ public sealed class XenoTailSweepSystem : EntitySystem
         _entityLookup.GetEntitiesInRange(transform.Coordinates, xeno.Comp.Range, _hit);
 
         var origin = _transform.GetMapCoordinates(xeno);
-        foreach (var mob in _hit)
+        foreach (var target in _hit)
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, mob))
+            if (!_targets.CanAttackCombatant(xeno, target))
                 continue;
 
-            if (!_interact.InRangeUnobstructed(xeno.Owner, mob.Owner, xeno.Comp.Range))
+            if (!_interact.InRangeUnobstructed(xeno.Owner, target, xeno.Comp.Range))
                 continue;
 
-            _rmcPulling.TryStopAllPullsFromAndOn(mob);
+            var isVehicle = _targets.IsVehicle(target);
+            if (!isVehicle)
+                _rmcPulling.TryStopAllPullsFromAndOn(target);
 
             if (xeno.Comp.Damage is { } damage)
-                _damageable.TryChangeDamage(mob, _xeno.TryApplyXenoSlashDamageMultiplier(mob, damage), origin: xeno, tool: xeno);
+            {
+                _damageable.TryChangeDamage(target, _xeno.TryApplyXenoSlashDamageMultiplier(target, damage),
+                    origin: xeno, tool: xeno);
+            }
 
-            var filter = Filter.Pvs(mob, entityManager: EntityManager);
-            _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { mob }, filter);
+            var filter = Filter.Pvs(target, entityManager: EntityManager);
+            _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { target }, filter);
 
-            _obstacleSlamming.MakeImmune(mob);
-            _size.KnockBack(mob, origin, xeno.Comp.KnockBackDistance, xeno.Comp.KnockBackDistance);
-            if (!_size.TryGetSize(mob, out var size) || size < RMCSizes.Big)
-                _stun.TryParalyze(mob, _xeno.TryApplyXenoDebuffMultiplier(mob, xeno.Comp.ParalyzeTime), true);
+            if (!isVehicle)
+            {
+                _obstacleSlamming.MakeImmune(target);
+                _size.KnockBack(target, origin, xeno.Comp.KnockBackDistance, xeno.Comp.KnockBackDistance);
+                if (!_size.TryGetSize(target, out var size) || size < RMCSizes.Big)
+                    _stun.TryParalyze(target, _xeno.TryApplyXenoDebuffMultiplier(target, xeno.Comp.ParalyzeTime), true);
+            }
 
-            _audio.PlayPvs(xeno.Comp.HitSound, mob);
-            SpawnAttachedTo(xeno.Comp.HitEffect, mob.Owner.ToCoordinates());
+            _audio.PlayPvs(xeno.Comp.HitSound, target);
+            SpawnAttachedTo(xeno.Comp.HitEffect, target.ToCoordinates());
         }
     }
 

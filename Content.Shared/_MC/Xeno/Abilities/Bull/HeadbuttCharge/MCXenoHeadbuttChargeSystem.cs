@@ -9,8 +9,6 @@ using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
@@ -30,7 +28,6 @@ public sealed class MCXenoHeadbuttChargeSystem : MCXenoAbilitySystem<MCXenoHeadb
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeedModifier = default!;
     [Dependency] private readonly SharedRMCEmoteSystem _emote = default!;
     [Dependency] private readonly SharedRMCMeleeWeaponSystem _rmcMelee = default!;
@@ -84,10 +81,7 @@ public sealed class MCXenoHeadbuttChargeSystem : MCXenoAbilitySystem<MCXenoHeadb
         if (!entity.Comp.Collide)
             return;
 
-        if (!HasComp<MobStateComponent>(args.OtherEntity) || _mobState.IsDead(args.OtherEntity))
-            return;
-
-        if (_mcXenoHive.FromSameHive(entity.Owner, args.OtherEntity))
+        if (!Targets.CanTarget(entity, args.OtherEntity))
             return;
 
         if (entity.Comp.DamageMultiplier != 0)
@@ -96,11 +90,17 @@ public sealed class MCXenoHeadbuttChargeSystem : MCXenoAbilitySystem<MCXenoHeadb
             RaiseEffect(entity, args.OtherEntity);
         }
 
-        if (entity.Comp.Knockback != 0)
-            _mcKnockback.KnockbackFrom(args.OtherEntity, entity, entity.Comp.Knockback, entity.Comp.KnockbackSpeed);
+        if (Targets.IsMob(args.OtherEntity))
+        {
+            if (entity.Comp.Knockback != 0)
+            {
+                _mcKnockback.KnockbackFrom(args.OtherEntity, entity, entity.Comp.Knockback,
+                    entity.Comp.KnockbackSpeed);
+            }
 
-        if (entity.Comp.Paralyze != TimeSpan.Zero)
-            _stun.TryParalyze(args.OtherEntity, entity.Comp.Paralyze, true);
+            if (entity.Comp.Paralyze != TimeSpan.Zero)
+                _stun.TryParalyze(args.OtherEntity, entity.Comp.Paralyze, true);
+        }
 
         _audio.PlayPredicted(entity.Comp.HitSound, entity, entity);
         _rmcMelee.DoLunge(entity, args.OtherEntity);

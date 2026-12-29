@@ -1,6 +1,6 @@
 ﻿using Content.Shared._MC.Smoke.Components;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
-using Content.Shared._MC.Damage;
+using Content.Shared._MC.Xeno.Abilities;
 using Content.Shared._RMC14.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Events;
@@ -14,7 +14,7 @@ public sealed partial class MCSmokeSystem : EntitySystem
     [Dependency] private readonly INetManager _net = null!;
 
     [Dependency] private readonly RMCMapSystem _rmcMap = null!;
-    [Dependency] private readonly MCDamageableSystem _mcDamageable = null!;
+    [Dependency] private MCXenoAbilityTargetSystem _targets = null!;
 
     [Dependency] private readonly MCSharedXenoHiveSystem _mcXenoHive = null!;
 
@@ -97,7 +97,7 @@ public sealed partial class MCSmokeSystem : EntitySystem
         if (TerminatingOrDeleted(affectedUid))
             return;
 
-        if (HasComp<MCSmokeDamageComponent>(entity) && !_mcDamageable.CanAreaAttackTarget(entity, affectedUid))
+        if (HasComp<MCSmokeDamageComponent>(entity) && !_targets.CanAreaAttackTarget(entity, affectedUid))
             return;
 
         if (_immunity.TryGetValue(affectedUid, out var immunityTime) && immunityTime > _timing.CurTime)

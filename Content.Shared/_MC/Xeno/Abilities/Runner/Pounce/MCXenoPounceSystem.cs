@@ -4,7 +4,6 @@ using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
@@ -19,7 +18,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._MC.Xeno.Abilities.Runner.Pounce;
 
-public sealed class MCXenoPounceSystem : MCXenoAbilitySystem
+public sealed partial class MCXenoPounceSystem : MCXenoAbilitySystem
 {
     private static readonly ProtoId<TagPrototype> AcidSprayTag = "MCAcidSpray";
 
@@ -35,7 +34,6 @@ public sealed class MCXenoPounceSystem : MCXenoAbilitySystem
 
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
-    [Dependency] private readonly MobStateSystem _mobState = null!;
     [Dependency] private readonly SharedPhysicsSystem _physics = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly SharedStunSystem _stun = null!;
@@ -162,7 +160,7 @@ public sealed class MCXenoPounceSystem : MCXenoAbilitySystem
         if (args.OtherFixture.CollisionLayer == (int) CollisionGroup.SlipLayer)
             return;
 
-        if (_tag.HasTag(args.OtherEntity, AcidSprayTag))
+        if (_tag.HasTag(args.OtherEntity, AcidSprayTag) || Targets.IsVehicle(args.OtherEntity))
             return;
 
         if (entity.Comp.Hit.Contains(args.OtherEntity))
@@ -173,29 +171,39 @@ public sealed class MCXenoPounceSystem : MCXenoAbilitySystem
 
         entity.Comp.Hit.Add(args.OtherEntity);
 
-        var isMob = IsMob(args.OtherEntity);
-        var isSolid = IsSolid(args.OtherEntity);
-
-        Hit(entity, args.OtherEntity, isMob, isSolid);
-
-        if (!IsMob(args.OtherEntity))
-            return;
-
-        args.Cancelled = true;
-    }
-
-    private void Hit(Entity<MCXenoPouncingComponent> entity, EntityUid target, bool isMob, bool isSolid)
-    {
-        if (!isMob && !isSolid)
-            return;
-
-        if (!isMob)
+        var target = args.OtherEntity;
+        if (Targets.IsMob(target))
         {
-            Stop(entity);
+            HitMob(entity, target);
+            args.Cancelled = true;
             return;
         }
 
-        if (_mobState.IsDead(target))
+        if (IsSolid(target))
+            Stop(entity);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnVehicleHit(Entity<MCXenoPouncingComponent> entity, ref StartCollideEvent args)
+    {
+        var target = args.OtherEntity;
+        if (entity.Comp.End <= _timing.CurTime || !Targets.IsVehicle(target) || !Targets.CanTarget(entity, target))
+            return;
+
+        if (TryComp<MCXenoPounceComponent>(entity, out var pounce) && pounce.HitDamage is { } damage)
+        {
+            _damageable.TryChangeDamage(target, damage, origin: entity, tool: entity);
+            RaiseEffect(entity, target);
+        }
+
+        entity.Comp.End = _timing.CurTime;
+        Dirty(entity);
+        Stop(entity);
+    }
+
+    private void HitMob(Entity<MCXenoPouncingComponent> entity, EntityUid target)
+    {
+        if (IsDead(target))
             return;
 
         if (_mcXenoHive.FromSameHive(entity.Owner, target))
