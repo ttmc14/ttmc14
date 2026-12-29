@@ -64,10 +64,10 @@ public sealed class MCXenoBlastSystem : MCXenoAbilitySystem
     }
 
     /// <summary>
-    /// Resolves the blast path for targeting and casting, including level changes and blocking fixtures.
+    /// Resolves the blast path, including level changes and blocking fixtures.
     /// </summary>
     /// <returns>Whether the shot has a valid origin and a nonzero direction.</returns>
-    public bool TryGetImpact(
+    private bool TryGetImpact(
         Entity<MCXenoBlastComponent> entity,
         EntityCoordinates aim,
         out MapCoordinates coordinatesStart,

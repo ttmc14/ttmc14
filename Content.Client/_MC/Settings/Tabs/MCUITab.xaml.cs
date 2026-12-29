@@ -20,7 +20,7 @@ public sealed partial class MCUITab : Control
         Control.AddOptionCheckBox(MCConfigVars.UIRadialSpawnAtMouse, RadialPosition);
         Control.AddOptionCheckBox(MCConfigVars.ChatEmoji, ChatEmoji);
         Control.AddOptionCheckBox(MCConfigVars.QoLRunAlert, RunAlert);
-        Control.AddOptionCheckBox(RMCCVars.RMCXenoAbilityPreviews, XenoPreviews);
+        Control.AddOptionCheckBox(RMCCVars.RMCXenoAbilityPreviews, AcidSprayPreview);
         Control.Initialize();
     }
 }
