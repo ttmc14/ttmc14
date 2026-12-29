@@ -80,7 +80,7 @@
           - MCAttachmentMiniScope
           - MCAttachmentRedDotSight
           # - TODO: BuildSentryKit
-          # - TODO: MotionDetector
+          - MCAttachmentMotionDetector
           # - TODO: ShoulderGun
       mc-attachment-underbarrel:
         whitelist:

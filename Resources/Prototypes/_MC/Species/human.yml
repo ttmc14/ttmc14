@@ -376,6 +376,7 @@
   name: Urist McGoida
   suffix: MC
   components:
+  - type: MCMotionDetectorTarget
   - type: MCParticleBlood
     spray: MCParticleBloodSpray
     gibMist: MCParticleGibMist

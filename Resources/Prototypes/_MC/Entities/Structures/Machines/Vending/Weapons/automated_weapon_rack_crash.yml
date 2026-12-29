@@ -144,6 +144,7 @@
       - id: MCAttachmentSuppressor
       - id: MCAttachmentMuzzleCharger
       - id: MCAttachmentRailFlashlight
+      - id: MCAttachmentMotionDetector
       - id: MCAttachmentUnderbarrelFlashlight
       - id: MCAttachmentMagneticHarness
       - id: MCAttachmentRedDotSight

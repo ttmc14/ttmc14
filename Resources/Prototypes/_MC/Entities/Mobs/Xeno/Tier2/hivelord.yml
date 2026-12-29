@@ -27,7 +27,7 @@
     id: MCXenoHivelord
   # Visuals
   - type: Sprite
-    sprite: _MC/Mobs/Xenos/hivelord.rsi
+    sprite: _MC/Mobs/Xenos/Hivelord/base.rsi
     offset: 0, 0.35
   - type: TacticalMapIcon
     icon:
@@ -38,7 +38,8 @@
   # Skins
   - type: MCXenoSkin
     skins:
-      rouny: _MC/Mobs/Xenos/hivelord_rouny.rsi
+      rouny: _MC/Mobs/Xenos/Hivelord/rouny.rsi
+      worker: _MC/Mobs/Xenos/Hivelord/worker.rsi
   # Actions
   - type: Xeno
     tier: 2

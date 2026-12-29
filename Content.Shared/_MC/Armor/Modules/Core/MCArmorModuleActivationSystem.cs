@@ -7,6 +7,7 @@ namespace Content.Shared._MC.Armor.Modules.Core;
 
 public sealed class MCArmorModuleActivationSystem : EntitySystem
 {
+    [Dependency] private SharedActionsSystem _actions = null!;
     [Dependency] private readonly MCArmorModuleSharedSystem _armor = null!;
     [Dependency] private readonly MCArmorModuleRelaySystem _relay = null!;
     [Dependency] private readonly INetManager _net = null!;
@@ -20,6 +21,15 @@ public sealed class MCArmorModuleActivationSystem : EntitySystem
             MCArmorModuleRelayedEvent<GetItemActionsEvent>>(OnGetActions);
         SubscribeLocalEvent<MCArmorModuleActivationComponent,
             MCArmorModuleRelayedEvent<MCArmorModuleActivateActionEvent>>(OnActivate);
+    }
+
+    /// <summary>
+    /// Updates the toggled indicator on the action granted by the module.
+    /// </summary>
+    public void SetToggled(EntityUid module, bool toggled)
+    {
+        if (TryComp<MCArmorModuleActivationComponent>(module, out var activation))
+            _actions.SetToggled(activation.ActionUid, toggled);
     }
 
     private void OnGetActions(

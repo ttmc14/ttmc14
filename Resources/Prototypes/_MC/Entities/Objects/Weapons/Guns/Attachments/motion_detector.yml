@@ -1,0 +1,54 @@
+- type: entity
+  parent: [ MCAttachmentRail, MCAttachableToggleableBase ]
+  id: MCAttachmentMotionDetector
+  name: tactical sensor
+  description: A sensor that detects nearby movement. It works in hand, on a belt, in a uniform pocket, or on a weapon rail. Hostile contacts appear red and contacts with matching IFF appear green.
+  components:
+  - type: Tag
+    tags:
+    - MCAttachmentRail
+    - MCAttachmentMotionDetector
+  - type: Sprite
+    sprite: _MC/Objects/Weapons/Guns/Attachments/motion_detector.rsi
+    layers:
+    - state: minidetector
+      map: [ "sensor" ]
+  - type: Item
+    sprite: _MC/Objects/Weapons/Guns/Attachments/motion_detector.rsi
+  - type: Clothing
+    slots: [ BELT ]
+    quickEquip: false
+  - type: MCMotionDetector
+  - type: MCMotionDetectorEquipped
+    slots: [ BELT, POCKET ]
+  - type: MCMotionDetectorAudio
+    activateSound:
+      path: /Audio/_RMC14/Attachable/attachment_activate.ogg
+      params:
+        maxDistance: 2
+    deactivateSound:
+      path: /Audio/_RMC14/Attachable/attachment_deactivate.ogg
+      params:
+        maxDistance: 2
+    detectionSound:
+      path: /Audio/_RMC14/Effects/tick.ogg
+      params:
+        maxDistance: 7
+  - type: AttachableVisuals
+  - type: AttachableToggleable
+    attachedOnly: true
+    heldOnlyActivate: true
+    userOnly: true
+    activateSound: null
+    deactivateSound: null
+    icon:
+      sprite: _MC/Objects/Weapons/Guns/Attachments/motion_detector.rsi
+      state: minidetector
+    iconActive:
+      sprite: _MC/Objects/Weapons/Guns/Attachments/motion_detector.rsi
+      state: minidetector_on
+    actionName: Toggle tactical sensor
+    actionDesc: Scan for nearby movement while holding the weapon.
+
+- type: Tag
+  id: MCAttachmentMotionDetector

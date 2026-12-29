@@ -20,6 +20,7 @@ mc-ui-options-zlevels-physics-frame-rate = Частота обновления �
 
 mc-ui-options-tab-audio = Звук
 mc-ui-options-audio-gunshot-volume = Громкость выстрелов
+mc-ui-options-audio-motion-detector-volume = Громкость детектора движения
 
 mc-ui-options-tab-graphics = Графика и звук
 mc-ui-options-graphics-particle-quality = Качество частиц

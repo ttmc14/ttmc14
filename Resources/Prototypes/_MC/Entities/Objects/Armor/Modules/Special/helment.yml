@@ -79,7 +79,7 @@
   parent: MCArmorModule
   id: MCArmorModuleHelmetMotionDetector
   name: tactical sensor helmet module
-  description: Help you to detect the xeno in the darkness.
+  description: Scans for nearby movement every two seconds when installed in a modular helmet.
   components:
   - type: Tag
     tags:
@@ -91,14 +91,29 @@
     visuals:
       sprite: _MC/Clothing/modular.rsi
       state: mod_head_scanner_a
-    components:
-    - type: MotionDetector
-      short: true
-      shortRange: 16
-      handToggleable: false
-      canToggleRange: false
-    - type: ToggleableMotionDetector
-      slots: HEAD
+  - type: MCArmorModuleActivation
+    actionId: MCActionModuleToggleMotionDetector
+  - type: MCMotionDetector
+    range: 16
+    scanInterval: 2
+  - type: MCMotionDetectorWorn
+    slots: HEAD
+    activatePopup: mc-helmet-motion-detector-on
+    deactivatePopup: mc-helmet-motion-detector-off
+  - type: MCMotionDetectorAudio
+    alertOnDecoys: false
+    activateSound:
+      path: /Audio/_RMC14/Attachable/attachment_activate.ogg
+      params:
+        maxDistance: 2
+    deactivateSound:
+      path: /Audio/_RMC14/Attachable/attachment_deactivate.ogg
+      params:
+        maxDistance: 2
+    detectionSound:
+      path: /Audio/_RMC14/Effects/tick.ogg
+      params:
+        maxDistance: 1
 
 - type: entity
   parent: MCArmorModule

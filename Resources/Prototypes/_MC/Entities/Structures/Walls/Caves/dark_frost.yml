@@ -1,0 +1,27 @@
+- type: entity
+  parent: MCWallCaveInvincible
+  id: MCWallCaveDarkFrostInvincible
+  name: rock
+  components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactIce
+    destruction: MCParticleDebris
+    tint: "#89aedd"
+  - type: Sprite
+    sprite: _MC/Structures/Walls/Caves/dark_frost.rsi
+    state: icon-hull
+  - type: Icon
+    sprite: _MC/Structures/Walls/Caves/dark_frost.rsi
+    state: icon-hull
+  - type: IconSmooth
+    key: mcCaveDarkFrost
+    base: wall-
+
+- type: entity
+  parent: [ MCWallCaveDarkFrostInvincible, MCWallCuttable ]
+  id: MCWallCaveDarkFrostInvincibleCuttable
+  components:
+  - type: Sprite
+    state: icon-cut
+  - type: Icon
+    state: icon-cut

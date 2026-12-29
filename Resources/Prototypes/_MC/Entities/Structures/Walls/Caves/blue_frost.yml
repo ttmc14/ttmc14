@@ -1,0 +1,25 @@
+- type: entity
+  parent: MCWallCaveInvincible
+  id: MCWallCaveBlueFrostInvincible
+  name: rock
+  components:
+  - type: MCParticleSurface
+    impact: MCParticleImpactIce
+    destruction: MCParticleDebris
+  - type: Sprite
+    sprite: _MC/Structures/Walls/Caves/blue_frost.rsi
+    state: icon-hull
+  - type: Icon
+    sprite: _MC/Structures/Walls/Caves/blue_frost.rsi
+    state: icon-hull
+  - type: IconSmooth
+    base: wall-
+
+- type: entity
+  parent: [ MCWallCaveBlueFrostInvincible, MCWallCuttable ]
+  id: MCWallCaveBlueFrostInvincibleCuttable
+  components:
+  - type: Sprite
+    state: icon-cut
+  - type: Icon
+    state: icon-cut

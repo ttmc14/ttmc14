@@ -80,6 +80,7 @@
         startingAttachable: MCAttachmentMiniScope
         whitelist:
           tags:
+          - MCAttachmentMotionDetector
           - MCAttachmentMagneticHarness
           - MCAttachmentRailFlashlight
           - MCAttachmentMiniScope

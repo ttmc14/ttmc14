@@ -11,6 +11,7 @@ namespace Content.Client.Stealth;
 public sealed class StealthSystem : SharedStealthSystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Stealth";
+    private const string PostShaderId = "stealth";
 
     [Dependency] private readonly IPrototypeManager _protoMan = default!;
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
@@ -44,9 +45,18 @@ public sealed class StealthSystem : SharedStealthSystem
             return;
 
         _sprite.SetColor((uid, sprite), Color.White);
-        sprite.PostShader = enabled ? _shader : null;
-        sprite.GetScreenTexture = enabled;
-        sprite.RaiseShaderEvent = enabled;
+        if (enabled)
+        {
+            _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(PostShaderId, _shader)
+            {
+                GetScreenTexture = true,
+                RaiseShaderEvent = true,
+            });
+        }
+        else
+        {
+            _sprite.RemovePostShader((uid, sprite), PostShaderId);
+        }
 
         if (!enabled)
         {
@@ -73,29 +83,32 @@ public sealed class StealthSystem : SharedStealthSystem
             SetShader(uid, false, component);
     }
 
-    private void OnShaderRender(EntityUid uid, StealthComponent component, BeforePostShaderRenderEvent args)
+    private void OnShaderRender(Entity<StealthComponent> entity, ref BeforePostShaderRenderEvent args)
     {
+        if (args.Id != PostShaderId)
+            return;
+
         // Distortion effect uses screen coordinates. If a player moves, the entities appear to move on screen. this
         // makes the distortion very noticeable.
 
         // So we need to use relative screen coordinates. The reference frame we use is the parent's position on screen.
         // this ensures that if the Stealth is not moving relative to the parent, its relative screen position remains
         // unchanged.
-        var parent = Transform(uid).ParentUid;
+        var parent = Transform(entity).ParentUid;
         if (!parent.IsValid())
             return; // should never happen, but lets not kill the client.
         var parentXform = Transform(parent);
         var reference = args.Viewport.WorldToLocal(_transformSystem.GetWorldPosition(parentXform));
         reference.X = -reference.X;
-        var visibility = GetVisibility(uid, component);
+        var visibility = GetVisibility(entity, entity.Comp);
 
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
 
-        _shader.SetParameter("reference", reference);
-        _shader.SetParameter("visibility", visibility);
+        args.Shader.SetParameter("reference", reference);
+        args.Shader.SetParameter("visibility", visibility);
 
         visibility = MathF.Max(0, visibility);
-        _sprite.SetColor((uid, args.Sprite), new Color(visibility, visibility, 1, 1));
+        _sprite.SetColor((entity.Owner, args.Sprite), new Color(visibility, visibility, 1, 1));
     }
 }

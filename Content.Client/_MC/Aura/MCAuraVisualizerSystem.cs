@@ -16,9 +16,10 @@ namespace Content.Client._MC.Aura;
 /// </summary>
 public sealed partial class MCAuraVisualizerSystem : EntitySystem
 {
-    private const string PostShaderId = "MCAura";
     // Uniform capacity of the aura shader. Slots are assigned by priority for each sprite.
     private const int MaxOutlines = 16;
+    private const string PostShaderId = "mc-aura";
+    private static readonly ProtoId<ShaderPrototype> AuraShader = "MCAura";
     private static readonly IComparer<string> LayerNameComparer = Comparer<string>.Create(string.CompareOrdinal);
 
     [Dependency] private readonly IPrototypeManager _prototypes = null!;
@@ -28,6 +29,7 @@ public sealed partial class MCAuraVisualizerSystem : EntitySystem
     private readonly Dictionary<EntityUid, AuraVisual> _visuals = [];
     private Texture? _rayTexture;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -50,7 +52,7 @@ public sealed partial class MCAuraVisualizerSystem : EntitySystem
     {
         if (!_visuals.TryGetValue(ent, out var visual))
         {
-            visual = new AuraVisual(_prototypes.Index<ShaderPrototype>("MCAura").InstanceUnique());
+            visual = new AuraVisual(_prototypes.Index(AuraShader).InstanceUnique());
             _visuals.Add(ent, visual);
         }
 
@@ -94,16 +96,16 @@ public sealed partial class MCAuraVisualizerSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnBeforeRender(Entity<MCAuraComponent> entity, ref BeforePostShaderRenderEvent args)
     {
-        if (!_visuals.TryGetValue(entity, out var visual) || !visual.Rays || _rayTexture is null ||
-            args.Id != PostShaderId || args.Viewport.Eye is not { } eye)
+        if (args.Id != PostShaderId || _rayTexture is null || args.Viewport.Eye is not { } eye)
             return;
 
-        var size = (Vector2) _rayTexture.Size * Vector2.Abs(args.Sprite.Scale) * eye.Scale * args.Viewport.RenderScale;
+        var size = (Vector2)_rayTexture.Size * Vector2.Abs(args.Sprite.Scale) * eye.Scale * args.Viewport.RenderScale;
         // Clyde shares texture units between shaders. Another draw may have replaced the ray texture.
-        visual.Shader.SetParameter("rayTexture", _rayTexture);
-        visual.Shader.SetParameter("raySize", size);
+        args.Shader.SetParameter("rayTexture", _rayTexture);
+        args.Shader.SetParameter("raySize", size);
     }
 
+    /// <inheritdoc/>
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
@@ -118,10 +120,12 @@ public sealed partial class MCAuraVisualizerSystem : EntitySystem
                 continue;
             }
 
-            if (_sprites.TryGetPostShader(sprite, PostShaderId, out var entry)
-                ? entry.RaiseShaderEvent == visual.Rays
-                : _sprites.GetPostShaders(sprite).Count > 0)
+            if (_sprites.TryGetPostShader(sprite, PostShaderId, out var entry) &&
+                entry.Shader == visual.Shader &&
+                entry.RaiseShaderEvent == visual.Rays)
+            {
                 continue;
+            }
 
             _sprites.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(PostShaderId, visual.Shader)
             {

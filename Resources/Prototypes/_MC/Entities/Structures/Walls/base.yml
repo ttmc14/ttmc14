@@ -52,6 +52,10 @@
   components:
   - type: Icon
     state: full
+  - type: MCWallOverlay
+    sprite:
+      sprite: _MC/Interface/wall_markers.rsi
+      state: hull
   - type: Tag
     tags: [ MCXenoIgnoreBanish ]
 

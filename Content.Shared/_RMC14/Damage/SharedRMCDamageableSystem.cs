@@ -212,7 +212,13 @@ public abstract class SharedRMCDamageableSystem : EntitySystem
         foreach (var projectile in args.FiredProjectiles)
         {
             var comp = EnsureComp<DamageMultipliersComponent>(projectile);
-            comp.Multipliers = ent.Comp.Multipliers;
+            comp.Multipliers.Clear();
+            foreach (var (flag, multiplier) in ent.Comp.Multipliers)
+            {
+                comp.Multipliers.Add(flag, multiplier);
+            }
+
+            Dirty(projectile, comp);
         }
     }
 

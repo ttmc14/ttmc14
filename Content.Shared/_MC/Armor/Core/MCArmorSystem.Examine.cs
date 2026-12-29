@@ -19,7 +19,7 @@ public sealed partial class MCArmorSystem
             entity,
             examineMarkup,
             Loc.GetString("mc-armor-examinable-verb-text"),
-            "/Textures/Interface/Actions/actions_fakemindshield.rsi/icon-on.png",
+            "/Textures/Interface/VerbIcons/armor-shield.png",
             Loc.GetString("mc-armor-examinable-verb-message")
         );
     }

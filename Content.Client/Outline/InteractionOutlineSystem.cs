@@ -36,12 +36,19 @@ public sealed class InteractionOutlineSystem : EntitySystem
 
     private EntityUid? _lastHoveredEntity;
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
 
         Subs.CVar(_configManager, CCVars.OutlineEnabled, SetCvarEnabled);
+        SubscribeLocalEvent<InteractionOutlineComponent, ComponentShutdown>(OnOutlineShutdown);
         UpdatesAfter.Add(typeof(SharedEyeSystem));
+    }
+
+    private void OnOutlineShutdown(Entity<InteractionOutlineComponent> entity, ref ComponentShutdown args)
+    {
+        entity.Comp.OnMouseLeave(entity.Owner);
     }
 
     public void SetCvarEnabled(bool cvarEnabled)

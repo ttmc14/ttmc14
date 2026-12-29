@@ -25,6 +25,10 @@
   id: MCWallReinforced
   suffix: Reinforced
   components:
+  - type: MCWallOverlay
+    sprite:
+      sprite: _MC/Interface/wall_markers.rsi
+      state: tough
   - type: Sprite
     sprite: _MC/Structures/Walls/reinforced.rsi
     state: wall-reinforced
@@ -53,6 +57,10 @@
   - type: Construction
     graph: MCGirder
     node: mcreinforcedWall
+  - type: MCPlasmaCuttable
+    chargeCost: 1000
+    delay: 8
+    replacement: MCGirderReinforced
 
 - type: entity
   parent: MCWall
@@ -86,6 +94,10 @@
   - type: Construction
     graph: MCGirder
     node: mcwall
+  - type: MCPlasmaCuttable
+    chargeCost: 1000
+    delay: 6
+    replacement: MCGirder
 
 # - type: entity
 #   parent: CMWindowWhiteColonyReinforced

@@ -73,7 +73,8 @@
       entries:
       - id: MCVendorBundleASRSTeleporter
         points: 25
-      # Plasma cutter
+      - id: MCPlasmaCutter
+        points: 20
       - id: RMCWelderIndustrial
         points: 5
         recommended: true

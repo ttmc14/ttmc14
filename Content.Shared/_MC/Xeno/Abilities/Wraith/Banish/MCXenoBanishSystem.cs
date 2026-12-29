@@ -1,10 +1,10 @@
-﻿using Content.Shared._MC.Transform;
-using Content.Shared._MC.Xeno.Abilities.Wraith.Recall;
+﻿using Content.Shared._MC.Xeno.Abilities.Wraith.Recall;
 using Content.Shared._RMC14.Actions;
 using Content.Shared.Examine;
 using Content.Shared.Tag;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._MC.Xeno.Abilities.Wraith.Banish;
@@ -12,6 +12,7 @@ namespace Content.Shared._MC.Xeno.Abilities.Wraith.Banish;
 public sealed partial class MCXenoBanishSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = null!;
+    [Dependency] private readonly INetManager _net = null!;
     [Dependency] private readonly MetaDataSystem _metaData = null!;
     [Dependency] private readonly SharedMapSystem _map = null!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = null!;
@@ -19,8 +20,7 @@ public sealed partial class MCXenoBanishSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly TagSystem _tag = null!;
 
-    [Dependency] private readonly MCSharedTransformSystem _mcTransform = null!;
-
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
@@ -31,9 +31,13 @@ public sealed partial class MCXenoBanishSystem : EntitySystem
         InitializeBanished();
     }
 
+    /// <inheritdoc/>
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        if (_net.IsClient)
+            return;
 
         var query = EntityQueryEnumerator<MCXenoBanishedComponent>();
         while (query.MoveNext(out var uid, out var banishedComponent))
@@ -51,7 +55,8 @@ public sealed partial class MCXenoBanishSystem : EntitySystem
             return;
 
         var origin = _transform.GetMapCoordinates(entity);
-        var target = _transform.GetMapCoordinates(args.Target);
+        var targetTransform = Transform(args.Target);
+        var target = _transform.GetMapCoordinates(targetTransform);
         var distance = (origin.Position - target.Position).Length();
 
         if (distance > entity.Comp.Range)
@@ -68,19 +73,26 @@ public sealed partial class MCXenoBanishSystem : EntitySystem
 
         args.Handled = true;
 
+        // Predict the action cost and cooldown, but let the server move entities between maps.
+        if (_net.IsClient)
+            return;
+
         if (entity.Comp.Target is { } previousTarget)
+        {
             RemCompDeferred<MCXenoBanishedComponent>(previousTarget);
+        }
 
         entity.Comp.Target = args.Target;
         Dirty(entity);
 
         var banished = EnsureComp<MCXenoBanishedComponent>(args.Target);
         banished.User = entity;
-        banished.Position = _transform.GetMapCoordinates(args.Target);
+        banished.Position = target;
+        banished.WasAnchored = targetTransform.Anchored;
         banished.EndTime = _timing.CurTime + entity.Comp.Duration;
         Dirty(args.Target, banished);
 
-        _mcTransform.SetMapCoordinates(args.Target, new MapCoordinates(_transform.GetWorldPosition(args.Target), GetMap()), unanchor: false);
+        _transform.SetMapCoordinates((args.Target, targetTransform), new MapCoordinates(target.Position, GetMap()));
     }
 
     private void OnRecallAction(Entity<MCXenoBanishComponent> entity, ref MCXenoRecallActionEvent args)
@@ -93,7 +105,7 @@ public sealed partial class MCXenoBanishSystem : EntitySystem
 
         args.Handled = true;
 
-        if (entity.Comp.Target is not { } target)
+        if (_net.IsClient || entity.Comp.Target is not { } target)
             return;
 
         RemComp<MCXenoBanishedComponent>(target);

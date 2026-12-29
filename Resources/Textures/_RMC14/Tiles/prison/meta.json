@@ -17,13 +17,13 @@
       "name": "floor_plate"
     },
     {
-      "name": "bright_clean",
+      "name": "bright_clean"
     },
     {
-      "name": "bright_clean2",
+      "name": "bright_clean2"
     },
     {
-      "name": "bright_clean_marked",
+      "name": "bright_clean_marked"
     },
     {
       "name": "rampbottom",
@@ -34,7 +34,7 @@
       "directions": 4
     },
     {
-      "name": "kitchen",
+      "name": "kitchen"
     },
     {
       "name": "cell_stripe",
@@ -65,7 +65,7 @@
       "directions": 4
     },
     {
-      "name": "darkbrownfull2",
+      "name": "darkbrownfull2"
     },
     {
       "name": "darkbrown3",
@@ -84,7 +84,7 @@
       "directions": 4
     },
     {
-      "name": "darkpurplefull2",
+      "name": "darkpurplefull2"
     },
     {
       "name": "darkred2",
@@ -95,7 +95,7 @@
       "directions": 4
     },
     {
-      "name": "darkredfull2",
+      "name": "darkredfull2"
     },
     {
       "name": "darkyellow2",
@@ -106,7 +106,7 @@
       "directions": 4
     },
     {
-      "name": "darkyellowfull2",
+      "name": "darkyellowfull2"
     },
     {
       "name": "green",
@@ -137,13 +137,13 @@
       "directions": 4
     },
     {
-      "name": "redfull",
+      "name": "redfull"
     },
     {
-      "name": "sterile",
+      "name": "sterile"
     },
     {
-      "name": "sterile_white",
+      "name": "sterile_white"
     },
     {
       "name": "whitegreen",
@@ -154,7 +154,7 @@
       "directions": 4
     },
     {
-      "name": "whitegreenfull",
+      "name": "whitegreenfull"
     },
     {
       "name": "whitepurple",
@@ -165,7 +165,7 @@
       "directions": 4
     },
     {
-      "name": "whitepurplefull",
+      "name": "whitepurplefull"
     },
     {
       "name": "whitered",
@@ -184,7 +184,7 @@
       "directions": 4
     },
     {
-      "name": "yellowfull",
+      "name": "yellowfull"
     },
     {
       "name": "floorscorched1"
