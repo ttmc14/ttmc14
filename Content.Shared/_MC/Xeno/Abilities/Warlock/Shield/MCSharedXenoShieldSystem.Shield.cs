@@ -12,6 +12,8 @@ namespace Content.Shared._MC.Xeno.Abilities.Warlock.Shield;
 
 public partial class MCSharedXenoShieldSystem
 {
+    [Dependency] private MCXenoDirectionalKnockbackSystem _directionalKnockback = null!;
+
     private void InitializeShield()
     {
         SubscribeLocalEvent<MCXenoShieldInstanceComponent, StartCollideEvent>(OnShieldStartCollide);
@@ -71,6 +73,9 @@ public partial class MCSharedXenoShieldSystem
 
         shieldInstanceComponent.Terminating = true;
         DirtyField(shieldUid, shieldInstanceComponent, nameof(MCXenoShieldInstanceComponent.Terminating));
+
+        var shieldDirection = _transform.GetWorldRotation(shieldUid).ToWorldVec();
+        _directionalKnockback.Apply(entity, shieldDirection);
 
         var force = reflect ? -1f : 1f;
         ReleaseProjectiles((shieldUid, shieldInstanceComponent), force);
