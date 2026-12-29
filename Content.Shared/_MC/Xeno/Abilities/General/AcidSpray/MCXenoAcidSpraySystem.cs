@@ -1,15 +1,12 @@
 using System.Collections.Generic;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Emote;
-using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Movement;
-using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Maps;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Standing;
 using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Stunnable;
@@ -33,7 +30,7 @@ public sealed partial class MCXenoAcidSpraySystem
     [Dependency] private readonly IGameTiming _timing = null!;
     [Dependency] private readonly INetManager _net = null!;
     [Dependency] private readonly IRobustRandom _random = null!;
-    [Dependency] private readonly MobStateSystem _mobState = null!;
+    [Dependency] private MCXenoAbilityTargetSystem _targets = null!;
     [Dependency] private readonly SharedRMCEmoteSystem _emotes = null!;
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
@@ -302,8 +299,8 @@ public sealed partial class MCXenoAcidSpraySystem
         _lookup.GetEntitiesInTile(tile, _occupants, LookupFlags.Dynamic);
         foreach (var target in _occupants)
         {
-            var extinguish = impact && HasComp<XenoComponent>(target);
-            if (!extinguish && !HasComp<MarineComponent>(target))
+            var extinguish = impact && _targets.IsXeno(target);
+            if (!extinguish && !CanAffectTarget(pool.Comp, target))
                 continue;
 
             var xform = Transform(target);
@@ -322,7 +319,7 @@ public sealed partial class MCXenoAcidSpraySystem
 
     private void OnStepAttempt(Entity<MCXenoAcidSprayPoolComponent> pool, ref StepTriggerAttemptEvent args)
     {
-        args.Continue = HasComp<MarineComponent>(args.Tripper);
+        args.Continue = CanAffectTarget(pool.Comp, args.Tripper);
     }
 
     private void OnStep(Entity<MCXenoAcidSprayPoolComponent> pool, ref StepTriggeredOnEvent args)
@@ -341,13 +338,14 @@ public sealed partial class MCXenoAcidSpraySystem
         bool impact,
         bool steppedOn = false)
     {
-        if (!HasComp<MarineComponent>(target) || _mobState.IsDead(target) ||
+        if (!CanAffectTarget(pool.Comp, target) ||
             (TryComp<PhysicsComponent>(target, out var physics) && physics.BodyStatus == BodyStatus.InAir))
         {
             return;
         }
 
-        if (impact)
+        var isMarine = _targets.IsMarine(target);
+        if (impact && isMarine)
         {
             _flammable.Extinguish(target);
             if (HasComp<XenoNestedComponent>(target) && HasComp<VictimInfectedComponent>(target))
@@ -365,9 +363,12 @@ public sealed partial class MCXenoAcidSpraySystem
             applied.GetTotal() > 0 && !TerminatingOrDeleted(target))
         {
             FlashHit(target, pool.Comp.HitFlashColor);
-            if ((impact || steppedOn) && pool.Comp.HitEmote is { } emote)
+            if (isMarine && (impact || steppedOn) && pool.Comp.HitEmote is { } emote)
                 _emotes.TryEmoteWithChat(target, emote);
         }
+
+        if (!isMarine)
+            return;
 
         if (impact)
             _stun.TryParalyze(target, pool.Comp.ImpactParalyzeDuration, refresh: true);
@@ -381,6 +382,10 @@ public sealed partial class MCXenoAcidSpraySystem
             });
         }
     }
+
+    private bool CanAffectTarget(MCXenoAcidSprayPoolComponent pool, EntityUid target) =>
+        _targets.IsMarine(target) && !_targets.IsDead(target) ||
+        (_targets.IsVehicle(target) && (pool.Shooter is not { } shooter || _targets.CanTarget(shooter, target)));
 
     private void FlashHit(EntityUid target, Color color) =>
         ColorFlash.RaiseEffect(color, new List<EntityUid> { target }, Filter.Pvs(target, entityManager: EntityManager));

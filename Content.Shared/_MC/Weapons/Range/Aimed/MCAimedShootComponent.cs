@@ -19,6 +19,12 @@ public sealed partial class MCAimedShootComponent : Component
     [DataField, AutoNetworkedField]
     public float AimSpeedModifier = 1;
 
+    [DataField, AutoNetworkedField]
+    public float AimSpreadModifier = 1;
+
+    [DataField, AutoNetworkedField]
+    public bool IffFollowsAim = true;
+
     [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public EntityUid? Action;
 

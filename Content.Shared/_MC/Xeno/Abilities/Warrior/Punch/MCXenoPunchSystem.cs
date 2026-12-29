@@ -7,7 +7,6 @@ using Content.Shared._MC.Xeno.Abilities.Warrior.Momentum;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared.Damage;
 using Content.Shared.Jittering;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
@@ -51,7 +50,7 @@ public sealed class MCXenoPunchSystem : MCXenoAbilitySystem
 
         var sound = entity.Comp.Sound;
 
-        var structureDamageMultiplier = HasComp<MobStateComponent>(args.Target) ? 1 : 4;
+        var structureDamageMultiplier = Targets.IsStructure(args.Target) ? 4 : 1;
         var damageMultiplier = entity.Comp.DamageMultiplier;
         var slowdown = entity.Comp.SlowdownTime;
         var stagger = entity.Comp.StaggerTime;
@@ -89,7 +88,7 @@ public sealed class MCXenoPunchSystem : MCXenoAbilitySystem
         if (args.Handled)
             return false;
 
-        if (!HasComp<DamageableComponent>(args.Target))
+        if (!Targets.IsDamageable(args.Target))
         {
             _popup.PopupClient(Loc.GetString(LocIdCannotDamage), entity, entity);
             return false;

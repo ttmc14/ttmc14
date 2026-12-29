@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using System.Numerics;
+﻿using System.Numerics;
 using Content.Shared._MC.Xeno.Abilities.Forger.Whirlwind.Components;
 using Content.Shared._MC.ZLevels.Weapons;
 using Content.Shared._RMC14.Atmos;
@@ -7,7 +6,6 @@ using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Maps;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Tag;
 using Robust.Shared.Map;
@@ -36,7 +34,7 @@ public sealed partial class MCXenoWhirlwindProjectileSystem : MCXenoAbilitySyste
     [Dependency] private readonly IRobustRandom _random = null!;
     [Dependency] private readonly TagSystem _tag = null!;
 
-    private readonly HashSet<Entity<MobStateComponent>> _touching = new();
+    private readonly HashSet<EntityUid> _touching = new();
     private float _accumulatedTime;
 
     public EntityUid Launch(EntProtoId<MCXenoWhirlwindProjectileComponent> prototype, EntityUid creator, EntityCoordinates target)
@@ -159,7 +157,7 @@ public sealed partial class MCXenoWhirlwindProjectileSystem : MCXenoAbilitySyste
     }
 
     private bool IsPassable(EntityUid uid) =>
-        IsMob(uid) || HasComp<XenoConstructComponent>(uid) && !_tag.HasTag(uid, WallTag);
+        Targets.IsMob(uid) || HasComp<XenoConstructComponent>(uid) && !_tag.HasTag(uid, WallTag);
 
     private void BurnContacts(Entity<MCXenoWhirlwindProjectileComponent> entity, EntityCoordinates coordinates)
     {
@@ -168,19 +166,23 @@ public sealed partial class MCXenoWhirlwindProjectileSystem : MCXenoAbilitySyste
 
         entity.Comp.Contacts.IntersectWith(_touching);
 
-        foreach (var mob in _touching.Where(mob => entity.Comp.Contacts.Add(mob)))
+        foreach (var target in _touching)
         {
-            BurnMob(entity, mob);
+            var isMob = Targets.IsMob(target);
+            if (isMob ? IsXeno(target) || IsDead(target) : !Targets.CanTarget(entity, target))
+                continue;
+
+            if (!entity.Comp.Contacts.Add(target) || HasComp<GodmodeComponent>(target))
+                continue;
+
+            _damageable.TryChangeDamage(target, entity.Comp.HitDamage, origin: entity, tool: entity);
+            if (isMob)
+                IgniteMob(entity, target);
         }
     }
 
-    private void BurnMob(Entity<MCXenoWhirlwindProjectileComponent> entity, EntityUid mob)
+    private void IgniteMob(Entity<MCXenoWhirlwindProjectileComponent> entity, EntityUid mob)
     {
-        if (IsXeno(mob) || IsDead(mob) || HasComp<GodmodeComponent>(mob))
-            return;
-
-        _damageable.TryChangeDamage(mob, entity.Comp.HitDamage, origin: entity, tool: entity);
-
         if (!_rmcFlammable.CanBeIgnited(mob, entity, entity.Comp.FireIntensity, directHit: true))
             return;
 

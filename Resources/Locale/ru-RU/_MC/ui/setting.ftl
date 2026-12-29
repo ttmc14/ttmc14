@@ -1,8 +1,7 @@
 mc-ui-options-title = Настройки MC
 mc-ui-options-input = Управление и чат
 mc-ui-options-xeno = Ксеноморфы
-mc-ui-options-preview = Показывать дальность и область действия способностей
-mc-ui-options-preview-hint = Красная отметка показывает, что цель за пределами дальности.
+mc-ui-options-acid-spray-preview = Показывать контур кислотной струи
 mc-ui-options-particles = Частицы
 mc-ui-options-levels = Отображение уровней
 mc-ui-options-physics = Физика

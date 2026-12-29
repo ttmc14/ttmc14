@@ -276,6 +276,8 @@ public sealed class CMArmorSystem : EntitySystem
     private void OnPiercingGetArmor(Entity<CMArmorPiercingComponent> piercing, ref CMGetArmorPiercingEvent args)
     {
         args.Piercing += piercing.Comp.Amount;
+        if (piercing.Comp.XenoBonus != 0 && HasComp<XenoComponent>(args.Target))
+            args.Piercing += piercing.Comp.XenoBonus;
     }
 
     private void OnBlockBackpackEquippedAttempt(Entity<ClothingBlockBackpackComponent> ent, ref BeingEquippedAttemptEvent args)

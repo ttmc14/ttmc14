@@ -3,8 +3,6 @@ using Content.Shared._MC.Xeno.Abilities.Forger.Inferno.Events;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.DoAfter;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Maps;
@@ -23,7 +21,6 @@ public sealed class MCXenoInfernoSystem : MCXenoAbilitySystem
     [Dependency] private readonly INetManager _net = null!;
 
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
-    [Dependency] private readonly MobStateSystem _mobState = null!;
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly DamageableSystem _damageable = null!;
     [Dependency] private readonly EntityLookupSystem _entityLookup = null!;
@@ -35,7 +32,7 @@ public sealed class MCXenoInfernoSystem : MCXenoAbilitySystem
 
     [Dependency] private readonly MCSharedXenoHiveSystem _mcXenoHive = null!;
 
-    private readonly HashSet<Entity<MobStateComponent>> _receivers = new();
+    private readonly HashSet<EntityUid> _receivers = new();
 
     public override void Initialize()
     {
@@ -108,10 +105,7 @@ public sealed class MCXenoInfernoSystem : MCXenoAbilitySystem
 
         foreach (var receiver in _receivers)
         {
-            if (_mobState.IsDead(receiver))
-                continue;
-
-            if (!_xeno.CanAbilityAttackTarget(entity, receiver))
+            if (!Targets.CanAttackCombatant(entity, receiver))
                 continue;
 
             _damageable.TryChangeDamage(
@@ -120,7 +114,7 @@ public sealed class MCXenoInfernoSystem : MCXenoAbilitySystem
                 origin: entity,
                 tool: entity);
 
-            if (!TryComp<FlammableComponent>(receiver, out var fireStacksComp))
+            if (!Targets.IsMob(receiver) || !TryComp<FlammableComponent>(receiver, out var fireStacksComp))
                 continue;
 
             fireStacksComp.FireStacks += 2;

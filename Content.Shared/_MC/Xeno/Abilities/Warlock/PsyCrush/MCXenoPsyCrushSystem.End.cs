@@ -44,7 +44,7 @@ public sealed partial class MCXenoPsyCrushSystem
 
         foreach (var targetUid in GetPotentialVictims(entity, config))
         {
-            if (!CanAreaAttackTarget(entity, targetUid))
+            if (!Targets.CanAreaAttackTarget(entity, targetUid))
                 continue;
 
             // Ignore entities in storages etc.
@@ -63,7 +63,8 @@ public sealed partial class MCXenoPsyCrushSystem
                 continue;
 
             _mcDamageable.DealBombDamage(targetUid, 0, config.Damage, origin: entity);
-            _mcStamina.ApplyDamage(targetUid, config.StaminaDamage);
+            if (!Targets.IsVehicle(targetUid))
+                _mcStamina.ApplyDamage(targetUid, config.StaminaDamage);
 
             RaiseEffect(entity.Comp.OrbUid, targetUid);
         }

@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Stealth;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
+using Robust.Shared.Analyzers;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._MC.Aura;
@@ -13,7 +14,7 @@ namespace Content.Client._MC.Aura;
 /// <summary>
 /// Composites MC aura layers into one sprite shader. Each affected entity owns its shader parameters.
 /// </summary>
-public sealed class MCAuraVisualizerSystem : EntitySystem
+public sealed partial class MCAuraVisualizerSystem : EntitySystem
 {
     // Uniform capacity of the aura shader. Slots are assigned by priority for each sprite.
     private const int MaxOutlines = 16;
@@ -23,7 +24,7 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
 
     [Dependency] private readonly IPrototypeManager _prototypes = null!;
     [Dependency] private readonly IResourceCache _resources = null!;
-    [Dependency] private readonly SpriteSystem _sprite = null!;
+    [Dependency] private SpriteSystem _sprites = null!;
 
     private readonly Dictionary<EntityUid, AuraVisual> _visuals = [];
     private Texture? _rayTexture;
@@ -35,7 +36,6 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
         SubscribeLocalEvent<MCAuraComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<MCAuraComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<MCAuraComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<MCAuraComponent, BeforePostShaderRenderEvent>(OnBeforeRender);
     }
 
     private void OnStartup(Entity<MCAuraComponent> ent, ref ComponentStartup args)
@@ -93,12 +93,13 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
         shader.SetParameter("tint", tint);
     }
 
+    [SubscribeLocalEvent]
     private void OnBeforeRender(Entity<MCAuraComponent> entity, ref BeforePostShaderRenderEvent args)
     {
         if (args.Id != PostShaderId || _rayTexture is null || args.Viewport.Eye is not { } eye)
             return;
 
-        var size = (Vector2) _rayTexture.Size * Vector2.Abs(args.Sprite.Scale) * eye.Scale * args.Viewport.RenderScale;
+        var size = (Vector2)_rayTexture.Size * Vector2.Abs(args.Sprite.Scale) * eye.Scale * args.Viewport.RenderScale;
         // Clyde shares texture units between shaders. Another draw may have replaced the ray texture.
         args.Shader.SetParameter("rayTexture", _rayTexture);
         args.Shader.SetParameter("raySize", size);
@@ -115,18 +116,18 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
 
             if (HasComp<EntityActiveInvisibleComponent>(uid))
             {
-                _sprite.RemovePostShader((uid, sprite), PostShaderId);
+                _sprites.RemovePostShader(sprite, PostShaderId);
                 continue;
             }
 
-            if (_sprite.TryGetPostShader(sprite, PostShaderId, out var entry) &&
+            if (_sprites.TryGetPostShader(sprite, PostShaderId, out var entry) &&
                 entry.Shader == visual.Shader &&
                 entry.RaiseShaderEvent == visual.Rays)
             {
                 continue;
             }
 
-            _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(PostShaderId, visual.Shader)
+            _sprites.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(PostShaderId, visual.Shader)
             {
                 RaiseShaderEvent = visual.Rays,
             });
@@ -138,8 +139,7 @@ public sealed class MCAuraVisualizerSystem : EntitySystem
         if (!_visuals.Remove(ent, out var visual))
             return;
 
-        if (TryComp<SpriteComponent>(ent, out var sprite))
-            _sprite.RemovePostShader((ent.Owner, sprite), PostShaderId);
+        _sprites.RemovePostShader(ent.Owner, PostShaderId);
 
         visual.Shader.Dispose();
     }

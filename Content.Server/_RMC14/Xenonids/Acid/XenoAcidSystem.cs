@@ -1,14 +1,16 @@
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Xenonids.Acid;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Light.Components;
-using Robust.Shared.Timing;
+using Robust.Shared.Analyzers;
 using Robust.Shared.Configuration;
-using Content.Shared._RMC14.CCVar;
+using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Xenonids.Acid;
 
-public sealed class XenoAcidSystem : SharedXenoAcidSystem
+public sealed partial class XenoAcidSystem : SharedXenoAcidSystem
 {
 	[Dependency] private readonly IGameTiming _timing = default!;
 	[Dependency] private readonly IConfigurationManager _config = default!;
@@ -45,6 +47,19 @@ public sealed class XenoAcidSystem : SharedXenoAcidSystem
     }
 
     private void OnBarricadeCorrodingEvent(Entity<BarricadeComponent> target, ref CorrodingEvent args)
+    {
+        if (!args.Cancelled)
+            ApplyDamageableCorrosion(target, ref args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnVehicleCorroding(Entity<DamageableComponent> target, ref CorrodingEvent args)
+    {
+        if (!args.Cancelled && Targets.IsVehicle(target))
+            ApplyDamageableCorrosion(target, ref args);
+    }
+
+    private void ApplyDamageableCorrosion(EntityUid target, ref CorrodingEvent args)
     {
         AddComp(target, new DamageableCorrodingComponent
         {

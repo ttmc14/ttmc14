@@ -1,0 +1,185 @@
+- type: entity
+  parent: BaseMob
+  id: MCUnmannedVehicle
+  description: Fit a cannon or a C4 charge. Use a wrench to remove it. Pair a handheld controller to drive.
+  categories: [ MCContent ]
+  abstract: true
+  components:
+  - type: MCUnmannedVehicle
+  - type: MCMarkerEyeControlTarget
+  - type: MCUnmannedIFF
+  - type: UserIFF
+  - type: Sprite
+    sprite: _MC/Objects/Vehicles/unmanned.rsi
+  - type: ActionGrant
+    actions:
+    - MCActionUnmannedLeave
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+    - MCVehicle
+  - type: Pullable
+  - type: MobCollision
+  - type: RMCMobCollision
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask:
+        - MobMask
+        - BarricadeImpassable
+        layer:
+        - MobLayer
+  - type: CEZPhysics
+  - type: MCZLevelFallDamage
+    damage:
+      types:
+        MCBrute: 5
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Corrodible
+    structure: true
+  - type: MCIntegrityDestructible
+  - type: MCArmor
+    soft:
+      melee: 25
+      bullet: 85
+      laser: 85
+      energy: 85
+      bomb: 50
+      bio: 100
+      fire: 25
+      acid: 25
+  - type: MCParticleSurface
+    impact: MCParticleImpactMetal
+    destruction: MCParticleDebris
+  - type: HealthExaminable
+    locPrefix: sentry
+    examinableTypes: [ MCBrute, MCBurn ]
+  - type: RMCRepairable
+    skill: MCSkillEngineer
+    heal: 35
+    fuelUsed: 1
+    delay: 2
+    allowAnyWelder: true
+    weldContinuously: true
+  - type: MCExplodeOnDestruction
+  - type: MCExplosive
+    explosionType: MC
+    power: 50
+    falloff: 20
+
+- type: entity
+  parent: MCUnmannedVehicle
+  id: MCUnmannedPoweredVehicle
+  abstract: true
+  components:
+  - type: MCVehicleDrivingEffects
+    movementParticles: MCParticleMotorbikeExhaust
+    particleInterval: 0.15
+    movementSoundInterval: 1.5
+    startSound:
+      path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+      params:
+        volume: -12
+    idleSound:
+      path: /Audio/Effects/Vehicle/vehicleengineidle.ogg
+      params:
+        volume: -23
+        maxDistance: 5
+    movementSound:
+      path: /Audio/_MC/Effects/Vehicles/carrev.ogg
+      params:
+        volume: -10
+        variation: 0.07
+
+- type: entity
+  parent: MCUnmannedPoweredVehicle
+  id: MCUnmannedTrackedVehicle
+  abstract: true
+  components:
+  - type: MCUnmannedMount
+    slots:
+      vehicle-payload:
+        interfaces: [ TrackedWeapon, Demolition ]
+        name: mc-unmanned-payload-slot
+        layer: payload
+        removalTool: Anchoring
+        fireControl: true
+
+- type: entity
+  parent: MCUnmannedTrackedVehicle
+  id: MCUnmannedIguana
+  name: UV-L Iguana light chassis
+  components:
+  - type: Sprite
+    layers:
+    - state: light_uv
+    - state: bomb
+      map: [ payload ]
+      visible: false
+  - type: MCIntegrity
+    thresholds:
+      Destruction: 150
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 4
+  - type: PointLight
+    enabled: false
+    radius: 6
+    energy: 3
+  - type: CombatMode
+    isInCombatMode: true
+  - type: MouseRotator
+
+- type: entity
+  parent: MCUnmannedTrackedVehicle
+  id: MCUnmannedGecko
+  name: UV-M Gecko medium chassis
+  components:
+  - type: Sprite
+    layers:
+    - state: medium_uv
+    - state: bomb
+      map: [ payload ]
+      visible: false
+  - type: MCIntegrity
+    thresholds:
+      Destruction: 200
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.33
+    baseSprintSpeed: 3.33
+  - type: PointLight
+    enabled: false
+    radius: 6
+    energy: 3
+  - type: CombatMode
+    isInCombatMode: true
+  - type: MouseRotator
+
+- type: entity
+  parent: MCUnmannedTrackedVehicle
+  id: MCUnmannedKomodo
+  name: UV-H Komodo heavy chassis
+  components:
+  - type: Sprite
+    layers:
+    - state: heavy_uv
+    - state: bomb
+      map: [ payload ]
+      visible: false
+  - type: MCIntegrity
+    thresholds:
+      Destruction: 250
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 2.5
+  - type: PointLight
+    enabled: false
+    radius: 6
+    energy: 3
+  - type: CombatMode
+    isInCombatMode: true
+  - type: MouseRotator

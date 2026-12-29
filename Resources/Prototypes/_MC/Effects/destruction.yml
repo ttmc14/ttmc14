@@ -1,0 +1,21 @@
+- type: mcDestructionEffect
+  id: MCSmallDestructionExplosion
+  particle: MCParticleBlastFlash
+  particleIntensity: 0.16
+  sound:
+    collection: ExplosionSmall
+    params:
+      volume: -8
+
+- type: entity
+  id: MCSmallExplosionOnDestruction
+  abstract: true
+  components:
+
+  - type: Explosive
+    explosionType: MC
+    totalIntensity: 3
+    intensitySlope: 8
+    maxIntensity: 3
+    tileBreakScale: 0
+    canCreateVacuum: false

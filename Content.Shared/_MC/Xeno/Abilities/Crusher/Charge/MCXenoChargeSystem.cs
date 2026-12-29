@@ -10,7 +10,6 @@ using Content.Shared.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
@@ -39,7 +38,7 @@ public sealed partial class MCXenoChargeSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = null!;
     [Dependency] private readonly RMCPullingSystem _rmcPulling = null!;
-    [Dependency] private readonly MobStateSystem _mobState = null!;
+    [Dependency] private MCXenoAbilityTargetSystem _targets = null!;
     [Dependency] private readonly ThrowingSystem _throwing = null!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = null!;
     [Dependency] private readonly MCSharedXenoHiveSystem _mcXenoHive = null!;

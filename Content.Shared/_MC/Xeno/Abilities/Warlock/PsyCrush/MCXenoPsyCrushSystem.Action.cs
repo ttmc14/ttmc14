@@ -1,6 +1,5 @@
 using System.Linq;
 using Content.Shared.DoAfter;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
@@ -108,7 +107,7 @@ public sealed partial class MCXenoPsyCrushSystem
         var results = _physics.IntersectRayWithPredicate(_transform.GetMapId(entity.Owner),
             ray,
             distance,
-            ent => ent == entity.Owner || HasComp<MobStateComponent>(ent),
+            ent => ent == entity.Owner || Targets.IsMob(ent) || Targets.IsVehicle(ent),
             false);
 
         if (!results.Any())

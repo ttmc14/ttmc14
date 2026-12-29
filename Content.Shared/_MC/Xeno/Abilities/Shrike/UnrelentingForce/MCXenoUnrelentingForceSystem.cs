@@ -5,8 +5,6 @@ using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Item;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Shared.Audio;
@@ -27,7 +25,6 @@ public sealed class MCXenoUnrelentingForceSystem : MCXenoAbilitySystem
     [Dependency] private readonly ThrowingSystem _throwing = default!;
     [Dependency] private readonly MCSharedFlammableSystem _mcFlammable = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
 
     public override void Initialize()
     {
@@ -100,16 +97,14 @@ public sealed class MCXenoUnrelentingForceSystem : MCXenoAbilitySystem
 
             _mcFlammable.AdjustFireStacks(uid, -10);
 
-            if (!HasComp<MobStateComponent>(uid) && !HasComp<ItemComponent>(uid))
+            if (!Targets.CanTarget(entity, uid) &&
+                !(HasComp<ItemComponent>(uid) && Targets.IsEnemy(entity, uid)))
+            {
                 return;
+            }
 
-            if (_mobState.IsDead(uid))
-                return;
-
-            if (MCXenoHive.FromSameHive(uid, entity.Owner))
-                return;
-
-            _stun.TryParalyze(uid, TimeSpan.FromSeconds(2), true);
+            if (!Targets.IsVehicle(uid))
+                _stun.TryParalyze(uid, TimeSpan.FromSeconds(2), true);
             _rmcCameraShake.ShakeCamera(uid, 2, 1);
             _physics.SetLinearVelocity(uid, Vector2.Zero);
             _throwing.TryThrow(uid, cardinalDirection * 6, baseThrowSpeed: entity.Comp.ThrowSpeed);

@@ -1,5 +1,4 @@
 ﻿using Content.Shared._MC.Xeno.Hive.Systems.Main;
-using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Item;
 using Content.Shared.Movement.Pulling.Components;
@@ -14,6 +13,7 @@ public sealed class MCXenoPortalSystem : EntitySystem
 {
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly PullingSystem _pulling = null!;
+    [Dependency] private MCXenoAbilityTargetSystem _targets = null!;
 
     [Dependency] private readonly MCSharedXenoHiveSystem _mcXenoHive = null!;
 
@@ -32,10 +32,10 @@ public sealed class MCXenoPortalSystem : EntitySystem
 
         var target = args.OtherEntity;
 
-        if (!HasComp<XenoComponent>(target) && !HasComp<ItemComponent>(target) && !HasComp<ProjectileComponent>(target))
+        if (!_targets.IsXeno(target) && !HasComp<ItemComponent>(target) && !HasComp<ProjectileComponent>(target))
             return;
 
-        if (HasComp<XenoComponent>(target) && !_mcXenoHive.FromSameHive(entity.Owner, target))
+        if (_targets.IsXeno(target) && !_mcXenoHive.FromSameHive(entity.Owner, target))
             return;
 
         if (TryComp<PullableComponent>(target, out var pullable) && pullable.BeingPulled)
@@ -63,7 +63,7 @@ public sealed class MCXenoPortalSystem : EntitySystem
             return;
 
         var target = args.OtherEntity;
-        if (!HasComp<XenoComponent>(target))
+        if (!_targets.IsXeno(target))
             return;
 
         if (!_mcXenoHive.FromSameHive(entity.Owner, target))

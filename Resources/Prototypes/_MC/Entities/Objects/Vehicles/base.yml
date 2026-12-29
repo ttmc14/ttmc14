@@ -5,6 +5,9 @@
   components:
   - type: MCVehicle
     path: /Maps/_MC/Vehicles/som_tank.yml
+  - type: Tag
+    tags:
+    - MCVehicle
   # [Interaction]
   - type: Clickable
   - type: InteractionOutline
@@ -46,6 +49,9 @@
   # [Destruction]
   - type: Corrodible
     isCorrodible: false
+
+- type: Tag
+  id: MCVehicle
 
 - type: entity
   parent: MCMarker

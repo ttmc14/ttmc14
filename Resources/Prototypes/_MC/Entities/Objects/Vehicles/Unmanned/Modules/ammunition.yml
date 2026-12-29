@@ -1,0 +1,65 @@
+- type: entity
+  parent: MCItem
+  id: MCUnmannedLightAmmo
+  name: 11x35 mm vehicle magazine
+  description: Holds 150 rounds. Fits the light UCP cannon.
+  components:
+  - type: Tag
+    tags: [ MCUnmannedLightMagazine ]
+  - type: Sprite
+    sprite: _MC/Objects/Vehicles/unmanned-ammo.rsi
+    state: ltbcannon_4
+  - type: BallisticAmmoProvider
+    proto: MCBulletUnmannedLight
+    capacity: 150
+    cycleable: false
+
+- type: Tag
+  id: MCUnmannedLightMagazine
+
+- type: entity
+  parent: MCItem
+  id: MCUnmannedHeavyAmmo
+  name: 12x40 mm vehicle magazine
+  description: Holds 50 rounds. Fits the heavy UCP cannon.
+  components:
+  - type: Tag
+    tags: [ MCUnmannedHeavyMagazine ]
+  - type: Sprite
+    sprite: _MC/Objects/Vehicles/unmanned-ammo.rsi
+    state: ltbcannon_4
+  - type: BallisticAmmoProvider
+    proto: MCBulletUnmannedHeavy
+    capacity: 50
+    cycleable: false
+
+- type: Tag
+  id: MCUnmannedHeavyMagazine
+
+- type: entity
+  parent: MCItem
+  id: MCDroidCannonChargePack
+  name: XN-43-H charge pack
+  description: Holds enough charge for 150 shots. Fits the XN-43-H energy cannon.
+  components:
+  - type: Tag
+    tags: [ MCDroidCannonMagazine ]
+  - type: Sprite
+    sprite: _MC/Objects/Weapons/Guns/Ammunition/Batteries/terra.rsi
+    state: base
+  - type: BallisticAmmoProvider
+    proto: MCLaserUnmannedOvercharge
+    capacity: 150
+    cycleable: false
+
+- type: Tag
+  id: MCDroidCannonMagazine
+
+- type: entity
+  parent: MCDroidCannonChargePack
+  id: MCDroidCannonStartingChargePack
+  name: extended XN-43-H charge pack
+  description: Holds enough charge for 300 shots. Comes preinstalled in the XN-43-H energy cannon.
+  components:
+  - type: BallisticAmmoProvider
+    capacity: 300

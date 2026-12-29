@@ -4,7 +4,6 @@ using Content.Shared._MC.StatusEffects.Stun;
 using Content.Shared._MC.Stun;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
-using Content.Shared.Mobs.Components;
 using Robust.Shared.Audio.Systems;
 
 namespace Content.Shared._MC.Xeno.Abilities.Crusher.Stomp;
@@ -35,13 +34,8 @@ public sealed class MCXenoStompSystem : MCXenoAbilitySystem
         args.Handled = true;
 
         var coordinates = Transform(entity).Coordinates;
-        foreach (var target in _lookup.GetEntitiesInRange<MobStateComponent>(coordinates, entity.Comp.Distance))
-        {
-            if (entity.Owner == target.Owner)
-                continue;
-
-            ProcessHit(entity, target.Owner);
-        }
+        foreach (var target in _lookup.GetEntitiesInRange(coordinates, entity.Comp.Distance))
+            ProcessHit(entity, target);
 
         _audio.PlayPredicted(entity.Comp.EffectSound, entity, entity);
         ServerSpawnAttachedTo(entity.Comp.EffectProtoId, entity.Owner.ToCoordinates());
@@ -49,11 +43,18 @@ public sealed class MCXenoStompSystem : MCXenoAbilitySystem
 
     private void ProcessHit(Entity<MCXenoStompComponent> entity, EntityUid targetUid)
     {
-        if (!ValidateTarget(entity, targetUid))
+        if (!Targets.CanTarget(entity, targetUid))
             return;
 
         var distance = GetDistance(entity, targetUid);
         var damage = entity.Comp.Damage / Math.Max(1, distance + 1);
+
+        if (!Targets.IsMob(targetUid))
+        {
+            _damageable.TryChangeDamage(targetUid, damage, origin: entity, tool: entity);
+            RaiseEffect(entity, targetUid);
+            return;
+        }
 
         var cameraShake = entity.Comp.CameraShakeEntry;
         var paralyze = entity.Comp.Paralyze;

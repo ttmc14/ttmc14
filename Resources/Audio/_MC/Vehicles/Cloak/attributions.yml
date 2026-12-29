@@ -1,0 +1,12 @@
+- files: [seedling_chargeup.ogg]
+  license: CC-BY-NC-SA-4.0
+  copyright: UngaMarines-13 and TGMC contributors
+  source: https://github.com/UngaCo/UngaMarines-13/blob/4393675af57677a89e941e124b4cf911ed835e81/sound/effects/seedling_chargeup.ogg
+- files: [pred_cloakon.ogg]
+  license: CC-BY-NC-SA-4.0
+  copyright: UngaMarines-13 and TGMC contributors
+  source: https://github.com/UngaCo/UngaMarines-13/blob/4393675af57677a89e941e124b4cf911ed835e81/sound/effects/pred_cloakon.ogg
+- files: [pred_cloakoff.ogg]
+  license: CC-BY-NC-SA-4.0
+  copyright: UngaMarines-13 and TGMC contributors
+  source: https://github.com/UngaCo/UngaMarines-13/blob/4393675af57677a89e941e124b4cf911ed835e81/sound/effects/pred_cloakoff.ogg

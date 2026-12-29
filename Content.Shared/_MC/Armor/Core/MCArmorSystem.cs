@@ -47,8 +47,8 @@ public sealed partial class MCArmorSystem : EntitySystem
         if (args.Tool is not { } tool)
             return;
 
-        var piercingEvent = new CMGetArmorPiercingEvent(tool);
-        RaiseLocalEvent(args.Tool.Value, ref piercingEvent);
+        var piercingEvent = new CMGetArmorPiercingEvent(entityUid);
+        RaiseLocalEvent(tool, ref piercingEvent);
 
         var sunder = _mcXenoSunder.GetSunder(entityUid);
         var (soft, hard) = GetArmorWithType(entityUid, tool);

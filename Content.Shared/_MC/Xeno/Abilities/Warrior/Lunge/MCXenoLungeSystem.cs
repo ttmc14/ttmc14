@@ -2,12 +2,10 @@
 using Content.Shared._MC.Xeno.Abilities.Warrior.Agility;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Damage.ObstacleSlamming;
-using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Interaction;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.StatusEffect;
@@ -24,7 +22,6 @@ public sealed class MCXenoLungeSystem : MCXenoAbilitySystem
 {
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly ThrownItemSystem _thrownItem = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
@@ -72,7 +69,7 @@ public sealed class MCXenoLungeSystem : MCXenoAbilitySystem
         if (args.Handled)
             return;
 
-        if (!CanAffect(args.Target))
+        if (!Targets.IsLivingCombatant(args.Target))
             return;
 
         if (!_rmcActions.TryUseAction(entity, args.Action, entity))
@@ -112,7 +109,7 @@ public sealed class MCXenoLungeSystem : MCXenoAbilitySystem
 
     private void OnXenoLungeHit(Entity<MCXenoLungeComponent> xeno, ref ThrowDoHitEvent args)
     {
-        if (_mobState.IsDead(xeno) || HasComp<StunnedComponent>(xeno))
+        if (Targets.IsDead(xeno) || HasComp<StunnedComponent>(xeno))
         {
             xeno.Comp.Charge = null;
             xeno.Comp.Target = null;
@@ -136,28 +133,35 @@ public sealed class MCXenoLungeSystem : MCXenoAbilitySystem
             return;
 
         if (_interaction.InRangeUnobstructed(ent.Owner, target.Value))
-            ApplyHitEffects(ent, target.Value);
+            ApplyHitEffects(ent, target.Value, landed: true);
     }
 
-    private bool ApplyHitEffects(Entity<MCXenoLungeComponent> entity, EntityUid uid)
+    private bool ApplyHitEffects(Entity<MCXenoLungeComponent> entity, EntityUid uid, bool landed = false)
     {
         // TODO: RMC14 lag compensation
-        if (!CanAffect(uid))
+        if (!Targets.IsLivingCombatant(uid))
             return false;
 
-        if (entity.Comp.Charge is null)
+        if (!landed && entity.Comp.Charge is null)
             return false;
 
-        if (_physicsQuery.TryGetComponent(entity, out var physics) && _thrownItemQuery.TryGetComponent(entity, out var thrown))
+        if (!landed && _physicsQuery.TryGetComponent(entity, out var physics) &&
+            _thrownItemQuery.TryGetComponent(entity, out var thrown))
         {
+            // The landing event must not retry a hit already being processed.
+            entity.Comp.Target = null;
             _thrownItem.LandComponent(entity, thrown, physics, true);
             _thrownItem.StopThrow(entity, thrown);
         }
 
-        if (_timing.IsFirstTimePredicted && entity.Comp.Charge is not null)
+        if (_timing.IsFirstTimePredicted && (entity.Comp.Charge is not null || entity.Comp.Target is not null))
+        {
             entity.Comp.Charge = null;
+            entity.Comp.Target = null;
+            Dirty(entity);
+        }
 
-        if (_net.IsServer && !MCXenoHive.FromSameHive(entity.Owner, uid))
+        if (_net.IsServer && Targets.IsMob(uid) && Targets.IsEnemy(entity, uid))
         {
             var stunTime = _xeno.TryApplyXenoDebuffMultiplier(uid, entity.Comp.StunTime);
             _stun.TryParalyze(uid, stunTime, true);
@@ -181,13 +185,5 @@ public sealed class MCXenoLungeSystem : MCXenoAbilitySystem
         {
             _statusEffects.TryRemoveStatusEffect(entity, effect);
         }
-    }
-
-    private bool CanAffect(EntityUid uid)
-    {
-        if (!HasComp<MarineComponent>(uid) && !HasComp<XenoComponent>(uid))
-            return false;
-
-        return !_mobState.IsDead(uid);
     }
 }

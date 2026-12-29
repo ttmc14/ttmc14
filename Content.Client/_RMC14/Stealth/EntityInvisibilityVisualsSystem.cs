@@ -1,48 +1,67 @@
-﻿using Content.Shared._RMC14.Stealth;
+using Content.Shared._RMC14.Stealth;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Shared.Analyzers;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.Stealth;
 
-public sealed class EntityInvisibilityVisualsSystem : EntitySystem
+public sealed partial class EntityInvisibilityVisualsSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    private const string PostShaderId = "RMCInvisible";
+    private static readonly ProtoId<ShaderPrototype> Shader = "RMCInvisible";
 
-    public override void Initialize()
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SpriteSystem _sprites = default!;
+
+    [SubscribeLocalEvent]
+    private void OnVisualStartup(Entity<EntityTurnInvisibleComponent> ent, ref ComponentStartup args) => SetShader(ent);
+
+    [SubscribeLocalEvent]
+    private void OnInvisibilityStartup(Entity<EntityActiveInvisibleComponent> ent, ref ComponentStartup args) =>
+        SetShader(ent);
+
+    [SubscribeLocalEvent]
+    private void OnVisualShutdown(Entity<EntityTurnInvisibleComponent> ent, ref ComponentShutdown args) =>
+        RemoveShader(ent);
+
+    [SubscribeLocalEvent]
+    private void OnInvisibilityShutdown(Entity<EntityActiveInvisibleComponent> ent, ref ComponentShutdown args) =>
+        RemoveShader(ent);
+
+    private void SetShader(EntityUid uid)
     {
-        base.Initialize();
-
-        SubscribeLocalEvent<EntityTurnInvisibleComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<EntityTurnInvisibleComponent, ComponentShutdown>(OnShutdown);
-    }
-
-    private void OnStartup(Entity<EntityTurnInvisibleComponent> ent, ref ComponentStartup args)
-    {
-        if (!TryComp(ent, out SpriteComponent? sprite))
+        if (!HasComp<EntityTurnInvisibleComponent>(uid) ||
+            !TryComp<EntityActiveInvisibleComponent>(uid, out var invisible) ||
+            !TryComp<SpriteComponent>(uid, out var sprite))
             return;
 
-        sprite.PostShader = _prototypes.Index<ShaderPrototype>("RMCInvisible").InstanceUnique();
-    }
-
-    private void OnShutdown(Entity<EntityTurnInvisibleComponent> ent, ref ComponentShutdown args)
-    {
-        if (TerminatingOrDeleted(ent))
-            return;
-
-        if (!TryComp(ent, out SpriteComponent? sprite))
-            return;
-
-        sprite.PostShader = null;
-    }
-
-    public override void Update(float frameTime)
-    {
-        var invisible = EntityQueryEnumerator<EntityTurnInvisibleComponent, SpriteComponent>();
-        while (invisible.MoveNext(out var uid, out var comp, out var sprite))
+        if (_sprites.TryGetPostShader(sprite, PostShaderId, out var entry))
         {
-            var opacity =  TryComp<EntityActiveInvisibleComponent>(uid, out var activeInvisible) ? activeInvisible.Opacity : 1;
-            sprite.PostShader?.SetParameter("visibility", opacity);
+            entry.Shader.SetParameter("visibility", invisible.Opacity);
+            return;
         }
+
+        var shader = _prototypes.Index(Shader).InstanceUnique();
+        shader.SetParameter("visibility", invisible.Opacity);
+        _sprites.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(PostShaderId, shader));
+    }
+
+    private void RemoveShader(EntityUid uid)
+    {
+        if (!TryComp<SpriteComponent>(uid, out var sprite) ||
+            !_sprites.TryGetPostShader(sprite, PostShaderId, out var entry))
+            return;
+
+        _sprites.RemovePostShader(sprite, PostShaderId);
+        entry.Shader.Dispose();
+    }
+
+    /// <inheritdoc/>
+    public override void FrameUpdate(float frameTime)
+    {
+        var query = EntityQueryEnumerator<EntityActiveInvisibleComponent, EntityTurnInvisibleComponent>();
+        while (query.MoveNext(out var uid, out _, out _))
+            SetShader(uid);
     }
 }

@@ -4,7 +4,6 @@ using Content.Shared._RMC14.Atmos;
 using Content.Shared.Coordinates;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mobs.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 
@@ -13,8 +12,6 @@ namespace Content.Shared._MC.Xeno.Abilities.Shrike.PsychicCure;
 public sealed class MCXenoPsychicCureSystem : MCXenoAbilitySystem
 {
     [Dependency] private readonly INetManager _net = null!;
-
-    [Dependency] private readonly MobStateSystem _mobState = null!;
 
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly SharedInteractionSystem _interaction = null!;
@@ -40,13 +37,10 @@ public sealed class MCXenoPsychicCureSystem : MCXenoAbilitySystem
         if (!_interaction.InRangeUnobstructed(entity.Owner, args.Target, entity.Comp.Range))
             return;
 
-        if (_mobState.IsDead(args.Target))
+        if (!Targets.IsLivingHiveMember(entity, args.Target))
             return;
 
         if (_flammable.IsOnFire(args.Target))
-            return;
-
-        if (!MCXenoHive.FromSameHive(entity.Owner, args.Target))
             return;
 
         if (!RMCActions.CanUseActionPopup(entity, args.Action, entity))
@@ -67,7 +61,7 @@ public sealed class MCXenoPsychicCureSystem : MCXenoAbilitySystem
         if (args.Handled || args.Cancelled)
             return;
 
-        if (args.Target is not {} target)
+        if (args.Target is not {} target || !Targets.IsLivingHiveMember(entity, target))
             return;
 
         var action = GetEntity(args.Action);

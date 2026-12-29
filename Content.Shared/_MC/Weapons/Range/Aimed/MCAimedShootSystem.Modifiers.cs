@@ -28,7 +28,12 @@ public sealed partial class MCAimedShootSystem
 
     private static void OnRefreshModifiers(Entity<MCAimedShootComponent> entity, ref GunRefreshModifiersEvent args)
     {
-        if (entity.Comp.Active)
-            args.FireRate *= entity.Comp.AimFireModifier;
+        if (!entity.Comp.Active)
+            return;
+
+        args.FireRate *= entity.Comp.AimFireModifier;
+        args.AngleIncrease *= entity.Comp.AimSpreadModifier;
+        args.MaxAngle *= entity.Comp.AimSpreadModifier;
+        args.MinAngle *= entity.Comp.AimSpreadModifier;
     }
 }

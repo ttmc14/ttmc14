@@ -10,7 +10,6 @@ using Content.Shared._RMC14.Xenonids;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
-using Content.Shared.Mobs.Components;
 using Robust.Shared.Network;
 
 namespace Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly;
@@ -75,7 +74,7 @@ public sealed class MCXenoResinJellySystem : MCXenoAbilitySystem
         if (!args.CanReach || args.Target is not { } target)
             return;
 
-        if (!HasComp<MobStateComponent>(target))
+        if (!Targets.IsMob(target))
             return;
 
         TryApply(entity, args.User, target);
@@ -130,7 +129,7 @@ public sealed class MCXenoResinJellySystem : MCXenoAbilitySystem
     /// </summary>
     public bool CanApply(Entity<MCXenoResinJellyComponent> entity, EntityUid user, EntityUid target)
     {
-        return HasComp<XenoComponent>(user) && HasComp<XenoComponent>(target) &&
+        return Targets.IsXeno(user) && Targets.IsXeno(target) &&
             !HasComp<MCXenoResinJellyFireproofComponent>(target) && _mcXenoHive.FromSameHive(entity.Owner, user) &&
             _mcXenoHive.FromSameHive(user, target);
     }

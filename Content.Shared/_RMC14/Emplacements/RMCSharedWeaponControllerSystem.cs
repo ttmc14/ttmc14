@@ -13,7 +13,6 @@ public abstract partial class RMCSharedWeaponControllerSystem : EntitySystem
 {
     [Dependency] private readonly SharedBuckleSystem _buckle = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
 
     public override void Initialize()
@@ -35,11 +34,9 @@ public abstract partial class RMCSharedWeaponControllerSystem : EntitySystem
         if (container == null)
             return;
 
-        var mount = container.Owner;
-        var rotation = _transform.GetWorldRotation(mount);
-        var rotatedOffset = rotation.RotateVec(args.Offset);
-
-        args.Origin = Transform(mount).Coordinates.Offset(rotatedOffset);
+        var mount = Transform(container.Owner);
+        var rotatedOffset = mount.LocalRotation.RotateVec(args.Offset);
+        args.Origin = mount.Coordinates.Offset(rotatedOffset);
         args.Handled = true;
     }
 

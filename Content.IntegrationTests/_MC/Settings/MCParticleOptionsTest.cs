@@ -17,10 +17,10 @@ namespace Content.IntegrationTests._MC.Settings;
 public sealed class MCParticleOptionsTest
 {
     /// <summary>
-    /// Checks that the MC targeting option reloads the same preference as the RMC overlay.
+    /// Checks that the acid spray preview option reloads the shared preview preference.
     /// </summary>
     [Test]
-    public async Task XenoPreviewFollowsSavedPreference()
+    public async Task AcidSprayPreviewFollowsSavedPreference()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
@@ -34,7 +34,7 @@ public sealed class MCParticleOptionsTest
             var previous = config.GetCVar(RMCCVars.RMCXenoAbilityPreviews);
             using var window = new MCSettingsMenu();
             var tab = window.FindControl<MCUITab>("MCUI");
-            var preview = tab.FindControl<CheckBox>("XenoPreviews");
+            var preview = tab.FindControl<CheckBox>("AcidSprayPreview");
             try
             {
                 Assert.That(preview.Pressed, Is.EqualTo(previous));

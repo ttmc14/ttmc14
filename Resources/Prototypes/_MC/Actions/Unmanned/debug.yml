@@ -1,0 +1,6 @@
+- type: entity
+  parent: MCActionToggleAimedShoot
+  id: MCDebugActionUnmannedAim
+  categories: [ Debug, HideSpawnMenu ]
+  name: Toggle diagnostic aim
+  description: Aim to reduce spread and enable IFF at the cost of slower movement and firing.

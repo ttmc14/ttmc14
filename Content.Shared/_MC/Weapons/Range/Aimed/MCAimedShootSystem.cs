@@ -73,9 +73,13 @@ public sealed partial class MCAimedShootSystem : EntitySystem
 
         entity.Comp.Active = !entity.Comp.Active;
         DirtyField(entity, entity.Comp, nameof(MCAimedShootComponent.Active));
-        _actions.SetToggled(entity.Comp.Action, entity.Comp.Active);
+        _actions.SetToggled(args.Action.Owner, entity.Comp.Active);
 
-        EnsureComp<GunIFFComponent>(entity).Enabled = entity.Comp.Active;
+        if (entity.Comp.IffFollowsAim)
+        {
+            EnsureComp<GunIFFComponent>(entity);
+            _gunIff.SetIFFState(entity, entity.Comp.Active);
+        }
 
         RefreshModifiers(entity, args.Performer);
     }

@@ -131,6 +131,11 @@
     interfaces:
       enum.MCSentryUI.Key:
         type: MCSentryWindowBui
+  - type: MCExplodeOnDestruction
+  - type: MCExplosive
+    explosionType: MC
+    power: 50
+    falloff: 20
 
 - type: entity
   parent: MCSentryPremade

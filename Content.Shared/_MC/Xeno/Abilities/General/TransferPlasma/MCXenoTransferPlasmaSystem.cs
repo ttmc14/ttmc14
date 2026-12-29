@@ -1,5 +1,4 @@
 ﻿using Content.Shared._MC.Line;
-using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._MC.Xeno.Plasma.Systems;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Coordinates;
@@ -16,7 +15,6 @@ public sealed class MCXenoTransferPlasmaSystem : MCXenoAbilitySystem
     [Dependency] private readonly SharedAudioSystem _audio = null!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
 
-    [Dependency] private readonly MCSharedXenoHiveSystem _mcXenoHive = null!;
     [Dependency] private readonly MCXenoPlasmaSystem _mcXenoPlasma = null!;
     [Dependency] private readonly MCLineSystem _mcLine = null!;
 
@@ -33,7 +31,7 @@ public sealed class MCXenoTransferPlasmaSystem : MCXenoAbilitySystem
         if (args.Handled)
             return;
 
-        if (!_mcXenoHive.FromSameHive(entity.Owner, args.Target))
+        if (!Targets.IsLivingHiveMember(entity, args.Target))
             return;
 
         if (!_mcXenoPlasma.CanTransferPlasma(entity, args.Target, entity.Comp.Amount))
@@ -61,7 +59,8 @@ public sealed class MCXenoTransferPlasmaSystem : MCXenoAbilitySystem
 
     private void OnActionDoAfter(Entity<MCXenoTransferPlasmaComponent> entity, ref MCXenoTransferPlasmaDoAfter args)
     {
-        if (args.Handled || args.Cancelled || args.Target is not {} targetUid)
+        if (args.Handled || args.Cancelled || args.Target is not {} targetUid ||
+            !Targets.IsLivingHiveMember(entity, targetUid))
             return;
 
         _mcLine.SpawnEffect(entity.Comp.RayEffectId, entity.Owner.ToCoordinates(), targetUid.ToCoordinates());

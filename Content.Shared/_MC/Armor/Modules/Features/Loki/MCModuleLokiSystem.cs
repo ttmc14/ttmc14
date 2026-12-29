@@ -1,14 +1,13 @@
 using System.Linq;
 using System.Numerics;
 using Content.Shared._MC.Armor.Modules.Core.Events;
+using Content.Shared._MC.Stealth;
 using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.Mobs;
 using Content.Shared.Movement.Components;
 using Content.Shared.Physics;
 using Content.Shared.Projectiles;
-using Content.Shared.Stealth;
-using Content.Shared.Stealth.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -29,7 +28,7 @@ public sealed class MCModuleLokiSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = null!;
     [Dependency] private readonly IRobustRandom _random = null!;
     [Dependency] private readonly SharedContainerSystem _container = null!;
-    [Dependency] private readonly SharedStealthSystem _stealth = null!;
+    [Dependency] private MCFullInvisibilitySystem _invisibility = null!;
     [Dependency] private readonly ExamineSystemShared _examine = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
     [Dependency] private readonly SharedPhysicsSystem _physics = null!;
@@ -52,7 +51,7 @@ public sealed class MCModuleLokiSystem : EntitySystem
     {
         var user = args.User;
         if (_net.IsClient || _container.IsEntityOrParentInContainer(user) ||
-            HasComp<StealthComponent>(user) || HasComp<MCModuleLokiCloakComponent>(user))
+            HasComp<MCModuleLokiCloakComponent>(user) || !_invisibility.TryStart(user, out var invisible))
             return;
 
         var now = _timing.CurTime;
@@ -79,18 +78,16 @@ public sealed class MCModuleLokiSystem : EntitySystem
 
         var cloak = AddComp<MCModuleLokiCloakComponent>(user);
         cloak.ExpiresAt = now + ent.Comp.Duration;
-        cloak.Stealth = AddComp<StealthComponent>(user);
-        _stealth.SetVisibility(user, -0.9f, cloak.Stealth);
+        cloak.Invisibility = invisible;
         args.Handled = true;
     }
 
     private void OnCloakShutdown(Entity<MCModuleLokiCloakComponent> ent, ref ComponentShutdown args)
     {
-        if (_net.IsClient || TerminatingOrDeleted(ent) ||
-            !TryComp<StealthComponent>(ent, out var stealth) || stealth != ent.Comp.Stealth)
+        if (_net.IsClient || TerminatingOrDeleted(ent))
             return;
 
-        RemComp<StealthComponent>(ent);
+        _invisibility.Stop(ent, ent.Comp.Invisibility);
     }
 
     private void OnCloakedStateChanged(Entity<MCModuleLokiCloakComponent> ent, ref MobStateChangedEvent args)

@@ -23,7 +23,7 @@ public sealed class MCXenoHealingInfusionSystem : MCXenoAbilitySystem
         if (_statusEffects.HasStatusEffect(args.Target, entity.Comp.StatusEffectId))
             return;
 
-        if (!MCXenoHive.FromSameHive(entity.Owner, args.Target) || IsDead(args.Target))
+        if (!Targets.IsLivingHiveMember(entity, args.Target))
             return;
 
         if (!RMCActions.TryUseAction(entity.Owner, args.Action, entity.Owner))

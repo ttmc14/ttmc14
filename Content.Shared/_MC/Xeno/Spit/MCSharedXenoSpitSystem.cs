@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Content.Shared._MC.Weapon;
+using Content.Shared._MC.Xeno.Abilities;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._MC.Xeno.Projectiles;
 using Content.Shared._MC.ZLevels.Weapons;
@@ -9,7 +10,6 @@ using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Projectile;
 using Content.Shared.FixedPoint;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
@@ -39,7 +39,7 @@ public abstract class MCSharedXenoSpitSystem : EntitySystem
     [Dependency] private readonly SharedPhysicsSystem _physics = null!;
     [Dependency] private readonly SharedTransformSystem _transform = null!;
 
-    [Dependency] private readonly XenoSystem _rmcXeno = null!;
+    [Dependency] private MCXenoAbilityTargetSystem _targets = null!;
     [Dependency] private readonly RMCProjectileSystem _rmcProjectile = null!;
     [Dependency] private readonly XenoPlasmaSystem _rmcXenoPlasma = null!;
 
@@ -167,7 +167,7 @@ public abstract class MCSharedXenoSpitSystem : EntitySystem
 
         // Prevent friendly fire on invalid targets
         if (target is { } uid && (_transform.GetMapId(uid) != targetMap.MapId ||
-            HasComp<MobStateComponent>(uid) && !_rmcXeno.CanAbilityAttackTarget(xeno, uid)))
+            !CanAimAt(xeno, uid)))
         {
             target = null;
         }
@@ -197,6 +197,12 @@ public abstract class MCSharedXenoSpitSystem : EntitySystem
 
         RaiseLocalEvent(xeno, ammoShotEvent);
         return result;
+    }
+
+    private bool CanAimAt(EntityUid xeno, EntityUid target)
+    {
+        return (!_targets.IsMob(target) && !_targets.IsVehicle(target)) ||
+               _targets.CanAttackCombatant(xeno, target);
     }
 
     /// <summary>

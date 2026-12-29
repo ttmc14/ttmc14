@@ -1,0 +1,41 @@
+- type: entity
+  parent: MCUnmannedLightCannon
+  id: MCDebugUnmannedGun
+  abstract: true
+  components:
+  - type: Sprite
+    color: "#ff4040"
+  - type: MCUnmannedModule
+    overlayColor: "#ff4040"
+  - type: Gun
+    fireRate: 2
+
+- type: entity
+  parent: MCDebugUnmannedGun
+  id: MCDebugUnmannedIFFGun
+  name: vehicle IFF diagnostic cannon
+  description: A mounted diagnostic cannon with always-on friendly identification.
+  components:
+  - type: GunIFF
+    enabled: true
+
+- type: entity
+  parent: MCDebugUnmannedGun
+  id: MCDebugUnmannedAimedGun
+  name: vehicle aimed fire diagnostic cannon
+  description: A mounted diagnostic cannon that enables friendly identification only during aimed fire.
+  components:
+  - type: MCUnmannedModule
+    actions: [ MCDebugActionUnmannedAim ]
+  - type: GunIFF
+    enabled: false
+    protectMarkedAlliesWhenDisabled: false
+  - type: Gun
+    minAngle: 2
+    maxAngle: 6
+  - type: MCAimedShoot
+    actionId: MCDebugActionUnmannedAim
+    iffFollowsAim: true
+    aimFireModifier: 0.5
+    aimSpeedModifier: 0.65
+    aimSpreadModifier: 0

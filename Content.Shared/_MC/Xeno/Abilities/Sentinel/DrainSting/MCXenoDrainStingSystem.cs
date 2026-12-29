@@ -52,7 +52,7 @@ public sealed class MCXenoDrainStingSystem : MCXenoAbilitySystem
 
     private void OnAction(Entity<MCXenoDrainStingComponent> entity, ref MCXenoDrainStingActionEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || !Targets.CanTarget(entity, args.Target))
             return;
 
         if (_mcXenoToxicStacks.HasImmune(args.Target))
@@ -85,7 +85,8 @@ public sealed class MCXenoDrainStingSystem : MCXenoAbilitySystem
 
         var drainPotency = stacks * entity.Comp.PotencyMultiplier;
 
-        _mcStun.Paralyze(args.Target, GetParalyzeDuration(entity, stacks));
+        if (Targets.IsMob(args.Target))
+            _mcStun.Paralyze(args.Target, GetParalyzeDuration(entity, stacks));
         _mcDamageable.AdjustBurnLoss(args.Target, drainPotency * entity.Comp.BurnDamageMultiplier);
 
         _mcXenoHeal.Heal(entity, drainPotency * entity.Comp.PlasmaRegenMultiplier);

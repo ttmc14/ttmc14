@@ -6,12 +6,9 @@ using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Entrenching;
-using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Power;
-using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Damage;
-using Content.Shared.Mobs.Systems;
 
 namespace Content.Shared._MC.Xeno.Abilities.Ravager.Ravage;
 
@@ -19,7 +16,6 @@ public sealed class MCXenoRavageSystem : MCXenoAbilitySystem<MCXenoRavageCompone
 {
     [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
 
     [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
@@ -48,32 +44,30 @@ public sealed class MCXenoRavageSystem : MCXenoAbilitySystem<MCXenoRavageCompone
 
         foreach (var uid in _entityLookup.GetEntitiesIntersecting(origin.MapId, aabb))
         {
-            if (entity.Owner == uid)
+            if (!Targets.IsEnemy(entity, uid))
                 continue;
 
-            if (MCXenoHive.FromSameHive(entity.Owner, uid))
-                continue;
-
-            if (_mobState.IsDead(uid))
-                continue;
-
-            if (!HasComp<BarricadeComponent>(uid) && !HasComp<MarineComponent>(uid) && !HasComp<XenoComponent>(uid) && !HasComp<RMCApcComponent>(uid))
-                continue;
-
-            ApplyEffect(uid, entity, direction);
+            var isVehicle = Targets.IsVehicle(uid);
+            if (Targets.IsLivingCombatant(uid) || HasComp<BarricadeComponent>(uid) || HasComp<RMCApcComponent>(uid))
+            {
+                ApplyEffect(uid, entity, direction, isVehicle);
+            }
         }
     }
 
-    private void ApplyEffect(EntityUid tragetUid, EntityUid ownerUid, Vector2 direction)
+    private void ApplyEffect(EntityUid target, EntityUid attacker, Vector2 direction, bool isVehicle)
     {
-        var damage = GetDamage(ownerUid);
-        var armorPiercing = GetArmorPiercing(ownerUid);
+        var damage = GetDamage(attacker);
+        var armorPiercing = GetArmorPiercing(attacker);
 
-        _damageable.TryChangeDamage(tragetUid, damage, origin: ownerUid, tool: ownerUid, armorPiercing: armorPiercing);
-        _mcKnockback.Knockback(tragetUid, direction, 1, 5);
-        _rmcCameraShake.ShakeCamera(tragetUid, 2, 1);
-        _mcStun.Paralyze(tragetUid, TimeSpan.FromSeconds(1));
+        _damageable.TryChangeDamage(target, damage, origin: attacker, tool: attacker, armorPiercing: armorPiercing);
+        if (!isVehicle)
+        {
+            _mcKnockback.Knockback(target, direction, 1, 5);
+            _rmcCameraShake.ShakeCamera(target, 2, 1);
+            _mcStun.Paralyze(target, TimeSpan.FromSeconds(1));
+        }
 
-        RaiseEffect(ownerUid, tragetUid);
+        RaiseEffect(attacker, target);
     }
 }

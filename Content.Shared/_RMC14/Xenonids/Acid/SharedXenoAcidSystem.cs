@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._MC.Xeno.Abilities;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
@@ -54,6 +55,7 @@ public abstract class SharedXenoAcidSystem : EntitySystem
     [Dependency] private readonly XenoEnergySystem _xenoEnergy = default!;
     [Dependency] private readonly FixtureSystem _fixtures = default!;
     [Dependency] private readonly CollisionWakeSystem _collisionWake = default!;
+    [Dependency] protected MCXenoAbilityTargetSystem Targets = null!;
 
     protected int CorrosiveAcidTickDelaySeconds;
     protected ProtoId<DamageTypePrototype> CorrosiveAcidDamageTypeStr = "MCBurn"; // mc-changes
@@ -181,7 +183,7 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         if (!TryComp(target, out CorrodibleComponent? corrodible) || !corrodible.IsCorrodible)
             return;
 
-        if (!xeno.Comp.CanMeltStructures && corrodible.Structure)
+        if (!CanCorrodeStructure(xeno, target, corrodible))
             return;
 
         // Re-check if acid can be replaced at DoAfter end to prevent race conditions
@@ -313,7 +315,7 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         time = TimeSpan.Zero;
         mult = 1;
         if (!TryComp(target, out CorrodibleComponent? corrodible) ||
-            !corrodible.IsCorrodible)
+            !corrodible.IsCorrodible || (Targets.IsVehicle(target) && !Targets.IsDamageable(target)))
         {
             if (popup)
             {
@@ -345,7 +347,7 @@ public abstract class SharedXenoAcidSystem : EntitySystem
             }
         }
 
-        if (!xeno.Comp.CanMeltStructures && corrodible.Structure)
+        if (!CanCorrodeStructure(xeno, target, corrodible))
         {
             if (popup)
             {
@@ -371,9 +373,15 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         return true;
     }
 
+    private bool CanCorrodeStructure(Entity<XenoAcidComponent> xeno, EntityUid target, CorrodibleComponent corrodible) =>
+        Targets.IsVehicle(target)
+            ? Targets.IsDamageable(target) && Targets.CanTarget(xeno, target)
+            : !corrodible.Structure || xeno.Comp.CanMeltStructures;
+
     public void ApplyAcid(EntProtoId acidId, XenoAcidStrength strength, EntityUid target, float dps, float lightDps, TimeSpan time, bool inherit = false)
     {
-        if (_net.IsClient)
+        var isVehicle = Targets.IsVehicle(target);
+        if (_net.IsClient || (isVehicle && !Targets.IsDamageable(target)))
             return;
 
         EntityUid acid;

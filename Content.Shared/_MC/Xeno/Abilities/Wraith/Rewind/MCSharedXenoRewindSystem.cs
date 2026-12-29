@@ -2,8 +2,6 @@ using Content.Shared._RMC14.Actions;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Damage;
 using Content.Shared.Mobs;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Robust.Shared.Network;
@@ -14,7 +12,7 @@ namespace Content.Shared._MC.Xeno.Abilities.Wraith.Rewind;
 public abstract class MCSharedXenoRewindSystem : EntitySystem
 {
     [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private MCXenoAbilityTargetSystem _targets = null!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
@@ -40,13 +38,10 @@ public abstract class MCSharedXenoRewindSystem : EntitySystem
         if (!_transform.InRange(Transform(entity).Coordinates, Transform(target).Coordinates, entity.Comp.Range))
             return;
 
-        if (!HasComp<MobStateComponent>(target))
+        if (!_targets.IsLivingTarget(target))
             return;
 
         if (HasComp<MCXenoRewindTargetComponent>(target))
-            return;
-
-        if (_mobState.IsDead(target))
             return;
 
         if (!_rmcActions.TryUseAction(entity, args.Action, entity))
@@ -93,6 +88,9 @@ public abstract class MCSharedXenoRewindSystem : EntitySystem
 
     protected virtual void OnTagetShutdown(Entity<MCXenoRewindTargetComponent> entity, ref ComponentShutdown _)
     {
+        if (entity.Comp.Canceled || TerminatingOrDeleted(entity))
+            return;
+
         _transform.SetCoordinates(entity, entity.Comp.Position);
 
         if (TryComp<DamageableComponent>(entity, out var damageableComponent) && entity.Comp.Damage is not null)

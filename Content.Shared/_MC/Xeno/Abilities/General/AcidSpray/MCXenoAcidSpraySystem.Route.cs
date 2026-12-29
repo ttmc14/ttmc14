@@ -1,6 +1,4 @@
 using Content.Shared._RMC14.Entrenching;
-using Content.Shared._RMC14.Marines;
-using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Doors.Components;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
@@ -100,7 +98,7 @@ public sealed partial class MCXenoAcidSpraySystem
                 {
                     var (system, ability, checkExit) = context;
                     var entryMask = system._tag.HasTag(uid, ability.WallTag) ? CollisionGroup.Impassable : default;
-                    if (!checkExit || system.HasComp<MarineComponent>(uid) || system.HasComp<XenoComponent>(uid) ||
+                    if (!checkExit || system._targets.IsMarine(uid) || system._targets.IsXeno(uid) ||
                         system.HasComp<BarricadeComponent>(uid) || system._tag.HasTag(uid, ability.RazorwireTag))
                     {
                         return (entryMask, default);

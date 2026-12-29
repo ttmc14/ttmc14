@@ -59,17 +59,22 @@ public sealed class MCXenoTearingTailSystem : MCXenoAbilitySystem
 
         foreach (var targetUid in _hit)
         {
-            if (!ValidateTarget(entity, targetUid))
+            if (!Targets.CanTarget(entity, targetUid))
                 continue;
 
-            // Self
-            _mcXenoHeal.Heal(entity, entity.Comp.HealthGain);
-            _mcXenoPlasma.RegenPlasma(entity, entity.Comp.PlasmaGain);
+            var isMob = Targets.IsMob(targetUid);
+            if (isMob)
+            {
+                _mcXenoHeal.Heal(entity, entity.Comp.HealthGain);
+                _mcXenoPlasma.RegenPlasma(entity, entity.Comp.PlasmaGain);
+            }
 
-            // Target
             _damageable.TryChangeDamage(targetUid, entity.Comp.TargetDamage, origin: entity, tool: entity);
-            _mcCameraShake.ShakeCamera(targetUid, entity.Comp.TargetCameraShake);
-            _mcXenoReagentSelector.TryInjectReagent(entity.Owner, targetUid, entity.Comp.TargetReagentAmount);
+            if (isMob)
+            {
+                _mcCameraShake.ShakeCamera(targetUid, entity.Comp.TargetCameraShake);
+                _mcXenoReagentSelector.TryInjectReagent(entity.Owner, targetUid, entity.Comp.TargetReagentAmount);
+            }
 
             // Effects
             _audio.PlayPredicted(entity.Comp.EffectHitSound, targetUid, entity);

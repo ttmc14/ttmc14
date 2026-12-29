@@ -1,0 +1,13 @@
+- type: entity
+  parent: MCItem
+  id: MCUnmannedRemote
+  name: handheld vehicle controller
+  description: Click a vehicle with this controller to pair or unpair it. Use in hand to take control.
+  components:
+  - type: Sprite
+    sprite: _MC/Objects/Vehicles/unmanned-remote.rsi
+    state: multitool2
+  - type: Item
+    size: Small
+    sprite: _RMC14/Objects/Tools/multitool.rsi
+  - type: MCUnmannedRemote
