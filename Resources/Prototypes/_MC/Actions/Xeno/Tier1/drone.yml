@@ -2,7 +2,9 @@
   parent: MCActionXenoStaggerable
   id: MCActionXenoAcidicSalve
   name: Acidic Salve (150)
-  description: Allows you to spend 150 plasma on healing a xeno for 50 HP + (Recovery Pheremone Level * the Xeno's max health * 0.01) along with healing (total heal amount/10) sunder.
+  description: >-
+    Channels for one second to heal an adjacent xeno for 50 HP plus 1% of their maximum health per level of recovery
+    pheromones. A linked partner also regenerates health and armor for 15 seconds.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -11,12 +13,13 @@
       state: heal_xeno
     useDelay: 5
   - type: TargetAction
-    range: 1.5
+    checkCanAccess: false
   - type: EntityTargetAction
     event: !type:MCXenoAcidicSlaveActionEvent
     canTargetSelf: false
   - type: XenoActionPlasma
     cost: 150
+  - type: ActionBlockIfResting
 
 - type: entity
   parent: ActionXenoBase
@@ -59,7 +62,9 @@
   parent: MCActionXenoStaggerable
   id: MCActionXenoEssenceLink
   name: Essence Link
-  description: Link to an adjacent hive member. Stay within six tiles to heal them and share active healing. Target yourself to unlink.
+  description: >-
+    Link to an adjacent hive member. Stay within six tiles to heal them and share active healing and resin jelly.
+    Target yourself to unlink.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -67,8 +72,7 @@
       sprite: _MC/Interface/Actions/Xeno/drone.rsi
       state: essence_link_0
   - type: TargetAction
-    range: 1.5
+    checkCanAccess: false
   - type: EntityTargetAction
     canTargetSelf: true
     event: !type:MCXenoEssenceLinkActionEvent
-  - type: ActionBlockIfResting

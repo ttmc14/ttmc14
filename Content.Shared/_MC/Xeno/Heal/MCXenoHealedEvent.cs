@@ -1,7 +1,7 @@
 namespace Content.Shared._MC.Xeno.Heal;
 
 /// <summary>
-/// Reports the amount of health restored by an active xeno heal.
+/// Reports the brute and burn damage removed by an active xeno heal.
 /// </summary>
 [ByRefEvent]
-public readonly record struct MCXenoHealedEvent(float Amount);
+public readonly record struct MCXenoHealedEvent(float Brute, float Burn);

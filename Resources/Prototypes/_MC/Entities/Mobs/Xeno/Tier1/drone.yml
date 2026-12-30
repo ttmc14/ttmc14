@@ -99,7 +99,6 @@
     pheromonesMultiplier: 2
   - type: MCXenoEssenceLink
   - type: MCXenoAcidicSalve
-    range: 1.5
   - type: MCXenoTransferPlasma
     amount: 200
   - type: MCXenoCreateResinJelly

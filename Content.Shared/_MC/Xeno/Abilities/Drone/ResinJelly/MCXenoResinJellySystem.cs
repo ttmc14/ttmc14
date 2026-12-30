@@ -1,4 +1,5 @@
 ﻿using Content.Shared._MC.Aura;
+using Content.Shared._MC.Xeno.Abilities.Drone.EssenceLink;
 using Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly.Components;
 using Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly.Events;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
@@ -11,16 +12,20 @@ using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Robust.Shared.Network;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly;
 
-public sealed class MCXenoResinJellySystem : MCXenoAbilitySystem
+public sealed partial class MCXenoResinJellySystem : MCXenoAbilitySystem
 {
     private const string AuraLayer = "resin-jelly";
+    private static readonly TimeSpan SharedCoatingDuration = TimeSpan.FromSeconds(15);
 
     [Dependency] private readonly INetManager _net = null!;
 
     [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
+    [Dependency] private IGameTiming _timing = null!;
+    [Dependency] private MCXenoEssenceLinkSystem _links = null!;
     [Dependency] private readonly SharedHandsSystem _hands = null!;
 
     [Dependency] private readonly MCAuraSystem _aura = null!;
@@ -38,7 +43,6 @@ public sealed class MCXenoResinJellySystem : MCXenoAbilitySystem
 
         SubscribeLocalEvent<MCXenoResinJellyComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<MCXenoResinJellyComponent, ActivateInWorldEvent>(OnPickupAttempt, after: [ typeof(RMCHandsSystem) ]);
-        SubscribeLocalEvent<MCXenoResinJellyComponent, MCXenoResinJellyConsumeDoAfterEvent>(OnAfterInteractDoAfter);
 
         SubscribeLocalEvent<MCXenoResinJellyFireproofComponent, ComponentShutdown>(OnFireproofShutdown);
         SubscribeLocalEvent<MCXenoResinJellyFireproofComponent, RMCIgniteAttemptEvent>(OnFireproofIgniteAttempt);
@@ -85,27 +89,56 @@ public sealed class MCXenoResinJellySystem : MCXenoAbilitySystem
         TryApply(entity, args.User, args.User);
     }
 
-    private void OnAfterInteractDoAfter(Entity<MCXenoResinJellyComponent> entity, ref MCXenoResinJellyConsumeDoAfterEvent args)
+    [SubscribeLocalEvent]
+    private void OnAfterInteractDoAfter(
+        Entity<MCXenoResinJellyComponent> entity,
+        ref MCXenoResinJellyConsumeDoAfterEvent args)
     {
-        if (args.Handled || args.Cancelled)
+        if (args.Handled || args.Cancelled || args.Target is not { } target || !CanApply(entity, args.User, target))
             return;
 
         args.Handled = true;
-
-        if (args.Target is not { } target)
-            return;
-
-        _aura.Set(target, AuraLayer, entity.Comp.Aura);
+        ApplyCoating(entity, target, entity.Comp.Duration);
         _rmcEmote.TryEmoteWithChat(target, entity.Comp.Emote);
         _rmcFlammable.Extinguish(target);
-
-        EnsureComp<MCXenoResinJellyFireproofComponent>(target);
 
         if (_net.IsClient)
             return;
 
-        RemCompDeferredDelayed<MCXenoResinJellyFireproofComponent>(target, entity.Comp.Duration);
+        if (_links.GetActivePartner(target) is { } partner)
+        {
+            ApplyCoating(entity, partner, SharedCoatingDuration);
+        }
+
         Del(entity);
+    }
+
+    private void ApplyCoating(Entity<MCXenoResinJellyComponent> jelly, EntityUid target, TimeSpan duration)
+    {
+        _aura.Set(target, AuraLayer, jelly.Comp.Aura);
+        var coating = EnsureComp<MCXenoResinJellyFireproofComponent>(target);
+        var expires = _timing.CurTime + duration;
+        if (coating.Expires is not { } previous || expires > previous)
+        {
+            coating.Expires = expires;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (_net.IsClient)
+            return;
+
+        var query = EntityQueryEnumerator<MCXenoResinJellyFireproofComponent>();
+        while (query.MoveNext(out var uid, out var coating))
+        {
+            if (coating.Expires is { } expires && _timing.CurTime >= expires)
+            {
+                RemComp<MCXenoResinJellyFireproofComponent>(uid);
+            }
+        }
     }
 
     private void OnFireproofShutdown(Entity<MCXenoResinJellyFireproofComponent> entity, ref ComponentShutdown args)

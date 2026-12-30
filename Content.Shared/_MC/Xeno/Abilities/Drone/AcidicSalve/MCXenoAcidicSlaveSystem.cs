@@ -1,50 +1,43 @@
 using Content.Shared._MC.Xeno.Abilities.Drone.EssenceLink;
 using Content.Shared._MC.Xeno.Heal;
 using Content.Shared._MC.Xeno.Sunder;
-using Content.Shared._RMC14.Atmos;
-using Content.Shared.Coordinates;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._MC.Xeno.Abilities.Drone.AcidicSalve;
 
-public sealed class MCXenoAcidicSlaveSystem : MCXenoAbilitySystem
+public sealed partial class MCXenoAcidicSlaveSystem : MCXenoAbilitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = null!;
-    [Dependency] private readonly MCXenoEssenceLinkSystem _links = null!;
+    private static readonly EntProtoId RegenEffect = "RMCEffectHeal";
 
-    [Dependency] private readonly SharedAudioSystem _audio = null!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = null!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = null!;
-    [Dependency] private readonly SharedRMCFlammableSystem _flammable = null!;
-
-    [Dependency] private readonly MCXenoHealSystem _mcXenoHeal = null!;
-    [Dependency] private readonly MCXenoSunderSystem _mcXenoSunder = null!;
-
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<MCXenoAcidicSalveComponent, MCXenoAcidicSlaveActionEvent>(OnAction);
-        SubscribeLocalEvent<MCXenoAcidicSalveComponent, MCXenoAcidicSlaveDoAfterEvent>(OnDoAfter);
-    }
+    [Dependency] private IGameTiming _timing = null!;
+    [Dependency] private MCXenoEssenceLinkSystem _links = null!;
+    [Dependency] private SharedAudioSystem _audio = null!;
+    [Dependency] private SharedTransformSystem _transform = null!;
+    [Dependency] private SharedInteractionSystem _interaction = null!;
+    [Dependency] private SharedDoAfterSystem _doAfter = null!;
+    [Dependency] private MCXenoHealSystem _mcXenoHeal = null!;
+    [Dependency] private MCXenoSunderSystem _mcXenoSunder = null!;
 
     private bool CanApplySalve(Entity<MCXenoAcidicSalveComponent> drone, EntityUid target) =>
-        Targets.IsLivingHiveMember(drone, target) && !_flammable.IsOnFire(target) &&
-        _interaction.InRangeUnobstructed(drone.Owner, target, drone.Comp.Range);
+        target != drone.Owner && Targets.IsXeno(target) && !IsDead(target) &&
+        _links.IsWithinTileRange(drone, target, drone.Comp.Range) &&
+        _interaction.InRangeUnobstructed(_transform.GetMapCoordinates(drone), target, range: 0f,
+            predicate: uid => uid == drone.Owner);
 
+    [SubscribeLocalEvent]
     private void OnAction(Entity<MCXenoAcidicSalveComponent> entity, ref MCXenoAcidicSlaveActionEvent args)
     {
-        if (args.Handled || !CanApplySalve(entity, args.Target))
+        if (args.Handled || _doAfter.GetRunningDoAfter(entity) is not null || !CanApplySalve(entity, args.Target))
             return;
 
         if (!RMCActions.CanUseActionPopup(entity, args.Action, entity))
             return;
 
-        if (_links.IsLinked(entity, args.Target))
+        if (entity.Comp.SavingGrace && _links.IsLinked(entity, args.Target))
         {
             args.Handled = ApplySalve(entity, args.Action, args.Target, true);
             return;
@@ -54,12 +47,14 @@ public sealed class MCXenoAcidicSlaveSystem : MCXenoAbilitySystem
         var doAfter = new DoAfterArgs(EntityManager, entity, entity.Comp.Delay, ev, entity, args.Target)
         {
             RequireCanInteract = false,
-            DistanceThreshold = entity.Comp.Range,
+            BreakOnMove = true,
+            RangeCheck = false,
         };
 
         _doAfter.TryStartDoAfter(doAfter);
     }
 
+    [SubscribeLocalEvent]
     private void OnDoAfter(Entity<MCXenoAcidicSalveComponent> entity, ref MCXenoAcidicSlaveDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled || args.Target is not { } target || !CanApplySalve(entity, target))
@@ -76,18 +71,21 @@ public sealed class MCXenoAcidicSlaveSystem : MCXenoAbilitySystem
         if (linked && Net.IsServer)
         {
             var regen = EnsureComp<MCXenoSalveRegenComponent>(target);
-            regen.NextPulse = _timing.CurTime + TimeSpan.FromSeconds(2);
+            if (_timing.CurTime >= regen.Expires)
+            {
+                regen.NextPulse = _timing.CurTime + TimeSpan.FromSeconds(2);
+            }
+
             regen.Expires = _timing.CurTime + TimeSpan.FromSeconds(15);
         }
 
-        var value = 50 + _mcXenoHeal.GetRecoveryAura(target) * _mcXenoHeal.GetMaxHealth(target) * 0.01f;
+        var value = 50 + _mcXenoHeal.GetRecoveryAura(target) * _mcXenoHeal.GetHealthAlive(target) * 0.01f;
 
-        _mcXenoHeal.Heal(target, value);
-        _mcXenoSunder.AddSunder(target, -value * 0.1f);
-        _audio.PlayPredicted(entity.Comp.Sound, entity, entity);
+        _mcXenoHeal.Heal(target, value, burnFirst: true);
+        _audio.PlayPredicted(entity.Comp.Sound, target, entity);
 
         ActionStartUseDelay<MCXenoAcidicSlaveActionEvent>(entity);
-        ServerSpawnAttachedTo(entity.Comp.EffectProtoId, target.ToCoordinates());
+        ServerSpawnAttachedTo(entity.Comp.EffectProtoId, target);
         return true;
     }
 
@@ -103,7 +101,7 @@ public sealed class MCXenoAcidicSlaveSystem : MCXenoAbilitySystem
         {
             if (_timing.CurTime >= regen.Expires || IsDead(uid))
             {
-                RemCompDeferred<MCXenoSalveRegenComponent>(uid);
+                RemComp<MCXenoSalveRegenComponent>(uid);
                 continue;
             }
 
@@ -112,7 +110,8 @@ public sealed class MCXenoAcidicSlaveSystem : MCXenoAbilitySystem
 
             regen.NextPulse = _timing.CurTime + TimeSpan.FromSeconds(2);
             _mcXenoHeal.HealPassive(uid, _mcXenoHeal.GetHealthAlive(uid) * 0.01f);
-            _mcXenoSunder.AddSunder(uid, -1);
+            _mcXenoSunder.AddSunder(uid, 1);
+            ServerSpawnAttachedTo(RegenEffect, uid);
         }
     }
 }

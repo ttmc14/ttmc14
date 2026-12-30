@@ -8,6 +8,7 @@ using Content.Shared._MC.Xeno.Abilities.Drone.Recycle;
 using Content.Shared._MC.Xeno.Heal;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._MC.Xeno.Plasma.Systems;
+using Content.Shared._MC.Xeno.Sunder;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared.Actions;
@@ -24,13 +25,15 @@ namespace Content.IntegrationTests._MC.Xeno;
 public sealed class MCXenoSupportTest
 {
     private static readonly bool[] ChangedEndpoints = [true, false];
-    private static readonly SalveTarget[] SalveCases = [SalveTarget.Valid, SalveTarget.Burning, SalveTarget.OtherHive];
+    private static readonly SalveTarget[] SalveCases =
+        [SalveTarget.Valid, SalveTarget.Burning, SalveTarget.OtherHive, SalveTarget.OutOfRange];
 
     public enum SalveTarget
     {
         Valid,
         Burning,
         OtherHive,
+        OutOfRange,
     }
 
     private static (EntityUid Drone, EntityUid Sister, EntityUid Hive) SpawnPartners(
@@ -104,7 +107,7 @@ public sealed class MCXenoSupportTest
     }
 
     /// <summary>
-    /// Checks that an invalidated salve neither heals nor consumes plasma when the channel completes.
+    /// Checks that salve completes on a living xeno within reach and heals burns before brute damage.
     /// </summary>
     [TestCaseSource(nameof(SalveCases))]
     public async Task SalveRechecksTargetAfterChannel(SalveTarget scenario)
@@ -120,7 +123,9 @@ public sealed class MCXenoSupportTest
         var hives = server.System<MCSharedXenoHiveSystem>();
         var actions = server.System<SharedActionsSystem>();
         var health = server.System<MCXenoHealSystem>();
+        var damage = server.System<MCDamageableSystem>();
         var plasma = server.System<MCXenoPlasmaSystem>();
+        var sunder = server.System<MCXenoSunderSystem>();
         var fire = server.System<SharedRMCFlammableSystem>();
         EntityUid drone = default;
         EntityUid sister = default;
@@ -130,7 +135,9 @@ public sealed class MCXenoSupportTest
         await server.WaitAssertion(() =>
         {
             (drone, sister, _) = SpawnPartners(pair, map.GridCoords);
-            server.System<MCDamageableSystem>().AdjustBruteLoss(sister, 60);
+            damage.AdjustBruteLoss(sister, 60);
+            damage.AdjustBurnLoss(sister, 10);
+            sunder.SetSunder(sister, 50);
             before = health.GetHealth(sister);
             remaining = plasma.GetPlasma(drone);
             var salve = server.System<SharedRMCActionsSystem>()
@@ -154,15 +161,27 @@ public sealed class MCXenoSupportTest
                 Assert.That(fire.Ignite(sister, 1, 10, 10, igniteDamage: false), Is.True);
                 Assert.That(fire.IsOnFire(sister), Is.True);
             }
+
+            if (scenario == SalveTarget.OutOfRange)
+            {
+                server.System<SharedTransformSystem>().SetCoordinates(sister, map.GridCoords.Offset(Vector2.UnitX * 3));
+            }
         });
 
         await pair.RunTicksSync(30);
         await server.WaitAssertion(() =>
         {
-            if (scenario == SalveTarget.Valid)
+            if (scenario != SalveTarget.OutOfRange)
             {
                 Assert.That(health.GetHealth(sister), Is.GreaterThan(before));
                 Assert.That(plasma.GetPlasma(drone), Is.LessThan(remaining));
+                if (scenario == SalveTarget.Valid)
+                {
+                    Assert.That(damage.GetBurnLoss(sister), Is.Zero);
+                    Assert.That(damage.GetBruteLoss(sister), Is.GreaterThan(0));
+                    Assert.That(sunder.GetSunder(sister), Is.EqualTo(0.5f).Within(0.0001f));
+                }
+
                 return;
             }
 
@@ -191,6 +210,9 @@ public sealed class MCXenoSupportTest
         var health = server.System<MCXenoHealSystem>();
         var damage = server.System<MCDamageableSystem>();
         var plasma = server.System<MCXenoPlasmaSystem>();
+        var sunder = server.System<MCXenoSunderSystem>();
+        var links = server.System<MCXenoEssenceLinkSystem>();
+        var transform = server.System<SharedTransformSystem>();
         EntityUid drone = default;
         EntityUid sister = default;
 
@@ -208,8 +230,12 @@ public sealed class MCXenoSupportTest
             damage.AdjustBruteLoss(sister, 60);
             Assert.That(health.GetHealth(drone), Is.EqualTo(before));
             damage.AdjustBruteLoss(drone, 50);
+            sunder.SetSunder(drone, 50);
+            health.Heal(drone, -10);
+            Assert.That(health.GetHealth(drone), Is.EqualTo(before - 50).Within(0.02));
             health.Heal(sister, 20);
             Assert.That(health.GetHealth(drone), Is.EqualTo(before - 48).Within(0.02));
+            Assert.That(sunder.GetSunder(drone), Is.EqualTo(0.502f).Within(0.0001f));
         });
 
         var remaining = 0f;
@@ -217,6 +243,8 @@ public sealed class MCXenoSupportTest
         await server.WaitAssertion(() =>
         {
             remaining = plasma.GetPlasma(drone);
+            transform.SetCoordinates(sister, map.GridCoords.Offset(new Vector2(6, 6)));
+            Assert.That(links.IsWithinTileRange(drone, sister, 6), Is.True);
         });
         await pair.RunTicksSync(60);
         await server.WaitAssertion(() =>
@@ -225,7 +253,8 @@ public sealed class MCXenoSupportTest
             Assert.That(health.GetHealth(sister), Is.GreaterThan(health.GetHealthAlive(sister) - 40));
             remaining = plasma.GetPlasma(drone);
             healthOutOfRange = health.GetHealth(sister);
-            server.System<SharedTransformSystem>().SetCoordinates(sister, map.GridCoords.Offset(Vector2.UnitX * 9));
+            transform.SetCoordinates(sister, map.GridCoords.Offset(new Vector2(7, 6)));
+            Assert.That(links.IsWithinTileRange(drone, sister, 6), Is.False);
         });
 
         await pair.RunTicksSync(60);

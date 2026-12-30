@@ -1,3 +1,4 @@
+using Content.Shared._MC.Damage;
 using Content.Shared._MC.Xeno.Hive.Systems;
 using Content.Shared._MC.Xeno.Hive.Systems.Main;
 using Content.Shared._RMC14.Atmos;
@@ -157,13 +158,20 @@ public sealed class MCXenoHealSystem : MCEntitySystemSingleton<MCXenoHealSinglet
     /// <summary>
     /// Applies active healing and reports the actual health restored to interested abilities.
     /// </summary>
-    public void Heal(EntityUid uid, float amount)
+    public void Heal(EntityUid uid, float amount) => Heal(uid, amount, burnFirst: false);
+
+    /// <summary>
+    /// Applies active healing in the specified wound order and reports the actual health restored.
+    /// </summary>
+    public void Heal(EntityUid uid, float amount, bool burnFirst)
     {
-        var restored = HealPassive(uid, amount);
-        if (restored <= 0f)
+        var delta = ApplyHeal(uid, amount, burnFirst);
+        if (delta is null || delta.GetTotal() >= 0)
             return;
 
-        var ev = new MCXenoHealedEvent(restored);
+        var brute = -delta.DamageDict.GetValueOrDefault(MCDamageableSystem.DamageBruteId.Id).Float();
+        var burn = -delta.DamageDict.GetValueOrDefault(MCDamageableSystem.DamageBurnId.Id).Float();
+        var ev = new MCXenoHealedEvent(brute, burn);
         RaiseLocalEvent(uid, ref ev);
     }
 
@@ -171,18 +179,24 @@ public sealed class MCXenoHealSystem : MCEntitySystemSingleton<MCXenoHealSinglet
     /// Restores wounds without triggering another shared heal.
     /// </summary>
     /// <returns>Health actually restored after clamping to remaining wounds.</returns>
-    public float HealPassive(EntityUid uid, float amount)
+    public float HealPassive(EntityUid uid, float amount) =>
+        -(ApplyHeal(uid, amount, burnFirst: false)?.GetTotal().Float() ?? 0f);
+
+    private DamageSpecifier? ApplyHeal(EntityUid uid, float amount, bool burnFirst)
     {
-        var damage = _rmcDamageable.DistributeDamageCached(uid, BruteGroup, amount);
-        var totalHeal = damage.GetTotal();
-        var leftover = amount - totalHeal;
+        if (amount <= 0f)
+            return null;
+
+        var first = burnFirst ? BurnGroup : BruteGroup;
+        var second = burnFirst ? BruteGroup : BurnGroup;
+        var damage = _rmcDamageable.DistributeDamageCached(uid, first, amount);
+        var leftover = amount - damage.GetTotal();
         if (leftover > FixedPoint2.Zero)
         {
-            damage = _rmcDamageable.DistributeDamageCached(uid, BurnGroup, leftover, damage);
+            damage = _rmcDamageable.DistributeDamageCached(uid, second, leftover, damage);
         }
 
-        var delta = _damageable.TryChangeDamage(uid, -damage, true);
-        return -(delta?.GetTotal().Float() ?? 0f);
+        return _damageable.TryChangeDamage(uid, -damage, ignoreResistances: true);
     }
 
     public bool CheckHealthThreshold(EntityUid uid, float threshold)

@@ -5,7 +5,7 @@ namespace Content.Shared._MC.Xeno.Abilities.Drone.EssenceLink;
 /// <summary>
 /// Maintains one healing link and its attunement level for a drone.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true)]
 [Access(typeof(MCXenoEssenceLinkSystem))]
 public sealed partial class MCXenoEssenceLinkComponent : Component
 {
@@ -18,10 +18,10 @@ public sealed partial class MCXenoEssenceLinkComponent : Component
     public int Level;
 
     [DataField]
-    public float Range = 6f;
+    public int Range = 6;
 
     [DataField]
-    public float StartRange = 1.5f;
+    public int StartRange = 1;
 
     [DataField]
     public TimeSpan Windup = TimeSpan.FromSeconds(3);
@@ -53,6 +53,6 @@ public sealed partial class MCXenoEssenceLinkComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan NextWarning;
 
-    [ViewVariables(VVAccess.ReadWrite)]
+    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public bool InRange;
 }

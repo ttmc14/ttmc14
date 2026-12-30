@@ -2,5 +2,13 @@
 
 namespace Content.Shared._MC.Xeno.Abilities.Drone.ResinJelly.Components;
 
+/// <summary>
+/// Tracks how long a xeno retains their resin jelly coating.
+/// </summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class MCXenoResinJellyFireproofComponent : Component;
+[Access(typeof(MCXenoResinJellySystem))]
+public sealed partial class MCXenoResinJellyFireproofComponent : Component
+{
+    [ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan? Expires;
+}
