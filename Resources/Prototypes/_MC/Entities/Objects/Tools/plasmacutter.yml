@@ -1,7 +1,5 @@
 - type: entity
-  parent:
-  - MCTool
-  - RMCBaseMeleeWeapon
+  parent: MCTool
   id: MCPlasmaCutter
   name: plasma cutter
   description: A powered cutting tool with a self-charging battery. Wear eye protection while cutting.
@@ -37,10 +35,12 @@
   - type: ItemTogglePointLight
   - type: RequiresEyeProtection
   - type: MeleeWeapon
+    angle: 0
     damage:
       types:
-        MCBrute: 15
+        MCBrute: 5
   - type: ItemToggleMeleeWeapon
+    # TODO: Check fire armor against powered hits on xenomorphs, as in Unga.
     activatedDamage:
       types:
         MCBurn: 70
